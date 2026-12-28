@@ -12,7 +12,7 @@ test('dist/xiaojiang-app.html 体积 < 50 KB、符合 TCB_Style_S1、设置默�
   const html = fs.readFileSync(path.join(ROOT, 'dist', 'xiaojiang-app.html'), 'utf8')
   const bytes = Buffer.byteLength(html, 'utf8')
   assert.ok(bytes < 50000, `xiaojiang-app.html should be <50000 bytes, got ${bytes}`)
-  assert.ok(html.includes('小江挂件 v1.1.0'))
+  assert.ok(html.includes('小江挂件 v1.1.1'))
   const style = /<style>([\s\S]*?)<\/style>/.exec(html)
   assert.ok(style)
   assert.doesNotMatch(style[1], /transition\s*:\s*all\b/i)
@@ -98,7 +98,7 @@ test('MCP server 暴露 3 个工具与 ui://xiaojiang/app.html 且无记账工�
     send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2026-01-26' } })
     const r1 = await waitId(1)
     assert.equal(r1.result.serverInfo.name, 'dsh2agy-xiaojiang')
-    assert.equal(r1.result.serverInfo.version, '1.1.0')
+    assert.equal(r1.result.serverInfo.version, '1.1.1')
 
     send({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })
     const r2 = await waitId(2)
@@ -112,7 +112,7 @@ test('MCP server 暴露 3 个工具与 ui://xiaojiang/app.html 且无记账工�
     send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'xiaojiang_open_widget', arguments: {} } })
     const r4 = await waitId(4)
     assert.equal(r4.result.structuredContent.ok, true)
-    assert.equal(r4.result.structuredContent.version, '1.1.0')
+    assert.equal(r4.result.structuredContent.version, '1.1.1')
     assert.equal(r4.result.structuredContent.pilotStatus.via, 'standalone')
 
     send({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'xiaojiang_balance_status', arguments: {} } })

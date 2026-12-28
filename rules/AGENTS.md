@@ -1,4 +1,4 @@
-# 小江挂件规则 (`dsh2agy-xiaojiang` `1.1.0`)
+# 小江挂件规则 (`dsh2agy-xiaojiang` `1.1.1`)
 
 - 本插件可脱离 `dsh2agy-native-panels` 独立运行：额度直连 Antigravity Language Server RPC 与渲染层快照（点击强刷默认 `15s` 冷却，`0–300s` 可配置，刷新期间状态条线性模糊闪烁），词元统计读取原生 `transcript.jsonl` 当日记录，不包含 7 天账本、定价估算或自动续跑。
 - 查询 5 小时额度、本周额度或今日词元时调用 `xiaojiang_balance_status`；打开设置页或修改挂件开关时调用 `xiaojiang_open_widget`。

@@ -153,9 +153,27 @@ test('quota 冷却边界、词元格式化、Orchestrator 活动模型与无定�
     fs.utimesSync(transcriptFile, oldTime, oldTime)
     assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).activity, 'idle')
 
+    // Orchestrator exit_plan_mode switches phase immediately to 'work' even before work model writes a response;
+    // SYSTEM_MESSAGE [plan review] / Plan mode is on switches back to 'plan'.
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'USER_INPUT', created_at: nowIso }) + '\n', 'utf8')
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'DONE', model: 'gemini-4-neon-high', tool_calls: [{ name: 'exit_plan_mode' }], created_at: nowIso }) + '\n', 'utf8')
+    const stExitedPlan = readConversationActiveModel({ cid, appDataDir: tmp })
+    assert.equal(stExitedPlan.inPlanMode, false)
+    assert.equal(stExitedPlan.phase, 'work')
+
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'DONE', model: 'gemini-helium-xhigh', created_at: nowIso }) + '\n', 'utf8')
+    const stWorking = readConversationActiveModel({ cid, appDataDir: tmp })
+    assert.equal(stWorking.inPlanMode, false)
+    assert.equal(stWorking.phase, 'work')
+
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'SYSTEM_MESSAGE', status: 'DONE', content: '[plan review] Plan mode is on: reviewing progress.', created_at: nowIso }) + '\n', 'utf8')
+    const stPlanReview = readConversationActiveModel({ cid, appDataDir: tmp })
+    assert.equal(stPlanReview.inPlanMode, true)
+    assert.equal(stPlanReview.phase, 'plan')
+
     const usage = getTodayTokenUsage({ appDataDir: tmp, force: true, unit: 'zh' })
     assert.equal(usage.todayTokens, 450)
-    assert.equal(usage.turns, 7)
+    assert.equal(usage.turns, 9)
     assert.equal(usage.todayEstimatedCostUsd, 0)
 
     assert.equal(readConversationActiveModel({ cid: '../escape', appDataDir: tmp }).found, false)
@@ -361,7 +379,7 @@ test('xiaojiang-host 提供 /xiaojiang/* 全路由、00–04 音效库、设置�
     // about.json & update-check.json respond cleanly
     const aboutRes = JSON.parse((await host.invokeRoute({ method: 'GET', url: '/xiaojiang/about.json' })).bodyText)
     assert.equal(aboutRes.ok, true)
-    assert.equal(aboutRes.versionLabel, 'V1.1.0')
+    assert.equal(aboutRes.versionLabel, 'V1.1.1')
     const updRes = JSON.parse((await host.invokeRoute({ method: 'GET', url: '/xiaojiang/update-check.json' })).bodyText)
     assert.equal(updRes.ok, true)
 

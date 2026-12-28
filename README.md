@@ -1,4 +1,4 @@
-# dsh2agy-xiaojiang（小江挂件 `v1.1.0`）
+# dsh2agy-xiaojiang（小江挂件 `v1.1.1`）
 
 面向 Google Antigravity 的零第三方依赖桌面悬浮挂件。挂件支持**独立运行**（无原生面板也可完整运行与配置）和**原生面板托管**双模式，所有资源与路由统一归于 `/xiaojiang/*`。
 
@@ -20,7 +20,7 @@
 ## 目录结构
 
 ```text
-plugin.json                   插件清单（v1.1.0）
+plugin.json                   插件清单（v1.1.1）
 native-panel.json             原生面板注册清单（id: xiaojiang）
 mcp_config.json               MCP stdio 配置
 assets/skins/                 14 张 RGBA WebP 皮肤与 roles.json

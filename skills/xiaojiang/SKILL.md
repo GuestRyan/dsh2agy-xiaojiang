@@ -1,6 +1,6 @@
 ---
 name: xiaojiang
-description: 管理 Antigravity 桌面悬浮小江挂件（dsh2agy-xiaojiang v1.1.0）：查看 5 小时/本周双环额度与今日词元、打开双栏实时同步设置页、调整点击刷新冷却、14 张 WebP 皮肤与 8 帧表情联动、带档位信号条的 Gemini 元素发夹、00–04 双段 MP3 音效及气泡自定义。
+description: 管理 Antigravity 桌面悬浮小江挂件（dsh2agy-xiaojiang v1.1.1）：查看 5 小时/本周双环额度与今日词元、打开双栏实时同步设置页、调整点击刷新冷却、14 张 WebP 皮肤与 8 帧表情联动、带档位信号条的 Gemini 元素发夹、00–04 双段 MP3 音效及气泡自定义。
 ---
 
 # 小江挂件使用指南

@@ -2875,7 +2875,7 @@ function aboutRender() {
   } catch (err) { refreshBtn.textContent = '↻' }
   refreshBtn.addEventListener('click', function (e) { e.stopPropagation(); aboutLoad(true) })
   h.appendChild(refreshBtn)
-  h.appendChild(aboutEl('span', 'xj-about-badge xj-about-badge-ver', (p.label || p.version || d.versionLabel || d.version || 'V1.1.0')))
+  h.appendChild(aboutEl('span', 'xj-about-badge xj-about-badge-ver', (p.label || p.version || d.versionLabel || d.version || 'V1.1.1')))
   h.appendChild(aboutEl('span', 'xj-about-badge' + (isDev ? ' xj-about-badge-dev' : ''), isDev ? '开发版' : '正式版'))
   h.appendChild(aboutEl('span', 'xj-about-badge', aboutClientKind(true) + (r.profile ? ' · ' + r.profile : '')))
   el.appendChild(h)
@@ -20243,6 +20243,7 @@ function xjExpressionMatches(selectors, opts) {
       try { found = root.querySelectorAll(selectors[s]) } catch (err) { continue }
       for (var i = 0; i < found.length; i++) {
         var el = found[i]
+        if (el.closest && el.closest('[data-testid*="background-task"]')) continue
         if (skipGenericDialog && xjExpressionInGenericDialog(el)) continue
         if (xjExpressionVisible(el)) return true
       }
@@ -20285,7 +20286,14 @@ function xjExpressionDetect() {
     xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true })
   if (isRunning) {
     if (isDef) {
-      var inPlan = (txFresh && xjTranscriptInPlanMode) || (xjHairpinLastIsOrch && xjHairpinLastPhase === 'plan')
+      var cidNow = xjReadConversationId()
+      var hasSessionPhase = Boolean(cidNow && xjHairpinSessionCid === cidNow && (xjHairpinSessionPhase === 'plan' || xjHairpinSessionPhase === 'work'))
+      var inPlan = false
+      if (txFresh && xjTranscriptInPlanMode) {
+        inPlan = true
+      } else if (xjHairpinLastIsOrch) {
+        inPlan = hasSessionPhase ? (xjHairpinSessionPhase === 'plan') : (xjHairpinLastPhase === 'plan')
+      }
       if (inPlan) return 'think'
     }
     return 'eat'
@@ -20420,6 +20428,14 @@ var xjHairpinLastRoleId = xjHairpinLastRoleId || ''
 var xjHairpinSessionCid = xjHairpinSessionCid || ''
 var xjHairpinSessionModel = xjHairpinSessionModel || ''
 var xjHairpinSessionPhase = xjHairpinSessionPhase || ''
+var xjHairpinSessionIsOrch = Boolean(xjHairpinSessionIsOrch)
+var xjHairpinRunLock = xjHairpinRunLock || {
+  active: false,
+  cid: '',
+  selectorModel: '',
+  isOrchestrator: false,
+  baselineTurnKey: '',
+}
 var xjHairpinPollSeq = xjHairpinPollSeq || 0
 var xjHairpinLastPollAt = xjHairpinLastPollAt || 0
 var xjHairpinPrevWorking = Boolean(xjHairpinPrevWorking)
@@ -20475,18 +20491,16 @@ function xjReadConversationId() {
 }
 function xjIsConversationWorking() {
   try {
-    if (typeof xjExpression !== 'undefined' && xjExpression && (xjExpression.base === 'eat' || xjExpression.base === 'wait')) {
+    if (typeof xjExpression !== 'undefined' && xjExpression && (xjExpression.base === 'eat' || xjExpression.base === 'think' || xjExpression.base === 'wait')) {
       return true
     }
   } catch (err) {}
-  if (typeof document === 'undefined' || !document.querySelectorAll) return false
   try {
-    var nodes = document.querySelectorAll('[data-testid*="stop"], button[aria-label*="Stop" i], button[aria-label*="停止"]')
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i]
-      if (!el) continue
-      if (typeof el.closest === 'function' && el.closest('.xj-root, .xj-menu')) continue
-      if (typeof el.offsetWidth === 'number' && typeof el.offsetHeight === 'number' && !el.offsetWidth && !el.offsetHeight) continue
+    var txFresh = xjTranscriptActivityAt > 0 && (Date.now() - xjTranscriptActivityAt) < 15000
+    if (txFresh && (xjTranscriptActivity === 'running' || xjTranscriptActivity === 'waiting')) return true
+  } catch (err) {}
+  try {
+    if (typeof xjExpressionMatches === 'function' && xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true })) {
       return true
     }
   } catch (err) {}
@@ -20558,6 +20572,7 @@ function xjPollSessionActiveModel(cid) {
         xjHairpinSessionCid = cid
         xjHairpinSessionModel = String(d.model || '').trim()
         xjHairpinSessionPhase = String(d.phase || '').trim()
+        xjHairpinSessionIsOrch = Boolean(d.planModel && d.workModel && d.planModel !== d.workModel)
         if (d.activity === 'running' || d.activity === 'waiting' || d.activity === 'idle') {
           xjTranscriptActivity = d.activity
         }
@@ -20566,8 +20581,8 @@ function xjPollSessionActiveModel(cid) {
         xjTranscriptHasBgWork = d.hasBackgroundWork === true
         if (typeof d.turnKey === 'string') xjTranscriptTurnKey = d.turnKey
         xjTranscriptActivityAt = Date.now()
-        try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (err) {}
         xjSyncHairpin()
+        try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (err) {}
       })
       .catch(function () {})
   } catch (err) {}
@@ -20593,6 +20608,14 @@ function xjResolveEffectiveModel() {
     xjHairpinSessionCid = cid
     xjHairpinSessionModel = ''
     xjHairpinSessionPhase = ''
+    xjHairpinSessionIsOrch = false
+    xjHairpinRunLock = {
+      active: false,
+      cid: cid,
+      selectorModel: '',
+      isOrchestrator: false,
+      baselineTurnKey: '',
+    }
     xjHairpinLastPollAt = 0
     xjTranscriptActivity = 'idle'
     xjTranscriptActivityAt = 0
@@ -20614,6 +20637,7 @@ function xjResolveEffectiveModel() {
   if (cid) xjPollSessionActiveModel(cid)
 
   if (!working) {
+    xjHairpinRunLock.active = false
     return {
       rawModel: selectorModel,
       selectorModel: selectorModel,
@@ -20624,10 +20648,27 @@ function xjResolveEffectiveModel() {
     }
   }
 
-  if (isOrch) {
+  if (!xjHairpinRunLock.active || xjHairpinRunLock.cid !== cid) {
+    xjHairpinRunLock = {
+      active: true,
+      cid: cid,
+      selectorModel: selectorModel,
+      isOrchestrator: isOrch,
+      baselineTurnKey: xjTranscriptTurnKey || '',
+    }
+  }
+  var lockedSelector = xjHairpinRunLock.selectorModel || selectorModel
+  var hasTurnSession = Boolean(
+    xjHairpinSessionCid === cid &&
+    xjHairpinSessionModel &&
+    (!xjHairpinRunLock.baselineTurnKey || (xjTranscriptTurnKey && xjTranscriptTurnKey !== xjHairpinRunLock.baselineTurnKey))
+  )
+  var lockedIsOrch = xjHairpinRunLock.isOrchestrator || (hasTurnSession && xjHairpinSessionIsOrch)
+
+  if (lockedIsOrch) {
     if (cid) xjPollSessionActiveModel(cid)
-    if (xjHairpinSessionCid === cid && xjHairpinSessionModel && xjResolveGeminiElement(xjHairpinSessionModel)) {
-      var selEl = xjResolveGeminiElement(selectorModel)
+    if (hasTurnSession && xjResolveGeminiElement(xjHairpinSessionModel)) {
+      var selEl = xjResolveGeminiElement(lockedSelector)
       var sesEl = xjResolveGeminiElement(xjHairpinSessionModel)
       var phase = xjHairpinSessionPhase
       if (!phase) {
@@ -20643,7 +20684,7 @@ function xjResolveEffectiveModel() {
       }
     }
     return {
-      rawModel: selectorModel,
+      rawModel: lockedSelector,
       selectorModel: selectorModel,
       sessionModel: xjHairpinSessionModel,
       isOrchestrator: true,
@@ -20653,7 +20694,7 @@ function xjResolveEffectiveModel() {
   }
 
   return {
-    rawModel: selectorModel,
+    rawModel: hasTurnSession ? xjHairpinSessionModel : lockedSelector,
     selectorModel: selectorModel,
     sessionModel: xjHairpinSessionModel,
     isOrchestrator: false,

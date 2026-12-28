@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import vm from 'node:vm'
 import { buildEmbeddedXiaojiangScript, buildGlobalOverlayClientScript, computeOverlayBuildSig } from '../lib/xiaojiang-overlay-client.mjs'
 
 test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回弹/00-04音效库、双向同步与精简关于面板', () => {
-  const sig = computeOverlayBuildSig({ version: '1.1.0' })
+  const sig = computeOverlayBuildSig({ version: '1.1.1' })
   assert.match(sig, /^[0-9a-f]{16}$/)
 
   const script = buildGlobalOverlayClientScript({
-    version: '1.1.0',
+    version: '1.1.1',
     initialRoleId: 'default',
     bridgeToken: 'tok-test',
   })
@@ -50,6 +51,12 @@ test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回�
   // 5-frame automatic expression detection (transcript + strict permission DOM, no broad .inline-card)
   assert.ok(script.includes('function xjExpressionDetect()'))
   assert.ok(script.includes('xjTranscriptActivity'))
+  assert.ok(script.includes("xjExpression.base === 'think'"))
+  assert.ok(script.includes('background-task'))
+  assert.ok(script.includes('hasSessionPhase'))
+  assert.ok(script.includes('xjHairpinRunLock'))
+  assert.ok(script.includes('lockedSelector'))
+  assert.ok(script.includes('hasTurnSession'))
   assert.equal(script.includes("'.inline-card'"), false)
   assert.ok(script.includes("return 'wait'"))
   assert.ok(script.includes("return 'eat'"))
@@ -103,4 +110,102 @@ test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回�
 
   const embedded = buildEmbeddedXiaojiangScript()
   assert.doesNotThrow(() => new Function(embedded))
+})
+
+test('运行期发夹模型锁定：任务进行时切换选择器不影响发夹，任务结束后解锁切换', () => {
+  const script = buildGlobalOverlayClientScript({ version: '1.1.1', initialRoleId: 'default', bridgeToken: 'tok-test' })
+  const start = script.indexOf('// ===== AntigravityW_HAIRPIN_ENGINE BEGIN =====')
+  const end = script.indexOf('function xjParseEffortToken(')
+  assert.ok(start >= 0 && end > start, 'hairpin engine markers not found')
+  const snippet = script.slice(start, end)
+
+  let triggerText = 'Gemini Neon 高'
+  let working = false
+  const ctx = {
+    window: { location: { pathname: '/c/conv-lock-1' } },
+    location: { pathname: '/c/conv-lock-1' },
+    document: {
+      querySelectorAll: (sel) => {
+        if (sel === '[data-testid="model-selector-trigger"]') {
+          return [{ textContent: triggerText, offsetWidth: 100, offsetHeight: 24 }]
+        }
+        return []
+      },
+      querySelector: () => null,
+    },
+    xjExpression: { base: 'idle', persistentGrin: false, lastTurnKey: '' },
+    xjExpressionMatches: () => working,
+    xjExpressionTick: () => {},
+    xjSyncHairpin: () => {},
+    AntigravityW_EXPRESSION_EAT_SELECTORS: ['[data-testid*="stop"]'],
+    xjTranscriptActivity: 'idle',
+    xjTranscriptActivityAt: 0,
+    xjTranscriptInPlanMode: false,
+    xjTranscriptHasError: false,
+    xjTranscriptHasBgWork: false,
+    xjTranscriptTurnKey: 't1',
+    fetch: undefined,
+    Date,
+    Object,
+    Boolean,
+    String,
+    RegExp,
+    Array,
+    encodeURIComponent,
+  }
+  vm.runInNewContext(snippet, ctx)
+
+  // 1. 待机选 Gemini Neon 高
+  let r = ctx.xjResolveEffectiveModel()
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'neon')
+  assert.equal(r.isWorking, false)
+
+  // 2. 开始工作 -> 锁定 Neon，中途切到 Hydrogen / Claude 均不改变发夹
+  working = true
+  ctx.xjExpression.base = 'eat'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'neon')
+  assert.equal(r.isWorking, true)
+
+  triggerText = 'Gemini Hydrogen 低'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'neon')
+
+  triggerText = 'Claude Sonnet'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'neon')
+
+  // 3. 任务结束 -> 解锁并切换至新选模型（Claude -> null，随后切换 Gemini Hydrogen -> hydrogen）
+  working = false
+  ctx.xjExpression.base = 'idle'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel), null)
+
+  triggerText = 'Gemini Hydrogen 低'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'hydrogen')
+
+  // 4. Orchestrator 启动工作 -> 中途改为普通 Gemini / Claude，isOrchestrator 与 rawModel 仍保持锁定
+  triggerText = 'Orchestrator Gemini Neon 高'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(r.isOrchestrator, true)
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'neon')
+
+  working = true
+  ctx.xjExpression.base = 'think'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(r.isOrchestrator, true)
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'neon')
+
+  triggerText = 'Claude Sonnet'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(r.isOrchestrator, true)
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'neon')
+
+  // 结束后解锁
+  working = false
+  ctx.xjExpression.base = 'idle'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(r.isOrchestrator, false)
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel), null)
 })
