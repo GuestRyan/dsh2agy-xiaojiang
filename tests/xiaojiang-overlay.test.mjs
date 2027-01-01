@@ -64,7 +64,14 @@ test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回�
   assert.ok(script.includes("return 'retry'"))
   assert.ok(script.includes("return 'compact'"))
   assert.ok(script.includes("return 'swarm'"))
-  assert.ok(script.includes("return 'typing'"))
+  assert.ok(script.includes("return 'chin'"))
+  assert.ok(script.includes("'typing_1'"))
+  assert.ok(script.includes("'typing_2'"))
+  assert.ok(script.includes("'typing_3'"))
+  assert.ok(script.includes('XJ_TYPING_FRAMES'))
+  assert.ok(script.includes('xjTriggerUserTypingStep'))
+  assert.ok(script.includes('xjIsComposerTypingOrFocused'))
+  assert.ok(script.includes('xjHasExplicitPostRunIdle'))
   assert.ok(script.includes('background-task'))
   assert.ok(script.includes('hasSessionPhase'))
   assert.ok(script.includes('xjHairpinRunLock'))
@@ -73,7 +80,7 @@ test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回�
   assert.equal(script.includes("'.inline-card'"), false)
   assert.ok(script.includes("return 'wait'"))
   assert.ok(script.includes("return 'eat'"))
-  assert.ok(script.includes("return 'think'"))
+  assert.ok(script.includes("? 'think' : (isStreaming ? 'chin' : 'eat')"))
   assert.ok(script.includes("return 'chin'"))
   assert.ok(script.includes("return 'sad'"))
   assert.ok(script.includes('persistentGrin'))
@@ -284,21 +291,129 @@ test('解耦猫骑江叠层复用 13 帧表情、子代理计数、取消不开�
   ctx.xjExpressionTick()
   assert.equal(ctx.xjExpressionFrame(), 'exhausted')
 
-  // 取消中断不触发 persistentGrin
+  // 取消中断不触发 persistentGrin（流式输出映射为 chin）
   liveState = { hasResponse: true, hasActiveTool: false, hasThinking: false, subagentCount: 0 }
   ctx.xjExpressionTick()
-  assert.equal(ctx.xjExpressionFrame(), 'typing')
+  assert.equal(ctx.xjExpressionFrame(), 'chin')
   liveState = { isCanceled: true, subagentCount: 0 }
   ctx.xjExpressionTick()
   assert.equal(ctx.xjExpressionFrame(), 'idle')
   assert.equal(ctx.xjExpressionState().persistentGrin, false)
 
-  // 正常完成触发 persistentGrin
+  // 正常完成触发 persistentGrin（流式 chin -> idle）
   liveState = { hasResponse: true, hasActiveTool: false, hasThinking: false, subagentCount: 0 }
   ctx.xjExpressionTick()
-  assert.equal(ctx.xjExpressionFrame(), 'typing')
+  assert.equal(ctx.xjExpressionFrame(), 'chin')
   liveState = { subagentCount: 0 }
   ctx.xjExpressionTick()
   assert.equal(ctx.xjExpressionState().persistentGrin, true)
   assert.equal(ctx.xjExpressionFrame(), 'grin')
+
+  // 空闲后台 chin -> idle 不触发 persistentGrin
+  ctx.xjExpressionReset()
+  liveState = null
+  ctx.xjTranscriptActivityAt = Date.now()
+  ctx.xjTranscriptActivity = 'idle'
+  ctx.xjTranscriptHasBgWork = true
+  ctx.xjExpressionTick()
+  assert.equal(ctx.xjExpressionFrame(), 'chin')
+  assert.equal(ctx.xjExpression.running, false)
+  ctx.xjTranscriptHasBgWork = false
+  ctx.xjExpressionTick()
+  assert.equal(ctx.xjExpressionState().persistentGrin, false)
+  assert.equal(ctx.xjExpressionFrame(), 'idle')
+})
+
+test('运行期输入框聚焦或打字：不解锁发夹、不误跳 happy/resting，显式空闲后才解锁并触发开心', () => {
+  const script = buildGlobalOverlayClientScript({ version: '1.2.0', initialRoleId: 'default', bridgeToken: 'tok-test' })
+  const exprStart = script.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE BEGIN =====')
+  const exprEnd = script.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE END =====')
+  const hpStart = script.indexOf('// ===== AntigravityW_HAIRPIN_ENGINE BEGIN =====')
+  const hpEnd = script.indexOf('function xjParseEffortToken(')
+  const combined = script.slice(exprStart, exprEnd) + '\n' + script.slice(hpStart, hpEnd)
+
+  let fakeNow = 10000
+  const FakeDate = function () { return new Date(fakeNow) }
+  FakeDate.now = () => fakeNow
+  let triggerText = 'Gemini Neon 高'
+  let liveState = null
+  let activeEl = { tagName: 'DIV', isContentEditable: false }
+  const ctx = {
+    Date: FakeDate,
+    Object,
+    Boolean,
+    String,
+    Number,
+    Array,
+    RegExp,
+    Math,
+    isFinite,
+    encodeURIComponent,
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+    fetch: undefined,
+    IMG_URL: '/xiaojiang/image.webp',
+    currentRole: { id: 'default', name: '默认', url: '/xiaojiang/image.webp' },
+    xjSetSprite: () => true,
+    xjSyncHairpin: () => {},
+    xjSyncSwarmCounter: () => {},
+    xjUpdateAgyPill: () => {},
+    xjLastPillSubCount: -1,
+    location: { pathname: '/c/conv-focus-1' },
+    window: {
+      location: { pathname: '/c/conv-focus-1' },
+      __xiaojiangReadLiveState: () => liveState,
+    },
+    document: {
+      get activeElement() { return activeEl },
+      querySelectorAll: (sel) => {
+        if (sel === '[data-testid="model-selector-trigger"]') {
+          return [{ textContent: triggerText, offsetWidth: 100, offsetHeight: 24 }]
+        }
+        return []
+      },
+      querySelector: () => null,
+    },
+  }
+  vm.runInNewContext(combined, ctx)
+
+  // 1. 启动运行任务，锁定 Gemini Neon 高
+  liveState = { hasActiveTool: true, status: 'running', subagentCount: 0 }
+  ctx.xjExpressionTick()
+  let r = ctx.xjResolveEffectiveModel()
+  assert.equal(ctx.xjExpression.base, 'eat')
+  assert.equal(ctx.xjExpression.running, true)
+  assert.equal(r.isWorking, true)
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'neon')
+
+  // 2. 用户聚焦输入框打字且中途状态短暂空缺（非显式 idle），同时切换下拉框到 Claude Sonnet
+  activeEl = { tagName: 'TEXTAREA', isContentEditable: false }
+  triggerText = 'Claude Sonnet'
+  ctx.xjUserTypingUntil = fakeNow + 900
+  ctx.xjUserTypingIdx = 1
+  liveState = {}
+  ctx.xjExpressionTick()
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(ctx.xjExpression.base, 'eat', 'must NOT jump to idle/grin/background chin while typing in active task')
+  assert.equal(ctx.xjExpression.running, true)
+  assert.equal(ctx.xjExpressionState().persistentGrin, false)
+  assert.equal(ctx.xjExpressionFrame(), 'typing_1', 'visual frame cycles user typing animation')
+  assert.equal(r.isWorking, true, 'hairpin lock must stay engaged')
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'neon', 'hairpin must NOT fall back to dropdown selector')
+
+  // 3. 停手超过 900ms 但任务仍未显式空闲 -> 回到 eat，仍锁定 Neon
+  fakeNow += 1000
+  assert.equal(ctx.xjExpressionFrame(), 'eat')
+  assert.equal(ctx.xjResolveGeminiElement(ctx.xjResolveEffectiveModel().rawModel).key, 'neon')
+
+  // 4. 上游显式返回 idle（即使输入框仍聚焦）-> 立即解锁并触发开心
+  liveState = { status: 'idle', subagentCount: 0 }
+  ctx.xjExpressionTick()
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(ctx.xjExpression.base, 'idle')
+  assert.equal(ctx.xjExpression.running, false)
+  assert.equal(ctx.xjExpressionState().persistentGrin, true)
+  assert.equal(ctx.xjExpressionFrame(), 'grin')
+  assert.equal(r.isWorking, false)
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel), null)
 })

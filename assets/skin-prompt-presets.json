@@ -38,7 +38,7 @@
                        "file":  "default_thinking.webp"
                    },
                    {
-                       "timing":  "流式输出正文时显示",
+                       "timing":  "你在输入框打字时随敲击循环播放（停手约 0.9 秒恢复）",
                        "prompt":  "leaning slightly forward with both tiny paws tapping rapidly on a compact mini keyboard along the bottom edge, subtle motion sparkles around fingers, focused eyes",
                        "name":  "打字",
                        "id":  "typing",
@@ -59,7 +59,7 @@
                        "file":  "default_waiting.webp"
                    },
                    {
-                       "timing":  "主任务结束但后台任务仍在运行",
+                       "timing":  "流式输出正文或后台任务运行时显示",
                        "prompt":  "both elbows resting on the bottom frame edge with both palms symmetrically cupping cheeks, calm relaxed half-lidded eyes, no floating bubbles, watching patiently while background tasks run",
                        "name":  "托腮",
                        "id":  "resting",

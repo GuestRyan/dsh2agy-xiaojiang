@@ -161,7 +161,7 @@ test('多栏 columns 网格分配与 5 个 AGY 数据模块文案渲染', () => 
 })
 
 test('WebP 动图二进制检测：准确识别 ANIM/ANMF 块并拒绝静态图与坏头', () => {
-  const webpSnippet = extractBetween(CORE_SRC, '// ---------- WebP 动图检测 ----------', '// ---------- 7. 打字双手')
+  const webpSnippet = extractBetween(CORE_SRC, '// ---------- WebP 动图检测 ----------', '// ---------- 7. 打字多帧动画 ----------')
   const ctx = { String, Uint8Array }
   vm.runInNewContext(webpSnippet, ctx)
 

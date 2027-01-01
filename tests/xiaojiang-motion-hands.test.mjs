@@ -140,9 +140,10 @@ test('CSS 守卫：.xj-body 保留 0.22s 弹簧曲线且 .xj-dragging 绝不清�
     false,
     '.xj-root.xj-dragging must NOT disable .xj-body transition'
   )
-  assert.ok(
-    CORE_SRC.includes('.xj-typing-hands{position:absolute;right:var(--xj-sprite-right,0px);bottom:-11.89%;width:59.45%;height:71.34%'),
-    '.xj-typing-hands must align with .xj-img sprite box'
+  assert.equal(
+    CORE_SRC.includes('.xj-typing-hands'),
+    false,
+    'standalone Canvas .xj-typing-hands CSS must be removed'
   )
 })
 
@@ -224,151 +225,124 @@ test('按压与回弹 none 模式：按下和松手均零形变且不启动 rAF'
   assert.equal(getRafCount(), 0)
 })
 
-function makeTypingHandsSandbox() {
-  const thVarLine = CORE_SRC.slice(CORE_SRC.indexOf('var xjTh = '), CORE_SRC.indexOf('\nfunction xjDprSnap'))
-  const thSnippet = extractBetween(CORE_SRC, '// ---------- 7. 打字双手', 'function xjStartThLoop() {')
+function makeTypingMultiFrameSandbox() {
+  const exprStart = CORE_SRC.indexOf('var XJ_TYPING_FRAMES = ')
+  const exprEnd = CORE_SRC.indexOf('function xjExpressionActive()')
+  const thSnippet = extractBetween(CORE_SRC, '// ---------- 7. 打字多帧动画 ----------', '// ---------- 配置应用与 tick ----------')
 
   let nowMs = 2000
+  const FakeDate = function () { return new Date(nowMs) }
+  FakeDate.now = () => nowMs
+  const timers = new Map()
+  let timerSeq = 0
   const root = createFakeEl('div')
   const body = createFakeEl('div')
   root.appendChild(body)
-
-  const drawLog = { ellipses: 0, paths: 0, fills: 0, strokes: 0, fillStyles: [], strokeStyles: [] }
-  const fake2d = {
-    save: () => {},
-    restore: () => {},
-    setTransform: () => {},
-    clearRect: () => {},
-    translate: () => {},
-    rotate: () => {},
-    scale: () => {},
-    beginPath: () => { drawLog.paths += 1 },
-    closePath: () => {},
-    moveTo: () => {},
-    lineTo: () => {},
-    ellipse: () => { drawLog.ellipses += 1 },
-    fill: function () { drawLog.fills += 1; drawLog.fillStyles.push(this.fillStyle) },
-    stroke: function () { drawLog.strokes += 1; drawLog.strokeStyles.push(this.strokeStyle) },
-    globalAlpha: 1,
-    fillStyle: '',
-    strokeStyle: '',
-    lineWidth: 1,
-    lineJoin: 'miter',
-  }
-
   let activeEl = { tagName: 'TEXTAREA', isContentEditable: false }
-  let loopStarted = 0
-
+  let applyCount = 0
+  const preloaded = []
+  function FakeImage() {
+    this._src = ''
+    Object.defineProperty(this, 'src', {
+      get() { return this._src },
+      set(v) { this._src = v; preloaded.push(v) },
+    })
+  }
   const ctx = {
+    Date: FakeDate,
     Math,
     Number,
     String,
     isFinite,
     root,
     body,
-    window: { devicePixelRatio: 2 },
-    document: {
-      get activeElement() { return activeEl },
-      createElement: (tag) => {
-        const el = createFakeEl(tag)
-        if (String(tag).toLowerCase() === 'canvas') {
-          el.getContext = () => fake2d
-        }
-        return el
-      },
-    },
-    performance: { now: () => nowMs },
-    xjThCanvas: null,
-    xjThCtx: null,
-    xjThActiveUntil: 0,
+    IMG_URL: '/xiaojiang/image.webp',
+    currentRole: { id: 'default', name: '默认', url: '/xiaojiang/image.webp' },
+    xjExpressionIsDefaultRole: () => true,
+    xjExpressionApply: () => { applyCount += 1; return true },
+    xjComposingNow: () => false,
+    xjTypingHandsCfg: { enabled: true, bodyPress: true, sound: false },
     xjThAudioCtx: null,
     xjThLastSoundAt: 0,
-    xjTypingHandsCfg: { enabled: true, preset: 'default', position: 50, spacing: 24, color: '#FFEDE6', stroke: '#4C2326', afterimage: true, bodyPress: true, sound: false },
-    xjComposingNow: () => false,
-    xjExpressionFrame: () => 'idle',
-    xjStartThLoop: () => { loopStarted += 1 },
+    Image: FakeImage,
+    window: {},
+    document: {
+      get activeElement() { return activeEl },
+    },
+    performance: { now: () => nowMs },
+    setTimeout: (fn, ms) => { const id = ++timerSeq; timers.set(id, { fn, at: nowMs + ms }); return id },
+    clearTimeout: (id) => { timers.delete(id) },
   }
-  vm.runInNewContext(`${thVarLine}\n${thSnippet}`, ctx)
-
+  vm.runInNewContext(`${CORE_SRC.slice(exprStart, exprEnd)}\n${thSnippet}`, ctx)
   return {
     ctx,
     root,
-    body,
-    drawLog,
+    preloaded,
     setActiveEl: (el) => { activeEl = el },
-    getLoopStarts: () => loopStarted,
-    advanceMs: (ms) => { nowMs += ms },
-    now: () => nowMs,
+    getApplyCount: () => applyCount,
+    advanceMs: (ms) => {
+      nowMs += ms
+      for (const [id, t] of Array.from(timers.entries())) {
+        if (nowMs >= t.at) { timers.delete(id); t.fn() }
+      }
+    },
   }
 }
 
-test('打字双手：挂载在 .xj-body 内、默认轴线严格左右对称、spacing 增减单调且禁用清理状态', () => {
-  const { ctx, root, body } = makeTypingHandsSandbox()
+test('打字多帧动画：循环 4 帧、预加载、0.9 秒自动恢复及禁用清理', () => {
+  const { ctx, root, preloaded, advanceMs } = makeTypingMultiFrameSandbox()
   ctx.xjTypingHandsSync()
+  assert.equal(preloaded.length, 4, 'must preload typing + typing_1..3 frames')
+  assert.deepEqual(preloaded.map((s) => s.split('frame=')[1]), ['typing', 'typing_1', 'typing_2', 'typing_3'])
 
-  assert.ok(ctx.xjThCanvas, 'canvas should be created')
-  assert.equal(ctx.xjThCanvas.parentNode, body, 'typing hands canvas must mount inside .xj-body, not .xj-root')
-  assert.ok(Math.abs((ctx.xjTh.x[0] + ctx.xjTh.x[1]) - 1.0) < 1e-6, 'hands must be symmetric around position=50')
-  assert.ok(ctx.xjTh.x[0] < 0.5 && ctx.xjTh.x[1] > 0.5)
+  ctx.xjThOnKeyDown({ code: 'KeyA' })
+  assert.equal(ctx.XJ_TYPING_FRAMES[ctx.xjUserTypingIdx], 'typing_1')
+  assert.equal(root.classList.contains('xj-th-press'), true)
+  ctx.xjThOnKeyDown({ code: 'KeyS' })
+  assert.equal(ctx.XJ_TYPING_FRAMES[ctx.xjUserTypingIdx], 'typing_2')
+  ctx.xjThOnKeyDown({ code: 'KeyD' })
+  assert.equal(ctx.XJ_TYPING_FRAMES[ctx.xjUserTypingIdx], 'typing_3')
+  ctx.xjThOnKeyDown({ code: 'KeyF' })
+  assert.equal(ctx.XJ_TYPING_FRAMES[ctx.xjUserTypingIdx], 'typing')
 
-  const spread24 = ctx.xjTh.x[1] - ctx.xjTh.x[0]
-  ctx.xjTypingHandsCfg.spacing = 60
-  ctx.xjTypingHandsSync()
-  const spread60 = ctx.xjTh.x[1] - ctx.xjTh.x[0]
-  assert.ok(spread60 > spread24, 'larger spacing must increase hand spread')
+  // 松键移除按压类，停手 920ms 后自动结束打字窗口
+  ctx.xjThOnKeyUp()
+  assert.equal(root.classList.contains('xj-th-press'), false)
+  advanceMs(500)
+  assert.ok(ctx.xjUserTypingUntil > 2000)
+  advanceMs(450)
+  assert.equal(ctx.xjUserTypingUntil, 0)
 
-  root.classList.add('xj-th-press')
+  // 禁用立即清理状态
+  ctx.xjThOnKeyDown({ code: 'KeyG' })
+  assert.ok(ctx.xjUserTypingUntil > 0)
   ctx.xjTypingHandsCfg.enabled = false
   ctx.xjTypingHandsSync()
-  assert.equal(ctx.xjThCanvas.style.display, 'none')
+  assert.equal(ctx.xjUserTypingUntil, 0)
   assert.equal(root.classList.contains('xj-th-press'), false)
 })
 
-test('打字双手：键位左右分工、输入法/快捷键过滤、240Hz 触底压扁弹簧与超椭圆小手绘制', () => {
-  const { ctx, root, drawLog, setActiveEl, getLoopStarts, now } = makeTypingHandsSandbox()
-  ctx.xjTypingHandsSync()
-
-  // 修饰键 / 重复键 / 输入法合成 / 非编辑框均不触发
+test('打字多帧动画：聚焦输入框/输入法/快捷键/重复键过滤及 input type 白名单', () => {
+  const { ctx, setActiveEl, getApplyCount } = makeTypingMultiFrameSandbox()
   ctx.xjThOnKeyDown({ code: 'KeyA', ctrlKey: true })
+  ctx.xjThOnKeyDown({ code: 'KeyA', metaKey: true })
+  ctx.xjThOnKeyDown({ code: 'KeyA', altKey: true })
   ctx.xjThOnKeyDown({ code: 'KeyA', repeat: true })
   ctx.xjThOnKeyDown({ code: 'KeyA', isComposing: true })
+  ctx.xjThOnKeyDown({ code: 'KeyA', keyCode: 229 })
   setActiveEl({ tagName: 'DIV', isContentEditable: false })
   ctx.xjThOnKeyDown({ code: 'KeyA' })
-  assert.equal(getLoopStarts(), 0)
-
-  // 恢复可编辑框：左手 KeyA、右手 KeyL、中间 Space 交替
-  setActiveEl({ tagName: 'TEXTAREA', isContentEditable: false })
+  setActiveEl({ tagName: 'INPUT', type: 'password', isContentEditable: false })
   ctx.xjThOnKeyDown({ code: 'KeyA' })
-  assert.equal(ctx.xjTh.pressT[0], 1)
-  assert.equal(ctx.xjTh.pressT[1], 0)
-  assert.equal(root.classList.contains('xj-th-press'), true)
+  setActiveEl({ tagName: 'INPUT', type: 'number', isContentEditable: false })
+  ctx.xjThOnKeyDown({ code: 'KeyA' })
+  assert.equal(getApplyCount(), 0)
 
-  ctx.xjThOnKeyDown({ code: 'KeyL' })
-  assert.equal(ctx.xjTh.pressT[1], 1)
-
-  // 240Hz 子步推进，左手应触底并激发压扁弹簧 squash > 0
-  for (let i = 0; i < 40; i++) ctx.xjStepTh(1 / 240)
-  assert.equal(ctx.xjTh.hit[0], true, 'left hand must hit desk bottom and trigger squash')
-  assert.ok(ctx.xjTh.y[0] > 0.85, `expected left hand y > 0.85, got ${ctx.xjTh.y[0]}`)
-  assert.ok(ctx.xjTh.squash[0] > 0.05, `expected squash > 0.05, got ${ctx.xjTh.squash[0]}`)
-
-  // 绘制检查：关闭残影时每只手仅 1 个超椭圆主轮廓 + 1 个顶部高光，绝无五指/拇指多椭圆
-  ctx.xjTypingHandsCfg.afterimage = false
-  ctx.xjStepTh(1 / 240)
-  assert.equal(ctx.xjTh.trail.length, 0)
-  drawLog.ellipses = 0
-  drawLog.strokes = 0
-  drawLog.fillStyles.length = 0
-  drawLog.strokeStyles.length = 0
-  ctx.xjDrawTh(now())
-  assert.equal(drawLog.strokes, 4, '2 superellipse hand outlines + 2 (+/-) symbols should be stroked')
-  assert.equal(drawLog.ellipses, 2, 'only 2 subtle top highlight ellipses (1 per hand), no 5-finger mittens')
-  assert.ok(drawLog.fillStyles.includes('#FFEDE6'))
-  assert.ok(drawLog.strokeStyles.includes('#4C2326'))
-
-  // 松手后复位
-  ctx.xjThOnKeyUp({ code: 'KeyA' })
-  assert.equal(ctx.xjTh.pressT[0], 0)
-  for (let i = 0; i < 120; i++) ctx.xjStepTh(1 / 240)
-  assert.ok(Math.abs(ctx.xjTh.y[0]) < 0.05, 'left hand must return near rest after keyup')
+  for (const tp of ['text', 'search', 'url', 'email']) {
+    setActiveEl({ tagName: 'INPUT', type: tp, isContentEditable: false })
+    ctx.xjThOnKeyDown({ code: 'KeyA' })
+  }
+  setActiveEl({ tagName: 'DIV', isContentEditable: true })
+  ctx.xjThOnKeyDown({ code: 'KeyB' })
+  assert.equal(getApplyCount(), 5)
 })

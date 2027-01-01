@@ -1295,7 +1295,7 @@ var css = [
   '.xj-resimp{flex:0 0 auto;border:1px solid rgba(32,49,112,.4);border-radius:5px;background:rgba(32,49,112,.08);color:#203170;font-size:11px;padding:1px 9px;cursor:pointer}',
   '.xj-resimp:hover{background:rgba(32,49,112,.16)}',
   '.xj-resempty{color:#9fb0d9;font-size:12px;padding:2px 6px}',
-"\n/* ===== v1.2.0 增强样式 ===== */\n.xj-root{opacity:var(--xj-opacity,1);transition:left .16s ease,top .16s ease,transform .3s ease,opacity .25s ease}\n.xj-root.xj-ho:hover,.xj-root.xj-awake{opacity:1}\n.xj-root.xj-dragging{transition:none}\n.xj-cat-overlay.xj-cat-sway{animation:xjCatTwitch .52s ease-out .06s 1}\n@keyframes xjCatTwitch{0%,100%{transform:translate(0,0) rotate(0deg)}28%{transform:translate(-1.2%,-1.8%) rotate(-1.4deg)}62%{transform:translate(0.9%,0.7%) rotate(0.9deg)}}\n@keyframes xjEntryJelly{0%{opacity:.2;transform:scale(1.08,0.9)}40%{opacity:1;transform:scale(1,1.05)}70%{transform:scale(1.03,0.98)}100%{opacity:1;transform:scale(1,1)}}\n@keyframes xjEntryRipple{0%{opacity:.35;transform:scale(0.9)}60%{opacity:1;transform:scale(1.03)}100%{transform:scale(1,1)}}\n@keyframes xjEntryFloat{0%{opacity:0;transform:translateY(14px)}60%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}\n@keyframes xjEntrySpin{0%{opacity:.3;transform:rotate(-16deg) scale(0.9)}60%{opacity:1;transform:rotate(6deg) scale(1.03)}100%{transform:rotate(0deg) scale(1,1)}}\n.xj-body.xj-entry-jelly{animation:xjEntryJelly .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-body.xj-entry-ripple{animation:xjEntryRipple .6s ease-out}\n.xj-body.xj-entry-float{animation:xjEntryFloat .6s cubic-bezier(.22,1,.36,1)}\n.xj-body.xj-entry-spin{animation:xjEntrySpin .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-root.xj-th-press .xj-body{transform:scale(0.988,0.985)}\n.xj-typing-hands{position:absolute;right:var(--xj-sprite-right,0px);bottom:-11.89%;width:59.45%;height:71.34%;pointer-events:none;z-index:6;display:none;image-rendering:auto}\n.xj-colwrap{display:grid;gap:0;width:100%;align-items:stretch;justify-items:stretch}\n.xj-col{min-width:0;overflow:hidden;padding:calc(var(--xj-u) * 3) calc(var(--xj-u) * 7);border-radius:calc(var(--xj-u) * 14);background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--xj-u) * 2)}\n.xj-coldiv{width:8px;cursor:col-resize;touch-action:none;position:relative;pointer-events:auto}\n.xj-pop:not(.xj-pop-open) .xj-coldiv{pointer-events:none}\n.xj-coldiv::after{content:'';position:absolute;left:3px;top:12%;bottom:12%;width:2px;border-radius:2px;background:rgba(255,255,255,.28)}\n.xj-coldiv:hover::before,.xj-coldiv:active::before{content:'';position:absolute;left:1px;top:22%;bottom:22%;width:6px;border-radius:4px;background:rgba(255,255,255,.45)}\n"
+"\n/* ===== v1.2.0 增强样式 ===== */\n.xj-root{opacity:var(--xj-opacity,1);transition:left .16s ease,top .16s ease,transform .3s ease,opacity .25s ease}\n.xj-root.xj-ho:hover,.xj-root.xj-awake{opacity:1}\n.xj-root.xj-dragging{transition:none}\n.xj-cat-overlay.xj-cat-sway{animation:xjCatTwitch .52s ease-out .06s 1}\n@keyframes xjCatTwitch{0%,100%{transform:translate(0,0) rotate(0deg)}28%{transform:translate(-1.2%,-1.8%) rotate(-1.4deg)}62%{transform:translate(0.9%,0.7%) rotate(0.9deg)}}\n@keyframes xjEntryJelly{0%{opacity:.2;transform:scale(1.08,0.9)}40%{opacity:1;transform:scale(1,1.05)}70%{transform:scale(1.03,0.98)}100%{opacity:1;transform:scale(1,1)}}\n@keyframes xjEntryRipple{0%{opacity:.35;transform:scale(0.9)}60%{opacity:1;transform:scale(1.03)}100%{transform:scale(1,1)}}\n@keyframes xjEntryFloat{0%{opacity:0;transform:translateY(14px)}60%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}\n@keyframes xjEntrySpin{0%{opacity:.3;transform:rotate(-16deg) scale(0.9)}60%{opacity:1;transform:rotate(6deg) scale(1.03)}100%{transform:rotate(0deg) scale(1,1)}}\n.xj-body.xj-entry-jelly{animation:xjEntryJelly .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-body.xj-entry-ripple{animation:xjEntryRipple .6s ease-out}\n.xj-body.xj-entry-float{animation:xjEntryFloat .6s cubic-bezier(.22,1,.36,1)}\n.xj-body.xj-entry-spin{animation:xjEntrySpin .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-root.xj-th-press .xj-body{transform:scale(0.988,0.985)}\n.xj-colwrap{display:grid;gap:0;width:100%;align-items:stretch;justify-items:stretch}\n.xj-col{min-width:0;overflow:hidden;padding:calc(var(--xj-u) * 3) calc(var(--xj-u) * 7);border-radius:calc(var(--xj-u) * 14);background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--xj-u) * 2)}\n.xj-coldiv{width:8px;cursor:col-resize;touch-action:none;position:relative;pointer-events:auto}\n.xj-pop:not(.xj-pop-open) .xj-coldiv{pointer-events:none}\n.xj-coldiv::after{content:'';position:absolute;left:3px;top:12%;bottom:12%;width:2px;border-radius:2px;background:rgba(255,255,255,.28)}\n.xj-coldiv:hover::before,.xj-coldiv:active::before{content:'';position:absolute;left:1px;top:22%;bottom:22%;width:6px;border-radius:4px;background:rgba(255,255,255,.45)}\n"
 ].join('\n')
 
 var styleEl = document.createElement('style')
@@ -20351,7 +20351,7 @@ function selectRole(id) {
   } catch (err) {}
 }
 // ===== AntigravityW_EXPRESSION_ENGINE BEGIN =====
-var AntigravityW_EXPRESSION_FRAMES = ['idle', 'eat', 'wait', 'xd', 'grin', 'think', 'chin', 'sad', 'typing', 'retry', 'exhausted', 'compact', 'swarm']
+var AntigravityW_EXPRESSION_FRAMES = ['idle', 'eat', 'wait', 'xd', 'grin', 'think', 'chin', 'sad', 'typing', 'typing_1', 'typing_2', 'typing_3', 'retry', 'exhausted', 'compact', 'swarm']
 var AntigravityW_EXPRESSION_ROLE_IDS = ['default', 'yo', 'cat_ride_jiang']
 function xjExpressionRoleSupported(roleId) {
   return AntigravityW_EXPRESSION_ROLE_IDS.indexOf(roleId) >= 0
@@ -20374,9 +20374,66 @@ var xjExpression = {
   override: '',
   overrideTimer: null,
   persistentGrin: false,
+  running: false,
+  wasRunning: false,
+  lastRunningBase: 'eat',
   lastTurnKey: '',
   taps: [],
   lastBase: 'idle',
+}
+var XJ_TYPING_FRAMES = ['typing', 'typing_1', 'typing_2', 'typing_3']
+var XJ_USER_TYPING_HOLD_MS = 900
+var xjUserTypingUntil = 0
+var xjUserTypingIdx = 0
+var xjUserTypingTimer = null
+var xjTypingPreloaded = false
+var xjLastRunningAt = 0
+var xjLastRunningCid = ''
+function xjReadLiveStateSafe(cid) {
+  try {
+    if (cid && typeof window !== 'undefined' && typeof window.__xiaojiangReadLiveState === 'function') {
+      return window.__xiaojiangReadLiveState(cid) || null
+    }
+  } catch (err) {}
+  return null
+}
+function xjIsLiveRunning(live) {
+  if (!live || typeof live !== 'object') return false
+  return Boolean(live.hasThinking || live.hasActiveTool || live.hasResponse || /run|active|stream|work/i.test(String(live.status || '')))
+}
+function xjIsLiveExplicitIdle(live) {
+  if (!live || typeof live !== 'object') return false
+  var st = String(live.status || '').toLowerCase()
+  if (xjIsLiveRunning(live) || live.waiting || live.isCompacting || live.hasRetryError) return false
+  return Boolean(st === 'idle' || st === 'done' || st === 'completed' || st === 'complete' || st === 'canceled' || st === 'cancelled' || st === 'error' || st === 'stopped' || live.isCanceled || live.hasTerminalError)
+}
+function xjIsComposerTypingOrFocused() {
+  try {
+    if (typeof xjUserTypingUntil === 'number' && xjUserTypingUntil > Date.now()) return true
+  } catch (err) {}
+  try {
+    if (typeof xjThEditable === 'function' && xjThEditable()) return true
+  } catch (err) {}
+  try {
+    if (typeof document !== 'undefined' && document.activeElement) {
+      var ae = document.activeElement
+      var tag = String(ae.tagName || '').toLowerCase()
+      if (tag === 'textarea') return true
+      if (ae.isContentEditable === true) return true
+      if (ae.getAttribute && (ae.getAttribute('contenteditable') === 'true' || (ae.getAttribute('role') === 'textbox' && ae.getAttribute('aria-multiline') === 'true'))) return true
+      if (ae.hasAttribute && ae.hasAttribute('data-composer-input')) return true
+      if (ae.closest && ae.closest('[data-composer-input],[contenteditable="true"],[data-testid="agent-input-box"]')) return true
+    }
+  } catch (err) {}
+  return false
+}
+function xjHasExplicitPostRunIdle(live, txFresh, domStopVisible) {
+  if (domStopVisible) return false
+  if (xjIsLiveRunning(live)) return false
+  if (txFresh && (xjTranscriptActivity === 'running' || xjTranscriptActivity === 'waiting')) return false
+  if (xjIsLiveExplicitIdle(live)) return true
+  if (txFresh && xjTranscriptActivity === 'idle' && xjLastRunningAt > 0 && xjTranscriptActivityAt >= xjLastRunningAt) return true
+  return false
 }
 function xjExpressionActive() {
   return !!(typeof currentRole !== 'undefined' && currentRole &&
@@ -20385,6 +20442,7 @@ function xjExpressionActive() {
 function xjExpressionFrame() {
   if (!xjExpressionActive()) return 'idle'
   if (xjExpression.override) return xjExpression.override
+  if (xjExpressionIsDefaultRole() && xjUserTypingUntil > Date.now()) return XJ_TYPING_FRAMES[xjUserTypingIdx % XJ_TYPING_FRAMES.length]
   if (xjExpression.base === 'idle' && xjExpression.persistentGrin && xjExpressionIsDefaultRole()) return 'grin'
   return xjExpression.base || 'idle'
 }
@@ -20539,17 +20597,15 @@ function xjExpressionDetect() {
   if (!xjExpressionActive()) {
     xjActiveSubagentCount = 0
     xjLastTurnCanceled = false
+    xjExpression.running = false
+    xjLastRunningAt = 0
+    xjLastRunningCid = ''
     return 'idle'
   }
   var isDef = xjExpressionIsDefaultRole()
   var txFresh = xjTranscriptActivityAt > 0 && (Date.now() - xjTranscriptActivityAt) < 15000
   var cidNow = xjReadConversationId()
-  var live = null
-  try {
-    if (cidNow && typeof window !== 'undefined' && typeof window.__xiaojiangReadLiveState === 'function') {
-      live = window.__xiaojiangReadLiveState(cidNow)
-    }
-  } catch (err) { live = null }
+  var live = xjReadLiveStateSafe(cidNow)
   var subCount = (live && typeof live.subagentCount === 'number' && isFinite(live.subagentCount))
     ? Math.max(0, Math.floor(live.subagentCount))
     : (txFresh ? Math.max(0, Math.floor(xjTranscriptSubagentCount || 0)) : 0)
@@ -20561,12 +20617,32 @@ function xjExpressionDetect() {
   var isCompacting = Boolean((live && live.isCompacting) || (txFresh && xjTranscriptIsCompacting))
   var isCanceled = Boolean((live && live.isCanceled) || (txFresh && xjTranscriptIsCanceled))
   xjLastTurnCanceled = isCanceled
-  var isTyping = Boolean((live && live.hasResponse && !live.hasActiveTool && !live.hasThinking) || (txFresh && xjTranscriptIsTyping))
-  var isRunning = Boolean((live && (live.hasThinking || live.hasActiveTool || live.hasResponse || /run|active|stream|work/.test(live.status || ''))) || (txFresh && xjTranscriptActivity === 'running') || xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true }))
+  var isStreaming = Boolean((live && live.hasResponse && !live.hasActiveTool && !live.hasThinking) || (txFresh && xjTranscriptIsTyping))
+  var domStopVisible = xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true })
+  var rawRunning = Boolean(xjIsLiveRunning(live) || (txFresh && xjTranscriptActivity === 'running') || domStopVisible)
+  var shieldRunning = Boolean(
+    !rawRunning &&
+    !isExhausted &&
+    !isFatalErr &&
+    !isCanceled &&
+    xjExpression.running &&
+    (!cidNow || !xjLastRunningCid || xjLastRunningCid === cidNow) &&
+    xjIsComposerTypingOrFocused() &&
+    !xjHasExplicitPostRunIdle(live, txFresh, domStopVisible)
+  )
+  var isRunning = rawRunning || shieldRunning
+  if (rawRunning) {
+    xjLastRunningAt = Date.now()
+    xjLastRunningCid = cidNow
+  } else if (!isRunning) {
+    xjLastRunningAt = 0
+    xjLastRunningCid = ''
+  }
+  xjExpression.running = Boolean(isRunning && !isExhausted && !isFatalErr && !isCanceled)
   var hasGenericBg = Boolean(txFresh && (xjTranscriptHasGenericBg || xjTranscriptHasBgWork))
 
   if (isDef) {
-    // 优先级：exhausted > wait > retry > sad > compact > swarm > think > typing > eat > chin > idle
+    // 优先级：exhausted > wait > retry > sad > compact > swarm > think > chin(流式) > eat > chin(后台) > idle
     if (isExhausted) return 'exhausted'
     if (isWaiting) return 'wait'
     if (isRetrying) return 'retry'
@@ -20574,6 +20650,7 @@ function xjExpressionDetect() {
     if (isCompacting) return 'compact'
     if (subCount > 0) return 'swarm'
     if (isRunning) {
+      if (shieldRunning) return xjExpression.lastRunningBase || 'eat'
       var hasSessionPhase = Boolean(cidNow && xjHairpinSessionCid === cidNow && (xjHairpinSessionPhase === 'plan' || xjHairpinSessionPhase === 'work'))
       var inPlan = false
       if (txFresh && xjTranscriptInPlanMode) {
@@ -20582,15 +20659,18 @@ function xjExpressionDetect() {
         inPlan = hasSessionPhase ? (xjHairpinSessionPhase === 'plan') : (xjHairpinLastPhase === 'plan')
       }
       var isLiveThinking = Boolean(live && live.hasThinking && !live.hasActiveTool && !live.hasResponse)
-      if (inPlan || isLiveThinking) return 'think'
-      if (isTyping) return 'typing'
-      return 'eat'
+      var runBase = (inPlan || isLiveThinking) ? 'think' : (isStreaming ? 'chin' : 'eat')
+      xjExpression.lastRunningBase = runBase
+      return runBase
     }
     if (hasGenericBg) return 'chin'
     return 'idle'
   }
   if (isWaiting) return 'wait'
-  if (isRunning) return 'eat'
+  if (isRunning) {
+    xjExpression.lastRunningBase = 'eat'
+    return 'eat'
+  }
   return 'idle'
 }
 function xjExpressionTick() {
@@ -20599,8 +20679,9 @@ function xjExpressionTick() {
     try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(0, 'idle') } catch (err) {}
     return
   }
-  var next = xjExpressionDetect()
   var prev = xjExpression.base
+  var prevWasRunning = Boolean(xjExpression.wasRunning || xjExpression.running)
+  var next = xjExpressionDetect()
   xjExpression.base = next
   // 下个任务开始（新 USER_INPUT 或进入非待机态）或取消中断时立即清除持续开心
   if (xjTranscriptTurnKey && xjExpression.lastTurnKey && xjTranscriptTurnKey !== xjExpression.lastTurnKey) {
@@ -20611,8 +20692,8 @@ function xjExpressionTick() {
     xjExpression.persistentGrin = false
   }
   if (xjExpressionIsDefaultRole()) {
-    // 默认皮肤：任务正常完成后持续保持开心，取消中断不触发开心态
-    if (!xjLastTurnCanceled && (prev === 'eat' || prev === 'think' || prev === 'typing' || prev === 'swarm' || prev === 'compact') && next === 'idle') {
+    // 默认皮肤：仅真实运行结束（含流式 chin -> idle）或 swarm/compact 正常结束时持续保持开心；空闲后台 chin -> idle 与取消中断不触发开心
+    if (!xjLastTurnCanceled && (prevWasRunning || prev === 'swarm' || prev === 'compact') && !xjExpression.running && next === 'idle') {
       xjExpression.persistentGrin = true
     }
     xjExpressionApply(false)
@@ -20623,19 +20704,27 @@ function xjExpressionTick() {
       xjExpressionApply(false)
     }
   }
+  xjExpression.wasRunning = Boolean(xjExpression.running)
   try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(xjActiveSubagentCount, xjExpressionFrame()) } catch (err) {}
   try { if (xjLastPillSubCount !== xjActiveSubagentCount && typeof xjUpdateAgyPill === 'function') xjUpdateAgyPill() } catch (err) {}
   xjExpression.lastBase = next
 }
 function xjExpressionReset() {
   if (xjExpression.overrideTimer) { try { clearTimeout(xjExpression.overrideTimer) } catch (err) {} xjExpression.overrideTimer = null }
+  if (xjUserTypingTimer) { try { clearTimeout(xjUserTypingTimer) } catch (err) {} xjUserTypingTimer = null }
+  xjUserTypingUntil = 0
   xjExpression.override = ''
   xjExpression.persistentGrin = false
+  xjExpression.running = false
+  xjExpression.wasRunning = false
+  xjExpression.lastRunningBase = 'eat'
   xjExpression.base = 'idle'
   xjExpression.lastBase = 'idle'
   xjExpression.taps = []
   xjActiveSubagentCount = 0
   xjLastTurnCanceled = false
+  xjLastRunningAt = 0
+  xjLastRunningCid = ''
   try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(0, 'idle') } catch (err) {}
 }
 function xjExpressionState() {
@@ -20789,11 +20878,28 @@ function xjReadConversationId() {
   }
 }
 function xjIsConversationWorking() {
+  var cidNow = ''
+  var live = null
+  var txFresh = false
+  var domStop = false
+  try { cidNow = xjReadConversationId() } catch (err) { cidNow = '' }
+  try { live = typeof xjReadLiveStateSafe === 'function' ? xjReadLiveStateSafe(cidNow) : null } catch (err) { live = null }
+  try { txFresh = xjTranscriptActivityAt > 0 && (Date.now() - xjTranscriptActivityAt) < 15000 } catch (err) {}
+  try {
+    if (typeof xjExpressionMatches === 'function' && xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true })) {
+      domStop = true
+    }
+  } catch (err) {}
+  if (typeof xjIsLiveRunning === 'function' && xjIsLiveRunning(live)) return true
+  if (domStop) return true
+  try {
+    if (txFresh && (xjTranscriptActivity === 'running' || xjTranscriptActivity === 'waiting')) return true
+  } catch (err) {}
   try {
     if (typeof xjExpression !== 'undefined' && xjExpression && (
+      xjExpression.running === true ||
       xjExpression.base === 'eat' ||
       xjExpression.base === 'think' ||
-      xjExpression.base === 'typing' ||
       xjExpression.base === 'wait' ||
       xjExpression.base === 'compact' ||
       xjExpression.base === 'retry'
@@ -20802,11 +20908,8 @@ function xjIsConversationWorking() {
     }
   } catch (err) {}
   try {
-    var txFresh = xjTranscriptActivityAt > 0 && (Date.now() - xjTranscriptActivityAt) < 15000
-    if (txFresh && (xjTranscriptActivity === 'running' || xjTranscriptActivity === 'waiting')) return true
-  } catch (err) {}
-  try {
-    if (typeof xjExpressionMatches === 'function' && xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true })) {
+    var explicitIdle = typeof xjHasExplicitPostRunIdle === 'function' ? xjHasExplicitPostRunIdle(live, txFresh, domStop) : false
+    if (xjHairpinRunLock && xjHairpinRunLock.active && (!cidNow || xjHairpinRunLock.cid === cidNow) && !explicitIdle && typeof xjIsComposerTypingOrFocused === 'function' && xjIsComposerTypingOrFocused()) {
       return true
     }
   } catch (err) {}
@@ -20948,8 +21051,13 @@ function xjResolveEffectiveModel() {
     xjTranscriptTurnKey = ''
     xjActiveSubagentCount = 0
     xjLastTurnCanceled = false
+    if (typeof xjLastRunningAt !== 'undefined') xjLastRunningAt = 0
+    if (typeof xjLastRunningCid !== 'undefined') xjLastRunningCid = ''
     if (typeof xjExpression !== 'undefined' && xjExpression) {
       xjExpression.persistentGrin = false
+      xjExpression.running = false
+      xjExpression.wasRunning = false
+      xjExpression.lastRunningBase = 'eat'
       xjExpression.lastTurnKey = ''
     }
     try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (err) {}
@@ -23555,7 +23663,7 @@ setInterval(function () { pollLastTurn(); pollWaitState(); try { xjEnhanceTick()
 
 // ===== v1.2.0 增强层（小江）=====
 // 本层覆盖 7 项增强：侧栏避让与阻尼弹簧、角色碰撞盒、气泡绝对过期时间戳与 HUD 节拍、
-// 系统通知、按压弹簧/入场动效/动图 WebP、columns 多栏与 AGY 数据模块、打字双手。
+// 系统通知、按压弹簧/入场动效/动图 WebP、columns 多栏与 AGY 数据模块、打字多帧动画。
 var xjEnhanceActive = true
 var xjSnapAvoidSidebar = false
 var xjLastSnapCfg = null
@@ -23588,21 +23696,12 @@ var xjQbStartSx = 1
 var xjQbStartSy = 1
 var xjEditorView = { offsetX: 0, offsetY: 0, scale: 1 }
 var xjEditorViewReady = false
-var xjThCanvas = null
-var xjThCtx = null
-var xjThRaf = 0
-var xjThLast = 0
-var xjThAcc = 0
-var xjThActiveUntil = 0
-var xjExternalHandsUntil = 0
 var xjDesktopBandPrev = [0,0,0,0,0,0,0,0,0,0,0,0,0]
 var xjRhythmCtrl = null
 var xjRhythmPressActive = false
 var xjRhythmLastPostedKey = ''
 var xjThAudioCtx = null
 var xjThLastSoundAt = 0
-var xjTh = { x: [0.33, 0.67], y: [0, 0], vx: [0, 0], vy: [0, 0], ax: [0, 0], tx: [0.33, 0.67], ty: [0, 0], ang: [0, 0], angT: [0, 0], pressT: [0, 0], squash: [0, 0], sv: [0, 0], hit: [false, false], lastSide: null, trail: [] }
-var XJ_TH_POS = {"Escape":0.025,"F1":0.09,"F2":0.15,"F3":0.21,"F4":0.27,"F5":0.34,"F6":0.4,"F7":0.46,"F8":0.52,"F9":0.59,"F10":0.65,"F11":0.71,"F12":0.77,"PrintScreen":0.84,"ScrollLock":0.89,"Pause":0.94,"Backquote":0.02,"Digit1":0.08,"Digit2":0.14,"Digit3":0.2,"Digit4":0.26,"Digit5":0.32,"Digit6":0.38,"Digit7":0.44,"Digit8":0.5,"Digit9":0.56,"Digit0":0.62,"Minus":0.68,"Equal":0.74,"Backspace":0.81,"Tab":0.02,"KeyQ":0.08,"KeyW":0.14,"KeyE":0.2,"KeyR":0.26,"KeyT":0.32,"KeyY":0.38,"KeyU":0.44,"KeyI":0.5,"KeyO":0.56,"KeyP":0.62,"BracketLeft":0.68,"BracketRight":0.74,"Backslash":0.81,"CapsLock":0.03,"KeyA":0.1,"KeyS":0.16,"KeyD":0.22,"KeyF":0.28,"KeyG":0.34,"KeyH":0.4,"KeyJ":0.46,"KeyK":0.52,"KeyL":0.58,"Semicolon":0.64,"Quote":0.7,"Enter":0.81,"ShiftLeft":0.04,"KeyZ":0.12,"KeyX":0.18,"KeyC":0.24,"KeyV":0.3,"KeyB":0.36,"KeyN":0.42,"KeyM":0.48,"Comma":0.54,"Period":0.6,"Slash":0.66,"ShiftRight":0.82,"ControlLeft":0.04,"MetaLeft":0.1,"AltLeft":0.16,"Space":0.38,"AltRight":0.6,"MetaRight":0.66,"ContextMenu":0.72,"ControlRight":0.8,"Insert":0.84,"Home":0.89,"PageUp":0.94,"Delete":0.84,"End":0.89,"PageDown":0.94,"ArrowUp":0.89,"ArrowLeft":0.84,"ArrowDown":0.89,"ArrowRight":0.94,"NumLock":0.84,"NumpadDivide":0.89,"NumpadMultiply":0.94,"NumpadSubtract":0.94,"Numpad7":0.84,"Numpad8":0.89,"Numpad9":0.94,"NumpadAdd":0.995,"Numpad4":0.84,"Numpad5":0.89,"Numpad6":0.94,"Numpad1":0.84,"Numpad2":0.89,"Numpad3":0.94,"Numpad0":0.89,"NumpadDecimal":0.94,"NumpadEnter":0.995,"NumpadEqual":0.94,"NumpadComma":0.94,"NumpadParenLeft":0.97,"NumpadParenRight":0.97,"NumpadMemoryAdd":0.97,"NumpadMemoryClear":0.97,"NumpadMemoryRecall":0.97,"NumpadMemoryStore":0.97,"NumpadMemorySubtract":0.97,"IntlBackslash":0.06,"IntlRo":0.72,"IntlYen":0.74,"KanaMode":0.02,"Lang1":0.02,"Lang2":0.08,"Convert":0.6,"NonConvert":0.56,"HangulMode":0.02,"HanjaMode":0.08,"AudioVolumeMute":0.9,"AudioVolumeDown":0.92,"AudioVolumeUp":0.94,"MediaTrackNext":0.86,"MediaTrackPrevious":0.84,"MediaStop":0.88,"MediaPlayPause":0.9,"BrowserBack":0.84,"BrowserForward":0.86,"BrowserRefresh":0.88,"BrowserStop":0.9,"BrowserSearch":0.92,"BrowserFavorites":0.94,"BrowserHome":0.96,"LaunchMail":0.9,"LaunchApp1":0.92,"LaunchApp2":0.94,"Power":0.96,"Sleep":0.97,"WakeUp":0.98,"Cut":0.48,"Copy":0.5,"Paste":0.52,"Undo":0.46,"Again":0.54}
 
 function xjDprSnap(v) {
   try {
@@ -24443,51 +24542,54 @@ function xjIsAnimatedWebp(buf) {
   } catch (err) { return false }
 }
 
-// ---------- 7. 打字双手（240Hz 子步弹簧，上游圆润小手风格 + 角色框精准居中）----------
-function xjTypingHandsEnsure() {
+// ---------- 7. 打字多帧动画 ----------
+function xjPreloadTypingFrames() {
   try {
-    var host = body || root
-    if (!host || !host.appendChild) return
-    if (xjThCanvas && xjThCanvas.parentNode === host) return
-    if (xjThCanvas && xjThCanvas.parentNode) { try { xjThCanvas.parentNode.removeChild(xjThCanvas) } catch (e) {} }
-    var c = document.createElement('canvas')
-    c.className = 'xj-typing-hands'
-    c.setAttribute('aria-hidden', 'true')
-    host.appendChild(c)
-    xjThCanvas = c
-    xjThCtx = null
-  } catch (err) { }
+    if (xjTypingPreloaded || typeof Image !== 'function') return
+    if (typeof xjExpressionIsDefaultRole !== 'function' || !xjExpressionIsDefaultRole()) return
+    xjTypingPreloaded = true
+    var base = (typeof currentRole !== 'undefined' && currentRole && currentRole.url) ? currentRole.url : (typeof IMG_URL !== 'undefined' ? IMG_URL : '/xiaojiang/image.webp')
+    for (var i = 0; i < XJ_TYPING_FRAMES.length; i++) {
+      var f = XJ_TYPING_FRAMES[i]
+      var sep = base.indexOf('?') >= 0 ? '&' : '?'
+      var im = new Image()
+      im.src = base.indexOf('frame=') >= 0 ? base.replace(/frame=[^&]*/, 'frame=' + f) : (base + sep + 'frame=' + f)
+    }
+  } catch (err) {}
 }
-function xjThAxisSpread() {
-  var c = xjTypingHandsCfg || {}
-  var pos = Number(c.position)
-  if (!isFinite(pos)) pos = 50
-  var axis = Math.max(0.18, Math.min(0.82, pos / 100))
-  var sp = Number(c.spacing)
-  if (!isFinite(sp)) sp = 24
-  var spread = Math.max(0.22, Math.min(0.68, 0.18 + sp * 0.007))
-  return { axis: axis, spread: spread }
+function xjEndUserTyping() {
+  try {
+    if (xjUserTypingTimer) { clearTimeout(xjUserTypingTimer); xjUserTypingTimer = null }
+    xjUserTypingUntil = 0
+    if (typeof root !== 'undefined' && root && root.classList) root.classList.remove('xj-th-press')
+    if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
+  } catch (err) {}
+}
+function xjTriggerUserTypingStep(playSound) {
+  try {
+    if (xjTypingHandsCfg && xjTypingHandsCfg.enabled === false) return false
+    xjPreloadTypingFrames()
+    xjUserTypingIdx = (xjUserTypingIdx + 1) % XJ_TYPING_FRAMES.length
+    xjUserTypingUntil = Date.now() + XJ_USER_TYPING_HOLD_MS
+    if (xjUserTypingTimer) { try { clearTimeout(xjUserTypingTimer) } catch (err) {} xjUserTypingTimer = null }
+    xjUserTypingTimer = setTimeout(function () {
+      xjUserTypingTimer = null
+      if (Date.now() >= xjUserTypingUntil) xjEndUserTyping()
+    }, XJ_USER_TYPING_HOLD_MS + 20)
+    if (playSound !== false) xjThSound()
+    if ((!xjTypingHandsCfg || xjTypingHandsCfg.bodyPress !== false) && typeof root !== 'undefined' && root && root.classList) {
+      root.classList.add('xj-th-press')
+    }
+    if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
+    return true
+  } catch (err) { return false }
 }
 function xjTypingHandsSync() {
   try {
-    xjTypingHandsEnsure()
-    if (!xjThCanvas) return
     var c = xjTypingHandsCfg || {}
-    if (c.enabled !== true) {
-      xjThCanvas.style.display = 'none'
-      xjThActiveUntil = 0
-      if (root) root.classList.remove('xj-th-press')
-      return
-    }
-    var g = xjThAxisSpread()
-    var l0 = Math.max(0.1, Math.min(0.9, g.axis - g.spread / 2))
-    var r0 = Math.max(0.1, Math.min(0.9, g.axis + g.spread / 2))
-    xjTh.tx[0] = l0; xjTh.tx[1] = r0
-    if (!(performance.now() < xjThActiveUntil) || xjThInTypingFrame()) {
-      xjTh.x[0] = l0; xjTh.x[1] = r0
-      xjThCanvas.style.display = 'none'
-    }
-  } catch (err) { }
+    if (c.enabled === false) xjEndUserTyping()
+    else xjPreloadTypingFrames()
+  } catch (err) {}
 }
 function xjThEditable() {
   try {
@@ -24495,6 +24597,10 @@ function xjThEditable() {
     if (!ae) return false
     var tag = String(ae.tagName || '').toLowerCase()
     if (tag === 'textarea') return true
+    if (tag === 'input') {
+      var tp = String((ae.getAttribute && ae.getAttribute('type')) || ae.type || 'text').toLowerCase()
+      if (tp === 'text' || tp === 'search' || tp === 'url' || tp === 'email') return true
+    }
     if (ae.isContentEditable === true) return true
     var ce = ae.getAttribute && ae.getAttribute('contenteditable')
     if (ce === 'true' || (ce === '' && ae.isContentEditable)) return true
@@ -24504,63 +24610,20 @@ function xjThEditable() {
     return false
   } catch (err) { return false }
 }
-function xjThInTypingFrame() {
-  try { return typeof xjExpressionFrame === 'function' && xjExpressionFrame() === 'typing' } catch (err) { return false }
-}
-function xjThPresetCfg() {
-  var p = (xjTypingHandsCfg && xjTypingHandsCfg.preset) || 'default'
-  if (p === 'soft') return { stiffDown: 1800, dampDown: 40, stiffUp: 860, dampUp: 24, xstiff: 420, xdamp: 26, scale: 0.96 }
-  if (p === 'brisk') return { stiffDown: 3200, dampDown: 50, stiffUp: 1400, dampUp: 28, xstiff: 720, xdamp: 30, scale: 1.0 }
-  if (p === 'compact') return { stiffDown: 2400, dampDown: 44, stiffUp: 1050, dampUp: 26, xstiff: 540, xdamp: 28, scale: 0.82 }
-  return { stiffDown: 2600, dampDown: 46, stiffUp: 1100, dampUp: 26, xstiff: 560, xdamp: 28, scale: 1.0 }
-}
-function xjThTx(side, x) {
-  var g = xjThAxisSpread()
-  var base = side === 0 ? (g.axis - g.spread / 2) : (g.axis + g.spread / 2)
-  var reach = 0.08
-  xjTh.tx[side] = Math.max(0.10, Math.min(0.90, base + Math.max(-reach, Math.min(reach, (x - 0.5) * 0.16))))
-  xjTh.angT[side] = Math.max(-1, Math.min(1, (x - base) / 0.5)) * 0.55
-}
 function xjThOnKeyDown(e) {
   try {
-    if (!xjTypingHandsCfg || xjTypingHandsCfg.enabled !== true) return
+    if (xjTypingHandsCfg && xjTypingHandsCfg.enabled === false) return
     if (!xjThEditable()) return
     if (xjComposingNow() || (e && (e.isComposing === true || e.keyCode === 229))) return
-    if (e.repeat) return
-    if (e.ctrlKey || e.metaKey || e.altKey) return
-    xjTypingHandsEnsure()
-    var inTypingFrame = xjThInTypingFrame()
-    if (xjThCanvas) xjThCanvas.style.display = inTypingFrame ? 'none' : 'block'
-    var code = e.code
-    var x = XJ_TH_POS[code]
-    if (typeof x !== 'number') x = 0.38
-    var side = x < 0.30 ? 0 : (x > 0.45 ? 1 : (xjTh.lastSide === null ? 0 : 1 - xjTh.lastSide))
-    xjTh.lastSide = side
-    xjThTx(side, x)
-    xjTh.pressT[side] = 1
-    xjTh.hit[side] = false
-    xjThActiveUntil = performance.now() + 1200
-    xjThSound()
-    if (xjTypingHandsCfg.bodyPress !== false && !inTypingFrame && root) root.classList.add('xj-th-press')
-    xjStartThLoop()
-  } catch (err) { }
+    if (e && e.repeat) return
+    if (e && (e.ctrlKey || e.metaKey || e.altKey)) return
+    xjTriggerUserTypingStep(true)
+  } catch (err) {}
 }
-function xjThOnKeyUp(e) {
+function xjThOnKeyUp() {
   try {
-    if (!xjTypingHandsCfg || xjTypingHandsCfg.enabled !== true) return
-    var code = e && e.code
-    var x = XJ_TH_POS[code]
-    if (typeof x !== 'number') {
-      // 未收录键位不再直接 return：两侧 pressT 归零，防止手部卡在按下态
-      xjTh.pressT[0] = 0
-      xjTh.pressT[1] = 0
-      xjThActiveUntil = performance.now() + 650
-      return
-    }
-    var side = x < 0.30 ? 0 : (x > 0.45 ? 1 : (xjTh.lastSide === null ? 0 : xjTh.lastSide))
-    xjTh.pressT[side] = 0
-    xjThActiveUntil = performance.now() + 650
-  } catch (err) { }
+    if (typeof root !== 'undefined' && root && root.classList) root.classList.remove('xj-th-press')
+  } catch (err) {}
 }
 function xjThSound() {
   try {
@@ -24586,153 +24649,6 @@ function xjThSound() {
     o.start(t)
     o.stop(t + 0.06)
   } catch (err) { }
-}
-function xjStepTh(h) {
-  var pc = xjThPresetCfg()
-  for (var s = 0; s < 2; s++) {
-    var down = xjTh.pressT[s] > 0.5
-    var yk = down ? pc.stiffDown : pc.stiffUp
-    var yc = down ? pc.dampDown : pc.dampUp
-    xjTh.vx[s] += (-pc.xstiff * (xjTh.x[s] - xjTh.tx[s]) - pc.xdamp * xjTh.vx[s]) * h
-    xjTh.x[s] += xjTh.vx[s] * h
-    xjTh.vy[s] += (-yk * (xjTh.y[s] - xjTh.pressT[s]) - yc * xjTh.vy[s]) * h
-    xjTh.y[s] += xjTh.vy[s] * h
-    if (down && !xjTh.hit[s] && xjTh.y[s] >= 0.78) {
-      xjTh.hit[s] = true
-      xjTh.sv[s] += 8.5
-    }
-    var sqTarget = down ? 0.22 : 0
-    xjTh.sv[s] += (-1050 * (xjTh.squash[s] - sqTarget) - 14 * xjTh.sv[s]) * h
-    xjTh.squash[s] += xjTh.sv[s] * h
-    xjTh.ax[s] += (-420 * (xjTh.ang[s] - xjTh.angT[s]) - 22 * xjTh.ax[s]) * h
-    xjTh.ang[s] += xjTh.ax[s] * h
-  }
-  if (xjTypingHandsCfg && xjTypingHandsCfg.afterimage !== false) {
-    xjTh.trail.push({ t: performance.now(), x: [xjTh.x[0], xjTh.x[1]], y: [xjTh.y[0], xjTh.y[1]], a: [xjTh.ang[0], xjTh.ang[1]], q: [xjTh.squash[0], xjTh.squash[1]] })
-    if (xjTh.trail.length > 48) xjTh.trail.shift()
-  } else if (xjTh.trail.length) xjTh.trail.length = 0
-}
-function xjTraceSuperellipse(g, rx, ry, exp) {
-  var steps = 28
-  g.beginPath()
-  for (var i = 0; i <= steps; i++) {
-    var t = (i / steps) * Math.PI * 2
-    var ct = Math.cos(t), st = Math.sin(t)
-    var px = Math.sign(ct) * Math.pow(Math.abs(ct), 2 / exp) * rx
-    var py = Math.sign(st) * Math.pow(Math.abs(st), 2 / exp) * ry
-    if (i === 0) g.moveTo(px, py)
-    else g.lineTo(px, py)
-  }
-  g.closePath()
-}
-function xjDrawHand(g, W, H, x, press, ang, color, stroke, alpha, scale, squash, side) {
-  try {
-    g.save()
-    g.globalAlpha = alpha
-    var sq = Math.max(-0.12, Math.min(0.45, Number(squash) || 0))
-    var handW = W * 0.15 * scale
-    var rx = (handW / 2) * (1 + sq * 0.36)
-    var ry = (handW * 0.80 / 2) * (1 - sq * 0.28)
-    var travel = press * handW * 0.50
-    var cx = x * W + Math.tan(ang * 0.65) * travel * 0.55
-    var cy = W * 0.94 + travel
-    g.translate(cx, cy)
-    g.rotate(ang * 0.35)
-    g.fillStyle = color
-    g.strokeStyle = stroke
-    g.lineWidth = Math.max(1.8, Math.min(3.8, handW * 0.12))
-    g.lineJoin = 'round'
-    xjTraceSuperellipse(g, rx, ry, 2.5)
-    g.fill()
-    g.stroke()
-    if (alpha > 0.5) {
-      g.beginPath()
-      g.ellipse(-rx * 0.16, -ry * 0.36, rx * 0.30, ry * 0.14, -0.2, 0, Math.PI * 2)
-      g.fillStyle = 'rgba(255,255,255,0.42)'
-      g.fill()
-      if (side === 0 || side === 1) {
-        var arm = Math.min(rx, ry) * 0.44
-        g.beginPath()
-        g.moveTo(-arm, 0)
-        g.lineTo(arm, 0)
-        if (side === 0) {
-          g.moveTo(0, -arm)
-          g.lineTo(0, arm)
-        }
-        g.strokeStyle = stroke
-        g.lineWidth = Math.max(1.8, Math.min(3.2, handW * 0.11))
-        g.lineCap = 'round'
-        g.stroke()
-      }
-    }
-    g.restore()
-  } catch (err) { }
-}
-function xjDrawTh(now) {
-  try {
-    if (!xjThCanvas) return
-    var cssW = xjThCanvas.clientWidth || 120
-    var cssH = xjThCanvas.clientHeight || Math.round(cssW * 1.06)
-    var dpr = window.devicePixelRatio || 1
-    var pxW = Math.round(cssW * dpr), pxH = Math.round(cssH * dpr)
-    if (xjThCanvas.width !== pxW || xjThCanvas.height !== pxH) { xjThCanvas.width = pxW; xjThCanvas.height = pxH }
-    if (!xjThCtx) xjThCtx = xjThCanvas.getContext('2d')
-    var g = xjThCtx
-    if (!g) return
-    var c = xjTypingHandsCfg || {}
-    var color = (typeof c.color === 'string' && c.color) ? c.color : '#FFEDE6'
-    var stroke = (typeof c.stroke === 'string' && c.stroke) ? c.stroke : '#4C2326'
-    g.setTransform(dpr, 0, 0, dpr, 0, 0)
-    g.clearRect(0, 0, cssW, cssH)
-    var pc = xjThPresetCfg()
-    if (c.afterimage !== false && xjTh.trail.length) {
-      while (xjTh.trail.length && (now - xjTh.trail[0].t) / 140 >= 1) xjTh.trail.shift()
-      for (var i = 0; i < xjTh.trail.length; i += 4) {
-        var tr = xjTh.trail[i]
-        var age = (now - tr.t) / 140
-        if (age >= 1) continue
-        for (var s = 0; s < 2; s++) {
-          if (Math.abs(tr.y[s] - xjTh.y[s]) < 0.06) continue
-          xjDrawHand(g, cssW, cssH, tr.x[s], tr.y[s], tr.a[s], color, stroke, 0.22 * (1 - age), pc.scale * 0.96, tr.q ? tr.q[s] : 0, s)
-        }
-      }
-    }
-    for (var s2 = 0; s2 < 2; s2++) xjDrawHand(g, cssW, cssH, xjTh.x[s2], xjTh.y[s2], xjTh.ang[s2], color, stroke, 1, pc.scale, xjTh.squash[s2], s2)
-  } catch (err) { }
-}
-function xjStartThLoop() {
-  try {
-    if (xjThRaf) return
-    xjThLast = performance.now()
-    function loop(now) {
-      xjThRaf = 0
-      try {
-        var handsAllowed = (xjTypingHandsCfg && xjTypingHandsCfg.enabled === true) || (now < xjExternalHandsUntil)
-        if (!handsAllowed) return
-        var dt = Math.min(0.05, Math.max(0.001, (now - xjThLast) / 1000))
-        xjThLast = now
-        var sub = 1 / 240
-        xjThAcc = Math.min(0.05, xjThAcc + dt)
-        var steps = 0
-        while (xjThAcc >= sub && steps < 16) { xjStepTh(sub); xjThAcc -= sub; steps++ }
-        if (xjThInTypingFrame()) {
-          // typing 帧原画自带手部：隐藏手手画布，避免与原画手部重影
-          if (xjThCanvas && xjThCanvas.style.display !== 'none') xjThCanvas.style.display = 'none'
-        } else {
-          if (xjThCanvas && xjThCanvas.style.display === 'none') xjThCanvas.style.display = 'block'
-          xjDrawTh(now)
-        }
-        var needMore = (now < xjThActiveUntil) && (xjThEditable() || now < xjExternalHandsUntil)
-        if (needMore) {
-          xjThRaf = requestAnimationFrame(loop)
-        } else {
-          try { if (xjThCanvas) xjThCanvas.style.display = 'none' } catch (err) { }
-          try { if (root) root.classList.remove('xj-th-press') } catch (err) { }
-        }
-      } catch (err) { xjThRaf = 0 }
-    }
-    xjThRaf = requestAnimationFrame(loop)
-  } catch (err) { xjThRaf = 0 }
 }
 
 // ---------- 配置应用与 tick ----------
@@ -24857,7 +24773,7 @@ var xjEnhanceResizeHandler = null
 try {
   window.addEventListener('keydown', xjThOnKeyDown, true)
   window.addEventListener('keyup', xjThOnKeyUp, true)
-  window.addEventListener('blur', function () { try { xjThActiveUntil = 0; if (root) root.classList.remove('xj-th-press') } catch (err) { } })
+  window.addEventListener('blur', function () { try { xjEndUserTyping() } catch (err) { } })
 } catch (err) { }
 
 // ---------- 桌面模式与音乐律动桥接接口 ----------
@@ -24884,47 +24800,20 @@ function xjEnsureRhythmController() {
   })
   return xjRhythmCtrl
 }
-function xjTxSafe(side, x) {
-  try { xjThTx(side, x) } catch (err) {}
-}
 window.__xiaojiangDesktopHands = function (bands) {
   try {
     if (!Array.isArray(bands) || bands.length !== 13) return false
-    var now = performance.now()
     var anyDown = false
-    var leftDown = false
-    var rightDown = false
+    var rose = false
     for (var i = 0; i < 13; i++) {
       var n = Math.max(0, Number(bands[i]) || 0)
       var prev = xjDesktopBandPrev[i] || 0
       xjDesktopBandPrev[i] = n
-      if (n > 0) {
-        anyDown = true
-        if (i < 6) leftDown = true
-        else rightDown = true
-      }
-      if (n > prev) {
-        var side = i < 6 ? 0 : 1
-        var x = 0.05 + (i / 12) * 0.90
-        xjTxSafe(side, x)
-        xjTh.hit[side] = false
-        xjThSound()
-      }
+      if (n > 0) anyDown = true
+      if (n > prev) rose = true
     }
-    xjTh.pressT[0] = leftDown ? 1 : 0
-    xjTh.pressT[1] = rightDown ? 1 : 0
-    if (anyDown) {
-      xjTypingHandsEnsure()
-      if (xjThCanvas && !xjThInTypingFrame()) xjThCanvas.style.display = 'block'
-      xjExternalHandsUntil = now + 1200
-      xjThActiveUntil = now + 1200
-      if (xjTypingHandsCfg && xjTypingHandsCfg.bodyPress !== false && !xjThInTypingFrame() && root) {
-        root.classList.add('xj-th-press')
-      }
-      xjStartThLoop()
-    } else if (xjExternalHandsUntil > now) {
-      xjThActiveUntil = now + 650
-    }
+    if (rose) xjTriggerUserTypingStep(true)
+    else if (!anyDown && typeof root !== 'undefined' && root && root.classList) root.classList.remove('xj-th-press')
     return true
   } catch (err) { return false }
 }
@@ -24932,26 +24821,18 @@ window.__xiaojiangRhythmPress = function (beat) {
   try {
     if (!root || !body || (typeof drag !== 'undefined' && drag && drag.active)) return false
     xjRhythmPressActive = true
-    var now = performance.now()
     var handsOnly = Boolean(window.__xjRhythmHandsOnly)
-    if (!handsOnly) {
+    if (handsOnly) {
+      xjTriggerUserTypingStep(false)
+    } else {
       if (!xjQbouncePressDown()) {
         xjQbStop()
         body.style.transition = ''
         body.style.transform = xjPressDownTransform()
       }
       try { xjTriggerCatSway() } catch (err) {}
+      if (root && (!xjTypingHandsCfg || xjTypingHandsCfg.bodyPress !== false)) root.classList.add('xj-th-press')
     }
-    xjTypingHandsEnsure()
-    if (xjThCanvas && !xjThInTypingFrame()) xjThCanvas.style.display = 'block'
-    var side = (beat && Number.isFinite(Number(beat.beat))) ? (Number(beat.beat) & 1) : 0
-    xjTxSafe(side, side === 0 ? 0.25 : 0.72)
-    xjTh.pressT[side] = 1
-    xjTh.hit[side] = false
-    xjExternalHandsUntil = now + 900
-    xjThActiveUntil = now + 900
-    if (!handsOnly && root && !xjThInTypingFrame()) root.classList.add('xj-th-press')
-    xjStartThLoop()
     return true
   } catch (err) { return false }
 }
@@ -24959,8 +24840,6 @@ window.__xiaojiangRhythmRelease = function (cancel) {
   try {
     if (!xjRhythmPressActive && !cancel) return false
     xjRhythmPressActive = false
-    xjTh.pressT[0] = 0
-    xjTh.pressT[1] = 0
     if (root) root.classList.remove('xj-th-press')
     if (body) {
       if (cancel) {

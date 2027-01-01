@@ -12,12 +12,12 @@ import { createSnapshotCoordinator } from '../lib/snapshot-coordinator.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-test('20 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧冗余文件已移除', () => {
+test('23 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧冗余文件已移除', () => {
   const skinDir = path.join(ROOT, 'assets', 'skins')
   const files = fs.readdirSync(skinDir).sort()
   const webps = files.filter((f) => f.endsWith('.webp'))
   const pngs = files.filter((f) => f.endsWith('.png'))
-  assert.equal(webps.length, 20)
+  assert.equal(webps.length, 23)
   assert.equal(pngs.length, 0)
   for (const f of [
     'gemini_cat_overlay.webp',
@@ -25,6 +25,9 @@ test('20 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧�
     'default_chin.webp',
     'default_sad.webp',
     'default_typing.webp',
+    'default_typing_1.webp',
+    'default_typing_2.webp',
+    'default_typing_3.webp',
     'default_retry.webp',
     'default_exhausted.webp',
     'default_compact.webp',
@@ -584,7 +587,7 @@ test('v1.2.0 增强：新配置字段持久化、核心增强符号与 app 设�
     assert.equal(s0.opacity, 1)
     assert.equal(s0.hoverOpaque, true)
     assert.equal(s0.snap.avoidSidebar, false)
-    assert.equal(s0.typingHands.enabled, false)
+    assert.equal(s0.typingHands.enabled, true)
     assert.equal(s0.typingHands.preset, 'default')
     assert.equal(s0.typingHands.position, 50)
     assert.equal(s0.typingHands.spacing, 24)
@@ -662,6 +665,19 @@ test('v1.2.0 增强：新配置字段持久化、核心增强符号与 app 设�
     assert.equal(bubCfg.items[1].modules[0].columns[0].ratio, 1)
     assert.equal(bubCfg.items[1].modules[0].columns[0].modules[0].type, 'agysubagents')
     assert.equal(bubCfg.items[1].modules[0].columns[1].ratio, 2)
+    // 行为断言：default 打字多帧（typing/typing_1..3）各不相同且均为 WebP，yo 无打字帧时回落至基础图
+    const typingHashes = new Set()
+    for (const f of ['typing', 'typing_1', 'typing_2', 'typing_3']) {
+      const fr = await host.invokeRoute({ method: 'GET', url: `/xiaojiang/role-image.webp?id=default&frame=${f}` })
+      assert.equal(fr.status, 200, `missing default ${f}`)
+      assert.equal(fr.headers['content-type'], 'image/webp')
+      typingHashes.add(Buffer.from(fr.bodyBase64 || '', 'base64').toString('hex').slice(0, 64) + ':' + (fr.bodyBase64 || '').length)
+    }
+    assert.equal(typingHashes.size, 4, 'default typing frames must be 4 distinct WebPs')
+    const yoFallback = await host.invokeRoute({ method: 'GET', url: '/xiaojiang/role-image.webp?id=yo&frame=typing_1' })
+    const yoIdle = await host.invokeRoute({ method: 'GET', url: '/xiaojiang/role-image.webp?id=yo' })
+    assert.equal(yoFallback.status, 200)
+    assert.equal(yoFallback.bodyBase64, yoIdle.bodyBase64, 'yo typing_1 must fall back to yo idle webp')
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
@@ -672,12 +688,14 @@ test('v1.2.0 增强：新配置字段持久化、核心增强符号与 app 设�
   const tryStartIdx = coreSrc.indexOf('try { xjTryStart(true) }')
   assert.ok(initIdx > 0 && enhIdx > initIdx && enhCallIdx > enhIdx && tryStartIdx > enhCallIdx, 'enhance layer must stay inside xjInit closure')
   assert.ok(!coreSrc.includes('setInterval(function () { pollLastTurn(); pollWaitState(); try { xjEnhanceTick() } catch (err) {} }, 1000)\n}'), 'xjInit must not close before enhance layer')
-  for (const sym of ['xjProbeSidebar', 'xjEnhanceAvoidSidebar', 'bubbleExpiresAt', 'xjSystemNotify', 'xjEnsureNotifyIcon', 'xjPlayEntryEffect', 'xjQbounceRelease', 'xjSettleDesktopPress', 'xjTriggerCatSway', 'xjSyncRoleExtras', 'xjIsAgyModType', 'agy5h', 'agytokens', 'xjTypingHandsEnsure', 'xjStepTh', 'xjDrawHand', '--xj-opacity', 'xjRenderColumnsInto', 'xjEditorPreviewHooks', 'xjCollisionLimits', 'RIFF', 'WEBP', 'ANIM']) {
+  for (const sym of ['xjProbeSidebar', 'xjEnhanceAvoidSidebar', 'bubbleExpiresAt', 'xjSystemNotify', 'xjEnsureNotifyIcon', 'xjPlayEntryEffect', 'xjQbounceRelease', 'xjSettleDesktopPress', 'xjTriggerCatSway', 'xjSyncRoleExtras', 'xjIsAgyModType', 'agy5h', 'agytokens', 'XJ_TYPING_FRAMES', 'xjPreloadTypingFrames', 'xjTriggerUserTypingStep', 'xjEndUserTyping', 'xjIsComposerTypingOrFocused', 'xjHasExplicitPostRunIdle', '--xj-opacity', 'xjRenderColumnsInto', 'xjEditorPreviewHooks', 'xjCollisionLimits', 'RIFF', 'WEBP', 'ANIM']) {
     assert.ok(coreSrc.includes(sym), 'missing core symbol ' + sym)
   }
   assert.ok(!coreSrc.includes('@media (prefers-reduced-motion:reduce){.xj-root,.xj-body,.xj-cat-overlay'), 'must not kill widget bounce under Windows MinAnimate=0')
   assert.ok(!coreSrc.includes('.xj-root.xj-dragging .xj-body{transition:none}'), 'must not kill .xj-body press transition on pointerdown')
-  assert.ok(coreSrc.includes('xjTraceSuperellipse') && coreSrc.includes('xjQbouncePressDown'), 'must use superellipse chibi hands and 240Hz spring press')
+  assert.equal(coreSrc.includes('xjDrawHand'), false, 'standalone Canvas typing hands must be removed')
+  assert.equal(coreSrc.includes('xjTraceSuperellipse'), false, 'standalone Canvas typing hands must be removed')
+  assert.ok(coreSrc.includes('xjQbouncePressDown'), 'must use 240Hz spring press')
   assert.ok(coreSrc.includes("map['balance'] = v") && coreSrc.includes("map['today'] = v"), 'must alias {balance} and {today} for builtin modules')
   assert.ok(coreSrc.includes('var nonNormalScene ='), 'render() must guard non-normal bubble scenes')
   const appBuf = fs.readFileSync(path.join(ROOT, 'dist', 'xiaojiang-app.html'))
@@ -691,7 +709,10 @@ test('v1.2.0 增强：新配置字段持久化、核心增强符号与 app 设�
   const plg = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'))
   assert.equal(pkg.version, '1.2.0')
   assert.equal(plg.version, '1.2.0')
-  for (const ctl of ['id=oi', 'id=ov', 'id=ho', 'id=av', 'id=te', 'id=tp', 'id=tpo', 'id=ts', 'id=tc', 'id=tk', 'id=ta', 'id=tb', 'id=tu', 'id=nperm', 'id=nblur', 'id=nt', 'id=nq', 'id=na', 'id=nl', 'id=rm', 'id=rl', 'id=re', 'id=ce', 'id=cl', 'id=cr', 'id=ct', 'id=cb']) {
+  for (const ctl of ['id=oi', 'id=ov', 'id=ho', 'id=av', 'id=te', 'id=tb', 'id=tu', 'id=nperm', 'id=nblur', 'id=nt', 'id=nq', 'id=na', 'id=nl', 'id=rm', 'id=rl', 'id=re', 'id=ce', 'id=cl', 'id=cr', 'id=ct', 'id=cb', 'id="agy-fp-dlg"', 'id="fp-img"', 'id="fp-prev"', 'id="fp-next"', 'id="fp-close"']) {
     assert.ok(appHtml.includes(ctl), 'missing app control ' + ctl)
+  }
+  for (const gone of ['id=tp', 'id=tpo', 'id=ts', 'id=tc', 'id=tk', 'id=ta']) {
+    assert.equal(appHtml.includes(gone), false, 'removed Canvas typing hand control must be absent: ' + gone)
   }
 })

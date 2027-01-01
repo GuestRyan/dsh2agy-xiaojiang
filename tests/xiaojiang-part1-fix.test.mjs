@@ -104,33 +104,15 @@ test('项1 sizeChanged：补上 sz.snap 与 sz.typingHands 的 JSON.stringify �
   assert.equal(syncCount, 1)
 })
 
-test('项2 xjThOnKeyUp：未收录键位不直接 return，两侧 pressT 归零；已收录键仍只清对应侧', () => {
-  const posLine = CORE_SRC.split('\n').find((l) => l.startsWith('var XJ_TH_POS = '))
-  assert.ok(posLine, 'XJ_TH_POS line not found')
-  const snippet = extractBetween(CORE_SRC, 'function xjThOnKeyUp(e) {', '\nfunction xjThSound() {')
-  const ctx = {
-    Math,
-    Number,
-    xjTypingHandsCfg: { enabled: true },
-    xjTh: { pressT: [0, 0], lastSide: 1 },
-    xjThActiveUntil: 0,
-    performance: { now: () => 5000 },
-  }
-  vm.runInNewContext(posLine + '\n' + snippet, ctx)
-  assert.equal('SpriteKey' in ctx.XJ_TH_POS, false, 'test key must not be in XJ_TH_POS')
-  assert.equal('KeyA' in ctx.XJ_TH_POS, true, 'KeyA must be mapped')
-
-  ctx.xjTh.pressT = [1, 1]
-  ctx.xjThOnKeyUp({ code: 'SpriteKey' })
-  assert.equal(ctx.xjTh.pressT[0], 0)
-  assert.equal(ctx.xjTh.pressT[1], 0)
-  assert.equal(ctx.xjThActiveUntil, 5650)
-
-  ctx.xjTh.pressT = [1, 1]
-  ctx.xjThOnKeyUp({ code: 'KeyA' })
-  assert.equal(ctx.xjTh.pressT[0], 0)
-  assert.equal(ctx.xjTh.pressT[1], 1)
-  assert.equal(ctx.xjThActiveUntil, 5650)
+test('项2 xjThOnKeyUp：抬键移除 xj-th-press，且已移除独立 Canvas 手部键位表', () => {
+  assert.equal(CORE_SRC.includes('var XJ_TH_POS = '), false)
+  const snippet = extractBetween(CORE_SRC, 'function xjThOnKeyUp() {', '\nfunction xjThSound() {')
+  const root = createFakeEl('div')
+  root.classList.add('xj-th-press')
+  const ctx = { root }
+  vm.runInNewContext(snippet, ctx)
+  ctx.xjThOnKeyUp()
+  assert.equal(root.classList.contains('xj-th-press'), false)
 })
 
 test('项3 xjEnhanceAvoidSidebar：gap 叠加 rightGap()（Math.max(8, rightGap())）', () => {
@@ -416,83 +398,39 @@ test('项6 移除 prefers-reduced-motion 静态门控；xjTriggerCatSway 改为 
   assert.equal(rafCount(), 0)
 })
 
-function makeTypingSandbox() {
-  const posLine = CORE_SRC.split('\n').find((l) => l.startsWith('var XJ_TH_POS = '))
-  const thVarLine = CORE_SRC.slice(CORE_SRC.indexOf('var xjTh = '), CORE_SRC.indexOf('\nfunction xjDprSnap'))
-  const thSnippet = extractBetween(CORE_SRC, '// ---------- 7. 打字双手', 'function xjStartThLoop() {')
-
-  let nowMs = 2000
-  let frame = 'idle'
+test('项7 角色打字多帧动画：无独立 Canvas 叠加，bodyPress=false 时不加 xj-th-press，且停手 900ms 结束', () => {
+  const exprStart = CORE_SRC.indexOf('var XJ_TYPING_FRAMES = ')
+  const exprEnd = CORE_SRC.indexOf('function xjExpressionActive()')
+  const thSnippet = extractBetween(CORE_SRC, '// ---------- 7. 打字多帧动画 ----------', '// ---------- 配置应用与 tick ----------')
+  let nowMs = 3000
+  const FakeDate = function () { return new Date(nowMs) }
+  FakeDate.now = () => nowMs
+  const timers = []
   const root = createFakeEl('div')
-  const body = createFakeEl('div')
-  root.appendChild(body)
-  const fake2d = {
-    save: () => {}, restore: () => {}, setTransform: () => {}, clearRect: () => {},
-    translate: () => {}, rotate: () => {}, scale: () => {}, beginPath: () => {},
-    closePath: () => {}, moveTo: () => {}, lineTo: () => {}, ellipse: () => {},
-    fill: () => {}, stroke: () => {}, globalAlpha: 1, fillStyle: '', strokeStyle: '', lineWidth: 1,
-  }
-  let activeEl = { tagName: 'TEXTAREA', isContentEditable: false }
-  let loopStarted = 0
   const ctx = {
-    Math, Number, String, isFinite,
-    root, body,
-    window: { devicePixelRatio: 2 },
-    document: {
-      get activeElement() { return activeEl },
-      createElement: (tag) => {
-        const el = createFakeEl(tag)
-        if (String(tag).toLowerCase() === 'canvas') el.getContext = () => fake2d
-        return el
-      },
-    },
-    performance: { now: () => nowMs },
-    xjThCanvas: null,
-    xjThCtx: null,
-    xjThActiveUntil: 0,
+    Date: FakeDate,
+    Math,
+    Number,
+    String,
+    isFinite,
+    root,
+    currentRole: { id: 'default', url: '/xiaojiang/image.webp' },
+    xjExpressionIsDefaultRole: () => true,
+    xjExpressionApply: () => true,
+    xjComposingNow: () => false,
+    xjTypingHandsCfg: { enabled: true, bodyPress: false, sound: false },
     xjThAudioCtx: null,
     xjThLastSoundAt: 0,
-    xjTypingHandsCfg: { enabled: true, preset: 'default', position: 50, spacing: 24, color: '#FFEDE6', stroke: '#4C2326', afterimage: true, bodyPress: true, sound: false },
-    xjComposingNow: () => false,
-    xjExpressionFrame: () => frame,
-    xjStartThLoop: () => { loopStarted += 1 },
+    document: { activeElement: { tagName: 'TEXTAREA', isContentEditable: false } },
+    setTimeout: (fn, ms) => { timers.push({ fn, at: nowMs + ms }); return timers.length },
+    clearTimeout: () => {},
   }
-  vm.runInNewContext(posLine + '\n' + thVarLine + '\n' + thSnippet, ctx)
-  return {
-    ctx, root, body, setFrame: (f) => { frame = f },
-    getLoopStarts: () => loopStarted,
-    setActiveEl: (el) => { activeEl = el },
-  }
-}
-
-test('项7 typing 帧（default_typing 原画自带手部）且启用手手打字时隐藏画布防重影，非 typing 帧恢复正常', () => {
-  const { ctx, root, setFrame, getLoopStarts } = makeTypingSandbox()
-  ctx.xjTypingHandsSync()
-  assert.ok(ctx.xjThCanvas, 'canvas created')
-
-  // 模拟正处于打字窗口：activeUntil 未到
-  ctx.xjThActiveUntil = ctx.performance.now() + 5000
-
-  // typing 帧：sync 隐藏画布
-  setFrame('typing')
-  ctx.xjTypingHandsSync()
-  assert.equal(ctx.xjThCanvas.style.display, 'none')
-
-  // typing 帧按键：不显示画布、不加 xj-th-press（原画负责手部动作）
-  ctx.xjThOnKeyDown({ code: 'KeyA' })
-  assert.equal(ctx.xjThCanvas.style.display, 'none', 'typing frame must keep the typing-hands canvas hidden')
+  vm.runInNewContext(`${CORE_SRC.slice(exprStart, exprEnd)}\n${thSnippet}`, ctx)
+  assert.equal(CORE_SRC.includes('xjTypingHandsEnsure'), false)
+  assert.equal(ctx.xjTriggerUserTypingStep(false), true)
   assert.equal(root.classList.contains('xj-th-press'), false)
-  assert.equal(ctx.xjTh.pressT[0], 1)
-  assert.ok(getLoopStarts() >= 1)
-
-  // 回到 idle 帧：正常显示画布并加 bodyPress
-  setFrame('idle')
-  ctx.xjThOnKeyDown({ code: 'KeyD' })
-  assert.equal(ctx.xjThCanvas.style.display, 'block')
-  assert.equal(root.classList.contains('xj-th-press'), true)
-
-  // idle 激活态下切入 typing 帧再 sync -> 隐藏
-  setFrame('typing')
-  ctx.xjTypingHandsSync()
-  assert.equal(ctx.xjThCanvas.style.display, 'none')
+  assert.equal(ctx.xjUserTypingUntil, nowMs + 900)
+  nowMs += 920
+  timers.forEach((t) => { if (nowMs >= t.at) t.fn() })
+  assert.equal(ctx.xjUserTypingUntil, 0)
 })
