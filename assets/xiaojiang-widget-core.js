@@ -552,7 +552,15 @@ var css = [
   
   // 代价是 img 的**矩形**（含透明边距）会吞掉点击 → 由 setupHitTest() 用命中图的**凸包**做 clip-path
   // 裁掉透明区（凸包包含全部不透明像素，不会裁到角色本身），"点到透明处穿透到下层"的行为得以保留。
-  '.xj-img{position:absolute;right:0;bottom:0;width:59.45%;height:59.45%;display:block;pointer-events:auto;-webkit-user-drag:none;user-select:none;object-fit:contain;object-position:right bottom}',
+  '.xj-img{position:absolute;right:var(--xj-sprite-right,0px);bottom:0;width:59.45%;height:59.45%;display:block;pointer-events:auto;-webkit-user-drag:none;user-select:none;object-fit:contain;object-position:center bottom}',
+  '.xj-cat-overlay{position:absolute;right:calc(var(--xj-sprite-right,0px) - 9.34%);bottom:0;width:78.86%;height:105.14%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;object-fit:contain;object-position:center bottom;z-index:2;opacity:0;transition:opacity .18s cubic-bezier(.23,1,.32,1)}',
+  '.xj-root.xj-cat-riding .xj-cat-overlay{opacity:1}',
+  '.xj-root.xj-cat-riding .xj-pop{top:calc(var(--xj-base) * -0.14) !important}',
+  '.xj-swarm-layer{position:absolute;right:var(--xj-sprite-right,0px);bottom:0;width:59.45%;height:59.45%;pointer-events:none;z-index:3;overflow:visible}',
+  '.xj-swarm-count{position:absolute;left:70.3%;top:88.27%;transform:translate(-50%,-50%) rotate(8.1deg);display:none;align-items:center;justify-content:center;pointer-events:none;font-family:"Google Sans Flex","Noto Sans SC",system-ui,sans-serif;font-weight:900;font-variant-numeric:tabular-nums;font-size:clamp(11px,calc(var(--xj-base) * 0.088),26px);line-height:1;color:#0f172a;letter-spacing:-0.02em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.65)}',
+  '.xj-swarm-count.is-visible{display:flex}',
+  '.xj-swarm-count.is-double{font-size:clamp(9.5px,calc(var(--xj-base) * 0.072),21px)}',
+  '.xj-root.xj-left .xj-swarm-count-text{display:inline-block;transform:scaleX(-1)}',
   
   
   // getBoundingClientRect() 与泡泡行测量的 getComputedStyle()/scrollWidth 会强制刷新样式+布局，
@@ -679,7 +687,7 @@ var css = [
   'html[data-xj-theme="dark"] .xj-snapoff{background:rgba(19,19,23,.88);color:#94a3b8}',
   'html[data-xj-theme="dark"] .xj-about::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2)}',
   'html[data-xj-theme="dark"] .xj-about::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.34)}',
-  '.xj-hairpin-layer{position:absolute;right:0;bottom:0;width:59.45%;height:59.45%;pointer-events:none;z-index:2;overflow:visible}',
+  '.xj-hairpin-layer{position:absolute;right:var(--xj-sprite-right,0px);bottom:0;width:59.45%;height:59.45%;pointer-events:none;z-index:4;overflow:visible}',
   '.xj-hairpin{position:absolute;width:44%;min-width:48px;aspect-ratio:96/44;pointer-events:none;transform-origin:center;opacity:0;transition:opacity .18s cubic-bezier(.23,1,.32,1),transform .22s cubic-bezier(.23,1,.32,1);filter:drop-shadow(0 2px 3px rgba(15,23,42,.42))}',
   '.xj-hairpin.is-visible{opacity:1}',
   '.xj-hairpin svg{display:block;width:100%;height:100%;overflow:visible}',
@@ -13678,6 +13686,22 @@ function clampWidgetTop(v, maxT) {
 var body = document.createElement('div')
 body.className = 'xj-body'
 body.appendChild(img)
+var catOverlayImg = document.createElement('img')
+catOverlayImg.className = 'xj-cat-overlay'
+catOverlayImg.alt = ''
+catOverlayImg.draggable = false
+catOverlayImg.setAttribute('aria-hidden', 'true')
+body.appendChild(catOverlayImg)
+var swarmLayer = document.createElement('div')
+swarmLayer.className = 'xj-swarm-layer'
+swarmLayer.setAttribute('aria-hidden', 'true')
+var swarmCountEl = document.createElement('span')
+swarmCountEl.className = 'xj-swarm-count'
+var swarmCountTextEl = document.createElement('span')
+swarmCountTextEl.className = 'xj-swarm-count-text'
+swarmCountEl.appendChild(swarmCountTextEl)
+swarmLayer.appendChild(swarmCountEl)
+body.appendChild(swarmLayer)
 body.appendChild(bubbleBox)
 root.appendChild(body)
 var agyPillEl = document.createElement('button')
@@ -13730,6 +13754,31 @@ function xjQuotaPctClass(pct) {
   if (pct > 5) return 'xj-agy-pct-red'
   return 'xj-agy-pct-crit'
 }
+var xjLastPillSubCount = -1
+function xjSyncSpriteCenter() {
+  try {
+    if (!root || !agyPillEl || !root.getBoundingClientRect || !agyPillEl.getBoundingClientRect) return
+    var rw = root.getBoundingClientRect().width
+    var pw = agyPillEl.getBoundingClientRect().width
+    if (rw > 0 && pw > 0) {
+      var spriteW = rw * 0.5945
+      var rightOffset = Math.max(0, (pw - spriteW) / 2)
+      root.style.setProperty('--xj-sprite-right', rightOffset.toFixed(1) + 'px')
+    }
+  } catch (err) {}
+}
+function xjSyncSwarmCounter(count, activeFrame) {
+  try {
+    if (!swarmCountEl || !swarmCountTextEl) return
+    var n = Math.max(0, Math.floor(Number(count) || 0))
+    var isDef = typeof xjExpressionIsDefaultRole === 'function' && xjExpressionIsDefaultRole()
+    var show = Boolean(isDef && activeFrame === 'swarm' && n > 0)
+    swarmCountEl.classList.toggle('is-visible', show)
+    swarmCountEl.classList.toggle('is-double', n >= 10)
+    swarmCountTextEl.textContent = n > 99 ? '99+' : String(n)
+    swarmCountEl.setAttribute('data-count', String(n))
+  } catch (err) {}
+}
 function xjUpdateAgyPill() {
   try {
     var q = state.antigravityQuota
@@ -13764,13 +13813,17 @@ function xjUpdateAgyPill() {
       ? Number(state.todayEstimatedCostUsd)
       : (q && isFinite(Number(q.todayEstimatedCostUsd)) ? Number(q.todayEstimatedCostUsd) : 0)
     var costStr = '$' + costVal.toFixed(costVal > 0 && costVal < 0.01 ? 4 : 2)
-    var tip = [
+    var tipLines = [
       '5小时额度: ' + h5Tip,
       '本周额度: ' + wkTip,
       '今日已用: ' + nums.tok,
       '估算参考: ' + costStr,
-    ].join('\n')
-    agyPillEl.title = tip
+    ]
+    var subCnt = (typeof xjActiveSubagentCount === 'number' && xjActiveSubagentCount > 0) ? xjActiveSubagentCount : 0
+    if (subCnt > 0) tipLines.push('运行中子代理: ' + subCnt)
+    xjLastPillSubCount = subCnt
+    agyPillEl.title = tipLines.join('\n')
+    xjSyncSpriteCenter()
   } catch (err) {}
 }
 root.appendChild(agyPillEl)
@@ -19566,6 +19619,7 @@ function setScale(v) {
   var fy = rect.bottom
   state.scale = next
   root.style.setProperty('--xj-scale', String(next))
+  try { if (typeof xjSyncSpriteCenter === 'function') xjSyncSpriteCenter() } catch (err) {}
   scaleInput.value = String(next)
   scaleNumber.value = String(scaleToDisplay(next))
   saveConfig()
@@ -20103,13 +20157,19 @@ function selectRole(id) {
   } catch (err) {}
 }
 // ===== AntigravityW_EXPRESSION_ENGINE BEGIN =====
-var AntigravityW_EXPRESSION_FRAMES = ['idle', 'eat', 'wait', 'xd', 'grin', 'think', 'chin', 'sad']
-var AntigravityW_EXPRESSION_ROLE_IDS = ['default', 'yo']
+var AntigravityW_EXPRESSION_FRAMES = ['idle', 'eat', 'wait', 'xd', 'grin', 'think', 'chin', 'sad', 'typing', 'retry', 'exhausted', 'compact', 'swarm']
+var AntigravityW_EXPRESSION_ROLE_IDS = ['default', 'yo', 'cat_ride_jiang']
 function xjExpressionRoleSupported(roleId) {
   return AntigravityW_EXPRESSION_ROLE_IDS.indexOf(roleId) >= 0
 }
 function xjExpressionIsDefaultRole() {
-  return !!(typeof currentRole !== 'undefined' && currentRole && currentRole.id === 'default')
+  return !!(typeof currentRole !== 'undefined' && currentRole && (currentRole.id === 'default' || currentRole.id === 'cat_ride_jiang'))
+}
+function xjIsCatOverlayActive() {
+  return !!(typeof currentRole !== 'undefined' && currentRole && (
+    (currentRole.id === 'default' && typeof xjPilotCatActive !== 'undefined' && xjPilotCatActive) ||
+    currentRole.id === 'cat_ride_jiang'
+  ))
 }
 var AntigravityW_EXPRESSION_XD_MS = 1200
 var AntigravityW_EXPRESSION_GRIN_MS = 2500
@@ -20126,8 +20186,7 @@ var xjExpression = {
 }
 function xjExpressionActive() {
   return !!(typeof currentRole !== 'undefined' && currentRole &&
-    typeof xjExpressionRoleSupported === 'function' && xjExpressionRoleSupported(currentRole.id) &&
-    !(currentRole.id === 'default' && typeof xjPilotCatActive !== 'undefined' && xjPilotCatActive))
+    typeof xjExpressionRoleSupported === 'function' && xjExpressionRoleSupported(currentRole.id))
 }
 function xjExpressionFrame() {
   if (!xjExpressionActive()) return 'idle'
@@ -20178,8 +20237,18 @@ var xjTranscriptActivity = 'idle'
 var xjTranscriptActivityAt = 0
 var xjTranscriptInPlanMode = false
 var xjTranscriptHasError = false
+var xjTranscriptErrorKind = ''
+var xjTranscriptIsRetrying = false
+var xjTranscriptQuotaExhausted = false
+var xjTranscriptIsCompacting = false
+var xjTranscriptIsCanceled = false
+var xjTranscriptIsTyping = false
+var xjTranscriptSubagentCount = 0
+var xjTranscriptHasGenericBg = false
 var xjTranscriptHasBgWork = false
 var xjTranscriptTurnKey = ''
+var xjActiveSubagentCount = 0
+var xjLastTurnCanceled = false
 var AntigravityW_EXPRESSION_EAT_SELECTORS = [
   '[data-testid*="stop"]', '[data-testid*="cancel"]',
   'button[aria-label*="Stop" i]', 'button[aria-label*="停止"]', 'button[aria-label*="取消生成"]',
@@ -20273,20 +20342,44 @@ function xjExpressionActionButtonsVisible() {
   return false
 }
 function xjExpressionDetect() {
-  if (!xjExpressionActive()) return 'idle'
+  if (!xjExpressionActive()) {
+    xjActiveSubagentCount = 0
+    xjLastTurnCanceled = false
+    return 'idle'
+  }
   var isDef = xjExpressionIsDefaultRole()
   var txFresh = xjTranscriptActivityAt > 0 && (Date.now() - xjTranscriptActivityAt) < 15000
-  // 1. 伤心：上游报错（仅默认皮肤），直到错误解除后再恢复
-  if (isDef && txFresh && xjTranscriptHasError) return 'sad'
-  // 2. 等待：上游 ask_question / 等待审批优先，严格权限 DOM 兜底
-  if (txFresh && xjTranscriptActivity === 'waiting') return 'wait'
-  if (xjExpressionMatches(AntigravityW_EXPRESSION_WAIT_SELECTORS) || xjExpressionActionButtonsVisible()) return 'wait'
-  // 3. 运行中：默认皮肤区分 Plan(思考) vs Work(干饭)；其他皮肤保持干饭
-  var isRunning = (txFresh && xjTranscriptActivity === 'running') ||
-    xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true })
-  if (isRunning) {
-    if (isDef) {
-      var cidNow = xjReadConversationId()
+  var cidNow = xjReadConversationId()
+  var live = null
+  try {
+    if (cidNow && typeof window !== 'undefined' && typeof window.__xiaojiangReadLiveState === 'function') {
+      live = window.__xiaojiangReadLiveState(cidNow)
+    }
+  } catch (err) { live = null }
+  var subCount = (live && typeof live.subagentCount === 'number' && isFinite(live.subagentCount))
+    ? Math.max(0, Math.floor(live.subagentCount))
+    : (txFresh ? Math.max(0, Math.floor(xjTranscriptSubagentCount || 0)) : 0)
+  xjActiveSubagentCount = subCount
+  var isExhausted = Boolean((live && live.quotaExhausted) || (txFresh && xjTranscriptQuotaExhausted))
+  var isWaiting = Boolean((live && live.waiting) || (txFresh && xjTranscriptActivity === 'waiting') || xjExpressionMatches(AntigravityW_EXPRESSION_WAIT_SELECTORS) || xjExpressionActionButtonsVisible())
+  var isRetrying = Boolean((live && live.hasRetryError) || (txFresh && xjTranscriptIsRetrying))
+  var isFatalErr = Boolean((live && live.hasTerminalError) || (txFresh && xjTranscriptHasError && !xjTranscriptIsRetrying && !xjTranscriptQuotaExhausted))
+  var isCompacting = Boolean((live && live.isCompacting) || (txFresh && xjTranscriptIsCompacting))
+  var isCanceled = Boolean((live && live.isCanceled) || (txFresh && xjTranscriptIsCanceled))
+  xjLastTurnCanceled = isCanceled
+  var isTyping = Boolean((live && live.hasResponse && !live.hasActiveTool && !live.hasThinking) || (txFresh && xjTranscriptIsTyping))
+  var isRunning = Boolean((live && (live.hasThinking || live.hasActiveTool || live.hasResponse || /run|active|stream|work/.test(live.status || ''))) || (txFresh && xjTranscriptActivity === 'running') || xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true }))
+  var hasGenericBg = Boolean(txFresh && (xjTranscriptHasGenericBg || xjTranscriptHasBgWork))
+
+  if (isDef) {
+    // 优先级：exhausted > wait > retry > sad > compact > swarm > think > typing > eat > chin > idle
+    if (isExhausted) return 'exhausted'
+    if (isWaiting) return 'wait'
+    if (isRetrying) return 'retry'
+    if (isFatalErr) return 'sad'
+    if (isCompacting) return 'compact'
+    if (subCount > 0) return 'swarm'
+    if (isRunning) {
       var hasSessionPhase = Boolean(cidNow && xjHairpinSessionCid === cidNow && (xjHairpinSessionPhase === 'plan' || xjHairpinSessionPhase === 'work'))
       var inPlan = false
       if (txFresh && xjTranscriptInPlanMode) {
@@ -20294,43 +20387,50 @@ function xjExpressionDetect() {
       } else if (xjHairpinLastIsOrch) {
         inPlan = hasSessionPhase ? (xjHairpinSessionPhase === 'plan') : (xjHairpinLastPhase === 'plan')
       }
-      if (inPlan) return 'think'
+      var isLiveThinking = Boolean(live && live.hasThinking && !live.hasActiveTool && !live.hasResponse)
+      if (inPlan || isLiveThinking) return 'think'
+      if (isTyping) return 'typing'
+      return 'eat'
     }
-    return 'eat'
+    if (hasGenericBg) return 'chin'
+    return 'idle'
   }
-  // 4. 托腮：主任务运行结束，但上游仍有后台任务或子代理在跑（仅默认皮肤）
-  if (isDef && txFresh && xjTranscriptHasBgWork) return 'chin'
+  if (isWaiting) return 'wait'
+  if (isRunning) return 'eat'
   return 'idle'
 }
 function xjExpressionTick() {
   if (!xjExpressionActive()) {
     if (xjExpression.base !== 'idle' || xjExpression.override || xjExpression.persistentGrin || xjExpression.taps.length) xjExpressionReset()
+    try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(0, 'idle') } catch (err) {}
     return
   }
   var next = xjExpressionDetect()
   var prev = xjExpression.base
   xjExpression.base = next
-  // 下个任务开始（新 USER_INPUT 或进入非待机态）立即清除持续开心
+  // 下个任务开始（新 USER_INPUT 或进入非待机态）或取消中断时立即清除持续开心
   if (xjTranscriptTurnKey && xjExpression.lastTurnKey && xjTranscriptTurnKey !== xjExpression.lastTurnKey) {
     xjExpression.persistentGrin = false
   }
   if (xjTranscriptTurnKey) xjExpression.lastTurnKey = xjTranscriptTurnKey
-  if (next !== 'idle') {
+  if (next !== 'idle' || xjLastTurnCanceled) {
     xjExpression.persistentGrin = false
   }
   if (xjExpressionIsDefaultRole()) {
-    // 默认皮肤：任务（干饭/思考）正常完成后持续保持开心，直到下个任务开始或用户点击挂件
-    if ((prev === 'eat' || prev === 'think') && next === 'idle') {
+    // 默认皮肤：任务正常完成后持续保持开心，取消中断不触发开心态
+    if (!xjLastTurnCanceled && (prev === 'eat' || prev === 'think' || prev === 'typing' || prev === 'swarm' || prev === 'compact') && next === 'idle') {
       xjExpression.persistentGrin = true
     }
     xjExpressionApply(false)
   } else {
-    if (prev === 'eat' && next === 'idle' && !xjExpression.override) {
+    if (!xjLastTurnCanceled && prev === 'eat' && next === 'idle' && !xjExpression.override) {
       xjExpressionFlash('grin', AntigravityW_EXPRESSION_EAT_TO_IDLE_GRIN_MS)
     } else {
       xjExpressionApply(false)
     }
   }
+  try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(xjActiveSubagentCount, xjExpressionFrame()) } catch (err) {}
+  try { if (xjLastPillSubCount !== xjActiveSubagentCount && typeof xjUpdateAgyPill === 'function') xjUpdateAgyPill() } catch (err) {}
   xjExpression.lastBase = next
 }
 function xjExpressionReset() {
@@ -20340,6 +20440,9 @@ function xjExpressionReset() {
   xjExpression.base = 'idle'
   xjExpression.lastBase = 'idle'
   xjExpression.taps = []
+  xjActiveSubagentCount = 0
+  xjLastTurnCanceled = false
+  try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(0, 'idle') } catch (err) {}
 }
 function xjExpressionState() {
   return {
@@ -20349,6 +20452,8 @@ function xjExpressionState() {
     persistentGrin: xjExpression.persistentGrin,
     frame: xjExpressionFrame(),
     tapCount: xjExpression.taps.length,
+    subagentCount: xjActiveSubagentCount,
+    catOverlayActive: xjIsCatOverlayActive(),
   }
 }
 function xjExpressionInit() {
@@ -20491,7 +20596,14 @@ function xjReadConversationId() {
 }
 function xjIsConversationWorking() {
   try {
-    if (typeof xjExpression !== 'undefined' && xjExpression && (xjExpression.base === 'eat' || xjExpression.base === 'think' || xjExpression.base === 'wait')) {
+    if (typeof xjExpression !== 'undefined' && xjExpression && (
+      xjExpression.base === 'eat' ||
+      xjExpression.base === 'think' ||
+      xjExpression.base === 'typing' ||
+      xjExpression.base === 'wait' ||
+      xjExpression.base === 'compact' ||
+      xjExpression.base === 'retry'
+    )) {
       return true
     }
   } catch (err) {}
@@ -20508,7 +20620,8 @@ function xjIsConversationWorking() {
 }
 function xjEffectiveHairpinRoleId() {
   var id = (typeof currentRole !== 'undefined' && currentRole && currentRole.id) ? String(currentRole.id) : 'default'
-  if (id === 'default' && typeof xjPilotCatActive !== 'undefined' && xjPilotCatActive) return 'cat_ride_jiang'
+  if (id === 'default' && typeof xjPilotCatActive !== 'undefined' && xjPilotCatActive) return 'default'
+  if (id === 'cat_ride_jiang') return 'default'
   return id
 }
 function xjHairpinAnchorFor(roleId) {
@@ -20578,6 +20691,14 @@ function xjPollSessionActiveModel(cid) {
         }
         xjTranscriptInPlanMode = d.inPlanMode === true
         xjTranscriptHasError = d.hasError === true
+        xjTranscriptErrorKind = typeof d.errorKind === 'string' ? d.errorKind : ''
+        xjTranscriptIsRetrying = d.isRetrying === true
+        xjTranscriptQuotaExhausted = d.quotaExhausted === true
+        xjTranscriptIsCompacting = d.isCompacting === true
+        xjTranscriptIsCanceled = d.isCanceled === true
+        xjTranscriptIsTyping = d.isTyping === true
+        xjTranscriptSubagentCount = Math.max(0, Math.floor(Number(d.activeSubagentCount) || 0))
+        xjTranscriptHasGenericBg = d.hasGenericBgWork === true
         xjTranscriptHasBgWork = d.hasBackgroundWork === true
         if (typeof d.turnKey === 'string') xjTranscriptTurnKey = d.turnKey
         xjTranscriptActivityAt = Date.now()
@@ -20621,8 +20742,18 @@ function xjResolveEffectiveModel() {
     xjTranscriptActivityAt = 0
     xjTranscriptInPlanMode = false
     xjTranscriptHasError = false
+    xjTranscriptErrorKind = ''
+    xjTranscriptIsRetrying = false
+    xjTranscriptQuotaExhausted = false
+    xjTranscriptIsCompacting = false
+    xjTranscriptIsCanceled = false
+    xjTranscriptIsTyping = false
+    xjTranscriptSubagentCount = 0
+    xjTranscriptHasGenericBg = false
     xjTranscriptHasBgWork = false
     xjTranscriptTurnKey = ''
+    xjActiveSubagentCount = 0
+    xjLastTurnCanceled = false
     if (typeof xjExpression !== 'undefined' && xjExpression) {
       xjExpression.persistentGrin = false
       xjExpression.lastTurnKey = ''
@@ -20895,12 +21026,14 @@ function xjHairpinInit() {
 }
 // ===== AntigravityW_HAIRPIN_ENGINE END =====
 var AntigravityW_CAT_RIDE_URL = '/xiaojiang/role-image.png?id=cat_ride_jiang'
+var AntigravityW_CAT_OVERLAY_URL = '/xiaojiang/cat-overlay.webp'
 var xjPilotCatActive = false
 var xjPilotPollSeq = 0
 var xjLogicalSpriteUrl = (typeof initRoleUrl === 'string' && initRoleUrl) ? initRoleUrl : IMG_URL
 function xjResolveSpriteUrl(roleId, baseUrl) {
-  if (roleId === 'default' && xjPilotCatActive) return AntigravityW_CAT_RIDE_URL
-  var base = baseUrl || (roleId === 'default' ? IMG_URL : '')
+  var base = (roleId === 'cat_ride_jiang' || (roleId === 'default' && xjPilotCatActive))
+    ? IMG_URL
+    : (baseUrl || (roleId === 'default' ? IMG_URL : ''))
   if (typeof xjExpressionRoleSupported !== 'function' || !xjExpressionRoleSupported(roleId) ||
       typeof xjExpressionFrame !== 'function') return base
   var frame = xjExpressionFrame()
@@ -20937,19 +21070,26 @@ function xjHitTestRoleKey(url) {
   return stripped
 }
 function xjIsCatSprite(url) {
+  if (typeof xjIsCatOverlayActive === 'function' && xjIsCatOverlayActive()) return false
   var s = String(url || (typeof xjLogicalSpriteUrl === 'string' ? xjLogicalSpriteUrl : '') || '')
   if (s.indexOf('id=cat_ride_jiang') >= 0 || s.indexOf('cat_ride_jiang') >= 0) return true
   if (typeof xjEffectiveHairpinRoleId === 'function' && xjEffectiveHairpinRoleId() === 'cat_ride_jiang') return true
   return false
 }
 function xjSyncSpriteLayout(url) {
-  var isCat = xjIsCatSprite(url)
+  var riding = typeof xjIsCatOverlayActive === 'function' && xjIsCatOverlayActive()
+  var isCat = !riding && xjIsCatSprite(url)
   try {
     if (typeof root !== 'undefined' && root && root.classList && typeof root.classList.toggle === 'function') {
       root.classList.toggle('xj-role-cat', isCat)
+      root.classList.toggle('xj-cat-riding', riding)
+    }
+    if (riding && typeof catOverlayImg !== 'undefined' && catOverlayImg && !catOverlayImg.getAttribute('src')) {
+      catOverlayImg.src = AntigravityW_CAT_OVERLAY_URL
     }
   } catch (err) {}
-  return isCat
+  try { if (typeof xjSyncSpriteCenter === 'function') xjSyncSpriteCenter() } catch (err) {}
+  return isCat || riding
 }
 function xjSetSprite(url, force) {
   var nextUrl = String(url || IMG_URL)
@@ -22442,11 +22582,12 @@ function setupHitTest(url) {
         var iw = probe.width || 610
         var ih = probe.height || 610
         var boxW = 610
-        var boxH = (typeof xjIsCatSprite === 'function' && xjIsCatSprite(url)) ? Math.round(610 * 4 / 3) : 610
+        var isLegacyCat = (typeof xjIsCatSprite === 'function' && xjIsCatSprite(url)) && !(typeof xjIsCatOverlayActive === 'function' && xjIsCatOverlayActive())
+        var boxH = isLegacyCat ? Math.round(610 * 4 / 3) : 610
         var scale = Math.min(boxW / iw, boxH / ih)
         var dw = (iw * scale / boxW) * 610
         var dh = (ih * scale / boxH) * 610
-        var dx = 610 - dw // right bottom
+        var dx = (610 - dw) / 2 // center bottom
         var dy = 610 - dh
         ctx.drawImage(probe, dx, dy, dw, dh)
         
@@ -22931,6 +23072,7 @@ function applyAnchorPos() {
   } catch (err) { return false }
 }
 window.addEventListener('resize', function () {
+  try { if (typeof xjSyncSpriteCenter === 'function') xjSyncSpriteCenter() } catch (err) {}
   if (state.h === null && state.v === null && applyAnchorPos()) return
   settle()
 })
@@ -22974,6 +23116,7 @@ function sizeCfgApply(d) {
       scaleInput.value = String(d.scale)
       scaleNumber.value = String(scaleToDisplay(d.scale))
       settle()
+      try { if (typeof xjSyncSpriteCenter === 'function') xjSyncSpriteCenter() } catch (err) {}
     }
     
     if (d && typeof d.pressOn === 'boolean') {

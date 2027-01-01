@@ -4,11 +4,11 @@ import vm from 'node:vm'
 import { buildEmbeddedXiaojiangScript, buildGlobalOverlayClientScript, computeOverlayBuildSig } from '../lib/xiaojiang-overlay-client.mjs'
 
 test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回弹/00-04音效库、双向同步与精简关于面板', () => {
-  const sig = computeOverlayBuildSig({ version: '1.1.1' })
+  const sig = computeOverlayBuildSig({ version: '1.2.0' })
   assert.match(sig, /^[0-9a-f]{16}$/)
 
   const script = buildGlobalOverlayClientScript({
-    version: '1.1.1',
+    version: '1.2.0',
     initialRoleId: 'default',
     bridgeToken: 'tok-test',
   })
@@ -48,10 +48,23 @@ test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回�
   assert.ok(script.includes('function xjResolveThinkingEffort('))
   assert.ok(script.includes('modelEffortTiers'))
 
-  // 5-frame automatic expression detection (transcript + strict permission DOM, no broad .inline-card)
+  // 13-frame automatic expression detection, decoupled cat overlay, swarm counter & centering
   assert.ok(script.includes('function xjExpressionDetect()'))
   assert.ok(script.includes('xjTranscriptActivity'))
   assert.ok(script.includes("xjExpression.base === 'think'"))
+  assert.ok(script.includes('.xj-cat-overlay'))
+  assert.ok(script.includes('.xj-swarm-count'))
+  assert.ok(script.includes('.xj-swarm-count-text'))
+  assert.ok(script.includes('--xj-sprite-right'))
+  assert.ok(script.includes('__xiaojiangReadLiveState'))
+  assert.ok(script.includes('xjIsCatOverlayActive'))
+  assert.ok(script.includes('xjSyncSpriteCenter'))
+  assert.ok(script.includes('xjSyncSwarmCounter'))
+  assert.ok(script.includes("return 'exhausted'"))
+  assert.ok(script.includes("return 'retry'"))
+  assert.ok(script.includes("return 'compact'"))
+  assert.ok(script.includes("return 'swarm'"))
+  assert.ok(script.includes("return 'typing'"))
   assert.ok(script.includes('background-task'))
   assert.ok(script.includes('hasSessionPhase'))
   assert.ok(script.includes('xjHairpinRunLock'))
@@ -113,7 +126,7 @@ test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回�
 })
 
 test('运行期发夹模型锁定：任务进行时切换选择器不影响发夹，任务结束后解锁切换', () => {
-  const script = buildGlobalOverlayClientScript({ version: '1.1.1', initialRoleId: 'default', bridgeToken: 'tok-test' })
+  const script = buildGlobalOverlayClientScript({ version: '1.2.0', initialRoleId: 'default', bridgeToken: 'tok-test' })
   const start = script.indexOf('// ===== AntigravityW_HAIRPIN_ENGINE BEGIN =====')
   const end = script.indexOf('function xjParseEffortToken(')
   assert.ok(start >= 0 && end > start, 'hairpin engine markers not found')
@@ -208,4 +221,84 @@ test('运行期发夹模型锁定：任务进行时切换选择器不影响发�
   r = ctx.xjResolveEffectiveModel()
   assert.equal(r.isOrchestrator, false)
   assert.equal(ctx.xjResolveGeminiElement(r.rawModel), null)
+
+  // 5. swarm 等待子代理但主回合空闲时，不锁定选择器
+  triggerText = 'Gemini Neon 高'
+  ctx.xjExpression.base = 'swarm'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(r.isWorking, false)
+  triggerText = 'Gemini Hydrogen 低'
+  r = ctx.xjResolveEffectiveModel()
+  assert.equal(ctx.xjResolveGeminiElement(r.rawModel).key, 'hydrogen')
+})
+
+test('解耦猫骑江叠层复用 13 帧表情、子代理计数、取消不开心', () => {
+  const script = buildGlobalOverlayClientScript({ version: '1.2.0', initialRoleId: 'default', bridgeToken: 'tok-test' })
+  const exprStart = script.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE BEGIN =====')
+  const exprEnd = script.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE END =====')
+  const spriteStart = script.indexOf('var AntigravityW_CAT_RIDE_URL =')
+  const spriteEnd = script.indexOf('function xjNormalizeSpriteUrl(')
+  assert.ok(exprStart >= 0 && exprEnd > exprStart)
+  assert.ok(spriteStart >= 0 && spriteEnd > spriteStart)
+  const combined = script.slice(exprStart, exprEnd) + '\n' + script.slice(spriteStart, spriteEnd)
+
+  let liveState = null
+  const synced = []
+  const ctx = {
+    IMG_URL: '/xiaojiang/image.webp',
+    currentRole: { id: 'default', name: '默认', url: '/xiaojiang/image.webp' },
+    xjPilotCatActive: true,
+    xjHairpinLastIsOrch: false,
+    xjHairpinSessionCid: '',
+    xjHairpinSessionPhase: '',
+    xjHairpinLastPhase: 'idle',
+    xjReadConversationId: () => 'conv-expr-1',
+    xjSetSprite: () => true,
+    xjSyncSwarmCounter: (cnt, frame) => synced.push({ cnt, frame }),
+    xjUpdateAgyPill: () => {},
+    xjLastPillSubCount: -1,
+    window: { __xiaojiangReadLiveState: () => liveState },
+    document: { querySelectorAll: () => [] },
+    Date, Object, Boolean, String, Number, Array, RegExp, Math, isFinite,
+  }
+  vm.runInNewContext(combined, ctx)
+  ctx.xjPilotCatActive = true
+  assert.equal(ctx.xjIsCatOverlayActive(), true)
+  assert.equal(ctx.xjExpressionActive(), true)
+
+  // 猫骑江叠层下仍切换到 think 并复用 default 底层 URL
+  liveState = { hasThinking: true, subagentCount: 0 }
+  ctx.xjExpressionTick()
+  assert.equal(ctx.xjExpressionFrame(), 'think')
+  assert.equal(ctx.xjResolveSpriteUrl('default', '/xiaojiang/image.webp'), '/xiaojiang/image.webp?frame=think')
+
+  // 蜂群计数优先于 think/typing/eat
+  liveState = { hasThinking: true, subagentCount: 3 }
+  ctx.xjExpressionTick()
+  assert.equal(ctx.xjExpressionFrame(), 'swarm')
+  assert.equal(synced[synced.length - 1].cnt, 3)
+  assert.equal(ctx.xjResolveSpriteUrl('default', '/xiaojiang/image.webp'), '/xiaojiang/image.webp?frame=swarm')
+
+  // 额度耗尽最高优先级
+  liveState = { quotaExhausted: true, subagentCount: 3 }
+  ctx.xjExpressionTick()
+  assert.equal(ctx.xjExpressionFrame(), 'exhausted')
+
+  // 取消中断不触发 persistentGrin
+  liveState = { hasResponse: true, hasActiveTool: false, hasThinking: false, subagentCount: 0 }
+  ctx.xjExpressionTick()
+  assert.equal(ctx.xjExpressionFrame(), 'typing')
+  liveState = { isCanceled: true, subagentCount: 0 }
+  ctx.xjExpressionTick()
+  assert.equal(ctx.xjExpressionFrame(), 'idle')
+  assert.equal(ctx.xjExpressionState().persistentGrin, false)
+
+  // 正常完成触发 persistentGrin
+  liveState = { hasResponse: true, hasActiveTool: false, hasThinking: false, subagentCount: 0 }
+  ctx.xjExpressionTick()
+  assert.equal(ctx.xjExpressionFrame(), 'typing')
+  liveState = { subagentCount: 0 }
+  ctx.xjExpressionTick()
+  assert.equal(ctx.xjExpressionState().persistentGrin, true)
+  assert.equal(ctx.xjExpressionFrame(), 'grin')
 })

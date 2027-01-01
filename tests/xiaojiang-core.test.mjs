@@ -12,18 +12,28 @@ import { createSnapshotCoordinator } from '../lib/snapshot-coordinator.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-test('14 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧冗余文件已移除', () => {
+test('20 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧冗余文件已移除', () => {
   const skinDir = path.join(ROOT, 'assets', 'skins')
   const files = fs.readdirSync(skinDir).sort()
   const webps = files.filter((f) => f.endsWith('.webp'))
   const pngs = files.filter((f) => f.endsWith('.png'))
-  assert.equal(webps.length, 14)
+  assert.equal(webps.length, 20)
   assert.equal(pngs.length, 0)
-  for (const f of ['default_think.webp', 'default_chin.webp', 'default_sad.webp']) {
-    assert.ok(webps.includes(f), `missing new default frame: ${f}`)
+  for (const f of [
+    'gemini_cat_overlay.webp',
+    'default_think.webp',
+    'default_chin.webp',
+    'default_sad.webp',
+    'default_typing.webp',
+    'default_retry.webp',
+    'default_exhausted.webp',
+    'default_compact.webp',
+    'default_swarm.webp',
+  ]) {
+    assert.ok(webps.includes(f), `missing skin webp: ${f}`)
   }
   const totalBytes = webps.reduce((sum, f) => sum + fs.statSync(path.join(skinDir, f)).size, 0)
-  assert.ok(totalBytes < 1.5 * 1024 * 1024, `WebP total too large: ${totalBytes}`)
+  assert.ok(totalBytes < 3.0 * 1024 * 1024, `WebP total too large: ${totalBytes}`)
 
   const mediaFiles = fs.readdirSync(path.join(ROOT, 'assets', 'media')).sort()
   assert.deepEqual(mediaFiles, [
@@ -171,9 +181,56 @@ test('quota 冷却边界、词元格式化、Orchestrator 活动模型与无定�
     assert.equal(stPlanReview.inPlanMode, true)
     assert.equal(stPlanReview.phase, 'plan')
 
+    // swarm quoted args (n / tasks), manage_subagents kill / kill_all, pure-UUID sender vs /task-N wakeup
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'USER_INPUT', created_at: nowIso }) + '\n', 'utf8')
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'DONE', tool_calls: [{ name: 'swarm', args: { action: '"add"', n: '"2"' } }], created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).activeSubagentCount, 2)
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'DONE', tool_calls: [{ name: 'swarm', args: { action: '"add"', tasks: '["a","b","c"]' } }], created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).activeSubagentCount, 5)
+    // Task wakeup sender=<uuid>/task-1 must NOT decrement subagent count when no Task finished line is present
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'SYSTEM_MESSAGE', status: 'DONE', content: 'sender=12345678-1234-1234-1234-123456789abc/task-1 heartbeat', created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).activeSubagentCount, 5)
+    // Pure UUID sender=<uuid> decrements 1 subagent
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'SYSTEM_MESSAGE', status: 'DONE', content: 'sender=12345678-1234-1234-1234-123456789abc done', created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).activeSubagentCount, 4)
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'DONE', tool_calls: [{ name: 'manage_subagents', args: { Action: '"kill"', ConversationIds: '["s1","s2"]' } }], created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).activeSubagentCount, 2)
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'DONE', tool_calls: [{ name: 'manage_subagents', args: { Action: '"kill_all"' } }], created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).activeSubagentCount, 0)
+
+    // Error classification, CHECKPOINT compacting, CANCELED, and streaming typing
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'ERROR_MESSAGE', status: 'ERROR', error: 'API error (attempt 2): HTTP 503 Unavailable: No capacity', created_at: nowIso }) + '\n', 'utf8')
+    const stRetry = readConversationActiveModel({ cid, appDataDir: tmp })
+    assert.equal(stRetry.hasError, true)
+    assert.equal(stRetry.errorKind, 'retry')
+    assert.equal(stRetry.isRetrying, true)
+    assert.equal(stRetry.quotaExhausted, false)
+
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'ERROR_MESSAGE', status: 'ERROR', error: 'RESOURCE_EXHAUSTED: quota exhausted', created_at: nowIso }) + '\n', 'utf8')
+    const stExh = readConversationActiveModel({ cid, appDataDir: tmp })
+    assert.equal(stExh.hasError, true)
+    assert.equal(stExh.errorKind, 'quota_exhausted')
+    assert.equal(stExh.quotaExhausted, true)
+
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'ERROR_MESSAGE', status: 'ERROR', error: 'unexpected crash', created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).errorKind, 'fatal')
+
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'CHECKPOINT', status: 'DONE', created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).isCompacting, true)
+
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'CANCELED', created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).isCanceled, true)
+
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'USER_INPUT', created_at: nowIso }) + '\n', 'utf8')
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'SYSTEM_MESSAGE', status: 'DONE', content: 'Plan mode is off.', created_at: nowIso }) + '\n', 'utf8')
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'RUNNING', content: '正在输出正文...', created_at: nowIso }) + '\n', 'utf8')
+    const stTyping = readConversationActiveModel({ cid, appDataDir: tmp })
+    assert.equal(stTyping.isTyping, true)
+    assert.equal(stTyping.activity, 'running')
+
     const usage = getTodayTokenUsage({ appDataDir: tmp, force: true, unit: 'zh' })
     assert.equal(usage.todayTokens, 450)
-    assert.equal(usage.turns, 9)
+    assert.ok(usage.turns >= 9)
     assert.equal(usage.todayEstimatedCostUsd, 0)
 
     assert.equal(readConversationActiveModel({ cid: '../escape', appDataDir: tmp }).found, false)
@@ -231,6 +288,8 @@ test('xiaojiang-host 提供 /xiaojiang/* 全路由、00–04 音效库、设置�
     assert.equal(ps.active, true)
     assert.equal(ps.overrideRoleId, 'cat_ride_jiang')
     assert.equal(ps.overrideUrl, '/xiaojiang/role-image.webp?id=cat_ride_jiang')
+    assert.equal(ps.catOverlayActive, true)
+    assert.equal(ps.catOverlayUrl, '/xiaojiang/cat-overlay.webp')
 
     // Built-in 00–04 audio library: 5 preset groups & 10 preset press/release MP3 fragments
     const audio = JSON.parse((await host.invokeRoute({ method: 'GET', url: '/xiaojiang/audio.json' })).bodyText)
@@ -258,13 +317,17 @@ test('xiaojiang-host 提供 /xiaojiang/* 全路由、00–04 音效库、设置�
     assert.equal(fallbackPress.status, 200)
     assert.equal(fallbackPress.headers['content-type'], 'audio/mpeg')
 
-    // All 14 bundled WebP role frames served cleanly (default 8 frames, yo 5 frames, cat_ride_jiang 1 frame)
-    for (const frame of ['', 'eat', 'grin', 'wait', 'xd', 'think', 'chin', 'sad']) {
+    // All 20 bundled WebP assets served cleanly (default 13 frames, yo 5 frames, cat_ride_jiang + cat-overlay)
+    for (const frame of ['', 'eat', 'grin', 'wait', 'xd', 'think', 'chin', 'sad', 'typing', 'retry', 'exhausted', 'compact', 'swarm']) {
       const qs = frame ? `?id=default&frame=${frame}` : '?id=default'
       const fr = await host.invokeRoute({ method: 'GET', url: `/xiaojiang/role-image.webp${qs}` })
       assert.equal(fr.status, 200, `role default frame=${frame || 'idle'}`)
       assert.equal(fr.headers['content-type'], 'image/webp')
     }
+    const catOv = await host.invokeRoute({ method: 'GET', url: '/xiaojiang/cat-overlay.webp' })
+    assert.equal(catOv.status, 200)
+    assert.equal(catOv.headers['content-type'], 'image/webp')
+    assert.ok(catOv.bodyBase64.length > 1000)
     for (const frame of ['', 'eat', 'grin', 'wait', 'xd']) {
       const qs = frame ? `?id=yo&frame=${frame}` : '?id=yo'
       const fr = await host.invokeRoute({ method: 'GET', url: `/xiaojiang/role-image.webp${qs}` })
@@ -379,7 +442,7 @@ test('xiaojiang-host 提供 /xiaojiang/* 全路由、00–04 音效库、设置�
     // about.json & update-check.json respond cleanly
     const aboutRes = JSON.parse((await host.invokeRoute({ method: 'GET', url: '/xiaojiang/about.json' })).bodyText)
     assert.equal(aboutRes.ok, true)
-    assert.equal(aboutRes.versionLabel, 'V1.1.1')
+    assert.equal(aboutRes.versionLabel, 'V1.2.0')
     const updRes = JSON.parse((await host.invokeRoute({ method: 'GET', url: '/xiaojiang/update-check.json' })).bodyText)
     assert.equal(updRes.ok, true)
 
