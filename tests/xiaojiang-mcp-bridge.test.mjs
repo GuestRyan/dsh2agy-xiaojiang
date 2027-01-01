@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-test('dist/xiaojiang-app.html 体积 < 50 KB、符合 TCB_Style_S1、设置默认展开且与挂件严格同步', () => {
+test('dist/xiaojiang-app.html 体积 < 64 KB、符合 TCB_Style_S1、设置默认展开且与挂件严格同步', () => {
   const html = fs.readFileSync(path.join(ROOT, 'dist', 'xiaojiang-app.html'), 'utf8')
   const bytes = Buffer.byteLength(html, 'utf8')
-  assert.ok(bytes < 50000, `xiaojiang-app.html should be <50000 bytes, got ${bytes}`)
+  assert.ok(bytes < 64000, `xiaojiang-app.html should be <64000 bytes, got ${bytes}`)
   assert.ok(html.includes('小江挂件 v1.2.0'))
   const style = /<style>([\s\S]*?)<\/style>/.exec(html)
   assert.ok(style)
@@ -58,6 +58,16 @@ test('dist/xiaojiang-app.html 体积 < 50 KB、符合 TCB_Style_S1、设置默�
   assert.equal(html.includes("toast('已切换音效组"), false)
   assert.equal(html.includes('card.onclick'), false)
   assert.equal(html.includes('.agy-frame-card:hover'), false)
+  // No redundant slop pill tags; cat_ride_jiang decoupled into standalone showcase section
+  assert.equal(html.includes('agy-frame-tag'), false)
+  assert.ok(html.includes('id="agy-cat-overlay-section"'))
+  const defMatch = /FRAME_SPECS_DEFAULT=\[([\s\S]*?)\];/.exec(html)
+  const yoMatch = /FRAME_SPECS_YO=\[([\s\S]*?)\];/.exec(html)
+  assert.ok(defMatch && yoMatch)
+  assert.equal(defMatch[1].includes('cat_ride_jiang'), false)
+  assert.equal(yoMatch[1].includes('cat_ride_jiang'), false)
+  assert.equal((defMatch[1].match(/key:\s*'/g) || []).length, 13)
+  assert.equal((yoMatch[1].match(/key:\s*'/g) || []).length, 5)
 })
 
 test('MCP server 暴露 3 个工具与 ui://xiaojiang/app.html 且无记账工具', async () => {

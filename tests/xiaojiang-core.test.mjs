@@ -568,3 +568,130 @@ test('仓库源码零 DSH/whale/DeepSeek/小鲸鱼/音效1 残留（豁免插件
   walk(ROOT)
   assert.deepEqual(hits, [], `Unexpected legacy traces:\n${hits.join('\n')}`)
 })
+
+test('v1.2.0 增强：新配置字段持久化、核心增强符号与 app 设置控件', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xj-enh-'))
+  const dataDir = path.join(tmp, 'data')
+  const panelDataDir = path.join(tmp, 'panel-data')
+  fs.mkdirSync(dataDir, { recursive: true })
+  fs.mkdirSync(panelDataDir, { recursive: true })
+  fs.writeFileSync(path.join(dataDir, 'size.json'), JSON.stringify({ scale: 1.1 }), 'utf8')
+  try {
+    const host = await createXiaojiangHost({ dataDir, appDataDir: tmp, env: { ...process.env, AGY_NATIVE_PANELS_DATA_DIR: panelDataDir } })
+    const getJson = async (url) => JSON.parse((await host.invokeRoute({ method: 'GET', url })).bodyText)
+    const s0 = await getJson('/xiaojiang/size.json')
+    assert.equal(s0.scale, 1.1)
+    assert.equal(s0.opacity, 1)
+    assert.equal(s0.hoverOpaque, true)
+    assert.equal(s0.snap.avoidSidebar, false)
+    assert.equal(s0.typingHands.enabled, false)
+    assert.equal(s0.typingHands.preset, 'default')
+    assert.equal(s0.typingHands.position, 50)
+    assert.equal(s0.typingHands.spacing, 24)
+    const putSize = await host.invokeRoute({ method: 'PUT', url: '/xiaojiang/size.json', body: JSON.stringify({ scale: 1.1, opacity: 0.4, hoverOpaque: false, snap: { avoidSidebar: true }, typingHands: { enabled: true, preset: 'brisk', position: 80, spacing: 40, color: '#ffffff', stroke: '#111111', afterimage: false, bodyPress: false, sound: true } }) })
+    assert.equal(putSize.status, 200)
+    const s1 = await getJson('/xiaojiang/size.json')
+    assert.equal(s1.opacity, 0.4)
+    assert.equal(s1.hoverOpaque, false)
+    assert.equal(s1.snap.avoidSidebar, true)
+    assert.deepEqual(s1.typingHands, { enabled: true, preset: 'brisk', position: 80, spacing: 40, color: '#ffffff', stroke: '#111111', afterimage: false, bodyPress: false, sound: true })
+    const sizeDisk = JSON.parse(fs.readFileSync(path.join(dataDir, 'size.json'), 'utf8'))
+    assert.equal(sizeDisk.opacity, 0.4)
+    assert.equal(sizeDisk.typingHands.preset, 'brisk')
+    const u0 = await getJson('/xiaojiang/usage-settings.json')
+    assert.equal(u0.settings.notifyOnlyWhenBlurred, true)
+    assert.equal(u0.settings.taskEnd.systemNotify, false)
+    assert.equal(u0.settings.events.question.systemNotify, false)
+    assert.equal(u0.settings.events.approval.systemNotify, false)
+    assert.equal(u0.settings.events.recovery.systemNotify, false)
+    await host.invokeRoute({ method: 'PUT', url: '/xiaojiang/usage-settings.json', body: JSON.stringify({ notifyOnlyWhenBlurred: false, taskEnd: { systemNotify: true }, events: { question: { systemNotify: true }, approval: { systemNotify: true }, recovery: { systemNotify: true } } }) })
+    const u1 = await getJson('/xiaojiang/usage-settings.json')
+    assert.equal(u1.settings.notifyOnlyWhenBlurred, false)
+    assert.equal(u1.settings.taskEnd.systemNotify, true)
+    assert.equal(u1.settings.events.question.systemNotify, true)
+    assert.equal(u1.settings.events.approval.systemNotify, true)
+    assert.equal(u1.settings.events.recovery.systemNotify, true)
+    const usageDisk = JSON.parse(fs.readFileSync(path.join(dataDir, 'usage-settings.json'), 'utf8'))
+    assert.equal(usageDisk.events.recovery.systemNotify, true)
+    const roles0 = await getJson('/xiaojiang/roles.json')
+    assert.ok(Array.isArray(roles0.roles) && roles0.roles.length > 0)
+    const target = roles0.roles.find((r) => r.id === 'default') || roles0.roles[0]
+    const rc = await host.invokeRoute({ method: 'PUT', url: '/xiaojiang/role-config.json', body: JSON.stringify({ id: target.id, collisionBox: { enabled: true, left: 10, right: 5, top: 8, bottom: 12 }, qBounce: { mode: 'jelly', level: 75 }, entryEffect: 'float' }) })
+    assert.equal(rc.status, 200)
+    const roles1 = await getJson('/xiaojiang/roles.json')
+    const r1 = roles1.roles.find((r) => r.id === target.id)
+    assert.deepEqual(r1.collisionBox, { enabled: true, left: 10, right: 5, top: 8, bottom: 12 })
+    assert.deepEqual(r1.qBounce, { mode: 'jelly', level: 75 })
+    assert.equal(r1.entryEffect, 'float')
+    // 行为断言：usage-settings 部分 patch 不得清空 systemNotify
+    await host.invokeRoute({ method: 'PUT', url: '/xiaojiang/usage-settings.json', body: JSON.stringify({ taskEnd: { sel: '00:press' } }) })
+    const u2 = await getJson('/xiaojiang/usage-settings.json')
+    assert.equal(u2.settings.taskEnd.systemNotify, true)
+    assert.equal(u2.settings.events.recovery.systemNotify, true)
+    // 行为断言：role-config 部分 patch 对 collisionBox 与 qBounce 深合并
+    await host.invokeRoute({ method: 'PUT', url: '/xiaojiang/role-config.json', body: JSON.stringify({ id: target.id, collisionBox: { top: 3 }, qBounce: { level: 35 } }) })
+    const r2 = (await getJson('/xiaojiang/roles.json')).roles.find((r) => r.id === target.id)
+    assert.deepEqual(r2.collisionBox, { enabled: true, left: 10, right: 5, top: 3, bottom: 12 })
+    assert.deepEqual(r2.qBounce, { mode: 'jelly', level: 35 })
+    assert.equal(r2.entryEffect, 'float')
+    // 行为断言：默认 bubble.json 走 normal 三行且不含 {balance} / 旧残缺标题
+    const defBub = await getJson('/xiaojiang/bubble.json')
+    const defBubCfg = defBub.config || defBub
+    assert.deepEqual(defBubCfg.items, [{ kind: 'normal' }])
+    assert.ok(!JSON.stringify(defBubCfg).includes('{balance}'))
+    assert.ok(!JSON.stringify(defBubCfg).includes('Gemini 5h / 周额度'))
+    // 行为断言：bubble.json 同时保留顶层 kind=columns 与模块层 type=columns 的 modules 与小权重 ratio
+    const bubPut = await host.invokeRoute({
+      method: 'PUT',
+      url: '/xiaojiang/bubble.json',
+      body: JSON.stringify({
+        v: 1,
+        lib: [],
+        items: [
+          { kind: 'columns', columns: [{ ratio: 1, modules: [{ type: 'agy5h', size: 6 }] }, { ratio: 1.5, modules: [{ type: 'agymodel', size: 5 }] }] },
+          { kind: 'custom', modules: [{ type: 'columns', columns: [{ ratio: 1, modules: [{ type: 'agysubagents', size: 5 }] }, { ratio: 2, modules: [{ type: 'agytokens', size: 5 }] }] }] },
+        ],
+      }),
+    })
+    assert.equal(bubPut.status, 200)
+    const bubGet = await getJson('/xiaojiang/bubble.json')
+    const bubCfg = bubGet.config || bubGet
+    assert.equal(bubCfg.items[0].columns[0].ratio, 1)
+    assert.equal(bubCfg.items[0].columns[0].modules[0].type, 'agy5h')
+    assert.equal(bubCfg.items[0].columns[1].ratio, 1.5)
+    assert.equal(bubCfg.items[1].modules[0].columns[0].ratio, 1)
+    assert.equal(bubCfg.items[1].modules[0].columns[0].modules[0].type, 'agysubagents')
+    assert.equal(bubCfg.items[1].modules[0].columns[1].ratio, 2)
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+  const coreSrc = fs.readFileSync(path.join(ROOT, 'assets', 'xiaojiang-widget-core.js'), 'utf8')
+  const initIdx = coreSrc.indexOf('function xjInit() {')
+  const enhIdx = coreSrc.indexOf('// ===== v1.2.0 增强层')
+  const enhCallIdx = coreSrc.indexOf('xjEnhanceInit()\n}')
+  const tryStartIdx = coreSrc.indexOf('try { xjTryStart(true) }')
+  assert.ok(initIdx > 0 && enhIdx > initIdx && enhCallIdx > enhIdx && tryStartIdx > enhCallIdx, 'enhance layer must stay inside xjInit closure')
+  assert.ok(!coreSrc.includes('setInterval(function () { pollLastTurn(); pollWaitState(); try { xjEnhanceTick() } catch (err) {} }, 1000)\n}'), 'xjInit must not close before enhance layer')
+  for (const sym of ['xjProbeSidebar', 'xjEnhanceAvoidSidebar', 'bubbleExpiresAt', 'xjSystemNotify', 'xjEnsureNotifyIcon', 'xjPlayEntryEffect', 'xjQbounceRelease', 'xjSettleDesktopPress', 'xjTriggerCatSway', 'xjSyncRoleExtras', 'xjIsAgyModType', 'agy5h', 'agytokens', 'xjTypingHandsEnsure', 'xjStepTh', 'xjDrawHand', '--xj-opacity', 'xjRenderColumnsInto', 'xjEditorPreviewHooks', 'xjCollisionLimits', 'RIFF', 'WEBP', 'ANIM']) {
+    assert.ok(coreSrc.includes(sym), 'missing core symbol ' + sym)
+  }
+  assert.ok(!coreSrc.includes('@media (prefers-reduced-motion:reduce){.xj-root,.xj-body,.xj-cat-overlay'), 'must not kill widget bounce under Windows MinAnimate=0')
+  assert.ok(!coreSrc.includes('.xj-root.xj-dragging .xj-body{transition:none}'), 'must not kill .xj-body press transition on pointerdown')
+  assert.ok(coreSrc.includes('xjTraceSuperellipse') && coreSrc.includes('xjQbouncePressDown'), 'must use superellipse chibi hands and 240Hz spring press')
+  assert.ok(coreSrc.includes("map['balance'] = v") && coreSrc.includes("map['today'] = v"), 'must alias {balance} and {today} for builtin modules')
+  assert.ok(coreSrc.includes('var nonNormalScene ='), 'render() must guard non-normal bubble scenes')
+  const appBuf = fs.readFileSync(path.join(ROOT, 'dist', 'xiaojiang-app.html'))
+  const appHtml = appBuf.toString('utf8')
+  assert.ok(appBuf.length < 64000, 'dist/xiaojiang-app.html must stay < 64000 B, got ' + appBuf.length)
+  for (const rel of ['assets/xiaojiang-widget-core.js', 'lib/xiaojiang-host.mjs', 'dist/xiaojiang-app.html', 'tests/xiaojiang-core.test.mjs']) {
+    const raw = fs.readFileSync(path.join(ROOT, rel))
+    assert.ok(!(raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf), rel + ' must not have UTF-8 BOM')
+  }
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
+  const plg = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'))
+  assert.equal(pkg.version, '1.2.0')
+  assert.equal(plg.version, '1.2.0')
+  for (const ctl of ['id=oi', 'id=ov', 'id=ho', 'id=av', 'id=te', 'id=tp', 'id=tpo', 'id=ts', 'id=tc', 'id=tk', 'id=ta', 'id=tb', 'id=tu', 'id=nperm', 'id=nblur', 'id=nt', 'id=nq', 'id=na', 'id=nl', 'id=rm', 'id=rl', 'id=re', 'id=ce', 'id=cl', 'id=cr', 'id=ct', 'id=cb']) {
+    assert.ok(appHtml.includes(ctl), 'missing app control ' + ctl)
+  }
+})

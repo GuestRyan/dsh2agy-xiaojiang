@@ -1295,7 +1295,8 @@ var css = [
   '.xj-resplay:hover{background:rgba(47,122,66,.08)}',
   '.xj-resimp{flex:0 0 auto;border:1px solid rgba(32,49,112,.4);border-radius:5px;background:rgba(32,49,112,.08);color:#203170;font-size:11px;padding:1px 9px;cursor:pointer}',
   '.xj-resimp:hover{background:rgba(32,49,112,.16)}',
-  '.xj-resempty{color:#9fb0d9;font-size:12px;padding:2px 6px}'
+  '.xj-resempty{color:#9fb0d9;font-size:12px;padding:2px 6px}',
+"\n/* ===== v1.2.0 增强样式 ===== */\n.xj-root{opacity:var(--xj-opacity,1);transition:left .16s ease,top .16s ease,transform .3s ease,opacity .25s ease}\n.xj-root.xj-ho:hover,.xj-root.xj-awake{opacity:1}\n.xj-root.xj-dragging{transition:none}\n.xj-cat-overlay.xj-cat-sway{animation:xjCatTwitch .52s ease-out .06s 1}\n@keyframes xjCatTwitch{0%,100%{transform:translate(0,0) rotate(0deg)}28%{transform:translate(-1.2%,-1.8%) rotate(-1.4deg)}62%{transform:translate(0.9%,0.7%) rotate(0.9deg)}}\n@keyframes xjEntryJelly{0%{opacity:.2;transform:scale(1.08,0.9)}40%{opacity:1;transform:scale(1,1.05)}70%{transform:scale(1.03,0.98)}100%{opacity:1;transform:scale(1,1)}}\n@keyframes xjEntryRipple{0%{opacity:.35;transform:scale(0.9)}60%{opacity:1;transform:scale(1.03)}100%{transform:scale(1,1)}}\n@keyframes xjEntryFloat{0%{opacity:0;transform:translateY(14px)}60%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}\n@keyframes xjEntrySpin{0%{opacity:.3;transform:rotate(-16deg) scale(0.9)}60%{opacity:1;transform:rotate(6deg) scale(1.03)}100%{transform:rotate(0deg) scale(1,1)}}\n.xj-body.xj-entry-jelly{animation:xjEntryJelly .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-body.xj-entry-ripple{animation:xjEntryRipple .6s ease-out}\n.xj-body.xj-entry-float{animation:xjEntryFloat .6s cubic-bezier(.22,1,.36,1)}\n.xj-body.xj-entry-spin{animation:xjEntrySpin .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-root.xj-th-press .xj-body{transform:scale(0.988,0.985)}\n.xj-typing-hands{position:absolute;right:var(--xj-sprite-right,0px);bottom:-11.89%;width:59.45%;height:71.34%;pointer-events:none;z-index:6;display:none;image-rendering:auto}\n.xj-colwrap{display:grid;gap:0;width:100%;align-items:stretch;justify-items:stretch}\n.xj-col{min-width:0;overflow:hidden;padding:calc(var(--xj-u) * 3) calc(var(--xj-u) * 7);border-radius:calc(var(--xj-u) * 14);background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--xj-u) * 2)}\n.xj-coldiv{width:8px;cursor:col-resize;touch-action:none;position:relative;pointer-events:auto}\n.xj-pop:not(.xj-pop-open) .xj-coldiv{pointer-events:none}\n.xj-coldiv::after{content:'';position:absolute;left:3px;top:12%;bottom:12%;width:2px;border-radius:2px;background:rgba(255,255,255,.28)}\n.xj-coldiv:hover::before,.xj-coldiv:active::before{content:'';position:absolute;left:1px;top:22%;bottom:22%;width:6px;border-radius:4px;background:rgba(255,255,255,.45)}\n"
 ].join('\n')
 
 var styleEl = document.createElement('style')
@@ -9563,6 +9564,7 @@ function openBubbleEditorWithCache() {
     bubbleEditorSnap = JSON.stringify([bubbleEditItems, bubbleLib, bubbleTapAdvChk.checked, framesNow()])
     renderBubbleEditor()
     try { frameLibToggle(false); frameLibRefresh() } catch (err) {}
+    try { xjEnhanceEditorOpen() } catch (err) {}
     bubbleMask.style.display = 'flex'
   } catch (err) {}
 }
@@ -9602,6 +9604,7 @@ function bubbleEditorSave() {
       var scrubbed = framesScrubDanglingRefs(items)
       var tapAdv = bubbleTapAdvChk.checked === true
       var payload = { v: 1, items: items, lib: bubbleLib, tapAdvance: tapAdv }
+      try { payload.editor = xjEditorViewSnapshot() } catch (err) {}
       try {
         if (framesShouldPersist()) {
           var fnow = framesNow()
@@ -10291,6 +10294,12 @@ function renderBubblePal() {
     { key: 'link', label: '超链接', cb: function () { bubbleModuleAdd(bubblePaletteModule('link')) } },
     { key: 'image', label: '图片/动图', cb: function () { bubblePickImageToAdd() } },
     { key: 'randimg', label: '随机图片', cb: function () { bubbleModuleNew({ type: 'randimg', imgs: [], imgScale: 1 }) } },
+    { key: 'agy5h', label: 'AGY·5小时额度', cb: function () { bubbleModuleAdd({ type: 'agy5h', size: 6, bold: true }) } },
+    { key: 'agyweek', label: 'AGY·本周额度', cb: function () { bubbleModuleAdd({ type: 'agyweek', size: 5 }) } },
+    { key: 'agytokens', label: 'AGY·今日词元', cb: function () { bubbleModuleAdd({ type: 'agytokens', size: 5 }) } },
+    { key: 'agymodel', label: 'AGY·模型与思考档位', cb: function () { bubbleModuleAdd({ type: 'agymodel', size: 5 }) } },
+    { key: 'agysubagents', label: 'AGY·子代理运行数', cb: function () { bubbleModuleAdd({ type: 'agysubagents', size: 5 }) } },
+    { key: 'agytpl', label: 'AGY·双栏默认模板', cb: function () { xjBubbleApplyAgyColumnsTemplate() } },
   ]
   for (var i = 0; i < defs.length; i++) {
     (function (d) {
@@ -13779,7 +13788,7 @@ function xjSyncSwarmCounter(count, activeFrame) {
     swarmCountEl.setAttribute('data-count', String(n))
   } catch (err) {}
 }
-function xjUpdateAgyPill() {
+function xjUpdateAgyPillRaw() {
   try {
     var q = state.antigravityQuota
     var v5hEl = agyPillEl.querySelector('.xj-agy-v5h')
@@ -13853,16 +13862,25 @@ try {
         fetch(SIZE_URL, { cache: 'no-store' }).then(function (r) { return r && r.ok ? r.json() : null }).catch(function () { return null }),
         fetch('/xiaojiang/agy-config.json', { cache: 'no-store' }).then(function (r) { return r && r.ok ? r.json() : null }).catch(function () { return null }),
         fetch('/xiaojiang/roles.json', { cache: 'no-store' }).then(function (r) { return r && r.ok ? r.json() : null }).catch(function () { return null }),
+        fetch(USAGE_SET_URL, { cache: 'no-store' }).then(function (r) { return r && r.ok ? r.json() : null }).catch(function () { return null }),
       ]).then(function (res) {
-        var sz = res[0], cfg = res[1], rl = res[2]
+        var sz = res[0], cfg = res[1], rl = res[2], us = res[3]
         var s = cfg && cfg.settings ? cfg.settings : null
+        var curRoleObj = null
+        if (rl && Array.isArray(rl.roles) && typeof currentRole !== 'undefined' && currentRole) {
+          var wantRoleId = rl.selectedRole || currentRole.id
+          for (var rli = 0; rli < rl.roles.length; rli++) {
+            if (rl.roles[rli] && rl.roles[rli].id === wantRoleId) { curRoleObj = rl.roles[rli]; break }
+          }
+        }
         var sig = JSON.stringify([
-          sz ? [sz.scale, sz.sound, sz.pressOn, sz.vol, sz.soundSet, sz.bubbleOn, sz.turnCostOn, sz.scrollGapOn, sz.scrollGapPx, sz.menuBtnHide] : null,
+          sz ? [sz.scale, sz.sound, sz.pressOn, sz.vol, sz.soundSet, sz.bubbleOn, sz.turnCostOn, sz.scrollGapOn, sz.scrollGapPx, sz.menuBtnHide, sz.opacity, sz.hoverOpaque, sz.snap, sz.typingHands] : null,
           s ? [s.tokenUnit, s.linkedSkinAutoSwitch, s.modelHairpin, s.clickRefreshCooldownSec] : null,
-          rl ? rl.selectedRole : null,
+          rl ? [rl.selectedRole, curRoleObj ? [curRoleObj.collisionBox, curRoleObj.qBounce, curRoleObj.entryEffect] : null] : null,
         ])
         if (!force && sig === xjLastSyncSig) return false
         xjLastSyncSig = sig
+        if (us && us.settings && typeof usageSet !== 'undefined') usageSet = us.settings
         if (sz && typeof sizeCfgApply === 'function') {
           var sizeChanged = (typeof sz.scale === 'number' && sz.scale !== state.scale) ||
             (typeof sz.sound === 'boolean' && sz.sound !== soundOn) ||
@@ -13873,7 +13891,9 @@ try {
             (typeof sz.turnCostOn === 'boolean' && sz.turnCostOn !== turnCostOn) ||
             (typeof sz.scrollGapOn === 'boolean' && sz.scrollGapOn !== scrollGapOn) ||
             (typeof sz.scrollGapPx === 'number' && Math.round(sz.scrollGapPx) !== scrollGapPx) ||
-            (typeof sz.menuBtnHide === 'boolean' && sz.menuBtnHide !== menuBtnHide)
+            (typeof sz.menuBtnHide === 'boolean' && sz.menuBtnHide !== menuBtnHide) ||
+            (typeof sz.opacity === 'number' && sz.opacity !== xjOpacityVal) ||
+            (typeof sz.hoverOpaque === 'boolean' && sz.hoverOpaque !== xjHoverOpaqueVal)
           if (sizeChanged || force) sizeCfgApply(sz)
         }
         if (s && typeof state !== 'undefined' && state) {
@@ -13901,8 +13921,16 @@ try {
             }
           }
         }
-        if (rl && rl.selectedRole && typeof currentRole !== 'undefined' && currentRole && rl.selectedRole !== currentRole.id) {
-          try { loadRoles() } catch (err) {}
+        if (rl && Array.isArray(rl.roles)) {
+          roleList = rl.roles
+          if (rl.selectedRole && typeof currentRole !== 'undefined' && currentRole && rl.selectedRole !== currentRole.id) {
+            try { loadRoles() } catch (err) {}
+          } else if (curRoleObj && typeof xjSyncRoleExtras === 'function') {
+            try { xjSyncRoleExtras(curRoleObj) } catch (err) {}
+          }
+        }
+        if (force && typeof loadBubbleCfg === 'function') {
+          try { loadBubbleCfg() } catch (err) {}
         }
         return true
       }).catch(function () { return false })
@@ -13945,11 +13973,15 @@ try {
         audioGroups = snap.audioGroups
         try { if (typeof renderAudioGroupPanel === 'function') renderAudioGroupPanel() } catch (err) {}
       }
+      if (snap.usage && typeof snap.usage === 'object' && typeof usageSet !== 'undefined') {
+        usageSet = snap.usage
+      }
       if (snap.selectedRole && typeof currentRole !== 'undefined' && currentRole && snap.selectedRole !== currentRole.id) {
         try { loadRoles() } catch (err) {}
-      } else if (Array.isArray(snap.roles) && typeof roles !== 'undefined' && Array.isArray(roles)) {
-        var curSig = roles.map(function (r) { return r && r.id + ':' + (r.pinned ? '1' : '0') }).join(',')
-        var nextSig = snap.roles.map(function (r) { return r && r.id + ':' + (r.pinned ? '1' : '0') }).join(',')
+      } else if (Array.isArray(snap.roles)) {
+        var curList = (typeof roleList !== 'undefined' && Array.isArray(roleList)) ? roleList : []
+        var curSig = JSON.stringify(curList.map(function (r) { return r ? [r.id, r.pinned ? 1 : 0, r.collisionBox || null, r.qBounce || null, r.entryEffect || ''] : null }))
+        var nextSig = JSON.stringify(snap.roles.map(function (r) { return r ? [r.id, r.pinned ? 1 : 0, r.collisionBox || null, r.qBounce || null, r.entryEffect || ''] : null }))
         if (curSig !== nextSig) { try { loadRoles() } catch (err) {} }
       }
       return true
@@ -14421,6 +14453,7 @@ function xjAgyLines() {
   return { line1: h5Text, line2: wkText, line3: hintText, nums: nums }
 }
 function restoreBubbleLines() {
+  try { xjRemoveColwraps() } catch (err) {}
   if (bubbleSwapTimer) { clearTimeout(bubbleSwapTimer); bubbleSwapTimer = null }
   if (hintFadeTimer) { clearTimeout(hintFadeTimer); hintFadeTimer = null }
   if (gifFadeTimer) { clearTimeout(gifFadeTimer); gifFadeTimer = null }
@@ -14457,17 +14490,27 @@ var bubbleTtlTimer = null
 
 // 刷新即恢复）。所以同时记一个**截止时刻**，在页面重新可见 / 拿到焦点时结算一次；再配一个每秒巡检兜底。
 var bubbleTtlDeadline = 0
+var bubbleExpiresAt = 0
 function bubbleTtlArmed(ttlMs) {
-  try { if (ttlMs > 0) bubbleTtlDeadline = Date.now() + ttlMs; else bubbleTtlDeadline = 0 } catch (err) { bubbleTtlDeadline = 0 }
+  try {
+    if (ttlMs > 0) {
+      var at = Date.now() + ttlMs
+      bubbleTtlDeadline = at
+      bubbleExpiresAt = at
+    } else { bubbleTtlDeadline = 0; bubbleExpiresAt = 0 }
+  } catch (err) { bubbleTtlDeadline = 0; bubbleExpiresAt = 0 }
 }
-function bubbleTtlClear() { bubbleTtlDeadline = 0 }
-// 巡检：只在"本该已经到期"且计时器已经不在了（被节流/挂起）时补收一次
+function bubbleTtlClear() { bubbleTtlDeadline = 0; bubbleExpiresAt = 0 }
+// 巡检：绝对过期时间戳优先（切标签/最小化节流后回前台先比对，静默收起过期泡泡）
 function bubbleTtlSweep() {
   try {
-    if (bubbleTtlTimer || !bubbleTtlDeadline) return
-    if (!bubbleScene || !(bubbleScene.ttlMs > 0)) { bubbleTtlDeadline = 0; return }
-    if (Date.now() < bubbleTtlDeadline) return
+    if (!bubbleScene) { bubbleTtlDeadline = 0; bubbleExpiresAt = 0; return }
+    var at = bubbleExpiresAt || bubbleTtlDeadline
+    if (!at) return
+    if (Date.now() < at) return
     bubbleTtlDeadline = 0
+    bubbleExpiresAt = 0
+    if (bubbleTtlTimer) { try { clearTimeout(bubbleTtlTimer) } catch (err) {} bubbleTtlTimer = null }
     bubbleAutoClose()
   } catch (err) {}
 }
@@ -17137,6 +17180,7 @@ function applyBubbleCfgSeq() {
           var cit = co.item || {}
           var citem = null
           if (cit.kind === 'custom' && Array.isArray(cit.modules)) citem = { kind: 'custom', modules: cit.modules }
+          else if (cit.kind === 'columns' && Array.isArray(cit.columns)) citem = { kind: 'columns', columns: cit.columns }
           else if (cit.kind === 'random') citem = { kind: 'random' }
           else citem = { kind: 'normal' }
           // 并列两侧各自带框：item 上的优先，其次 option 上的
@@ -17153,6 +17197,7 @@ function applyBubbleCfgSeq() {
         if (opts.length) { seq.push(Object.assign({ kind: 'choice', options: opts }, itFrame)); continue }
       }
       if (it && it.kind === 'custom' && Array.isArray(it.modules)) seq.push(Object.assign({ kind: 'custom', modules: it.modules }, itFrame))
+      else if (it && it.kind === 'columns' && Array.isArray(it.columns)) seq.push(Object.assign({ kind: 'columns', columns: it.columns }, itFrame))
       else if (it && it.kind === 'random') seq.push(Object.assign({ kind: 'random' }, itFrame))
       else seq.push(Object.assign({ kind: 'normal' }, itFrame))
     }
@@ -17485,6 +17530,8 @@ function bubbleShowSeqNext() {
     var lines = pickRandomLines()
     bubbleRandomLines = lines
     sceneOpen('random', function () { bubbleRenderRandom(lines) }, BUBBLE_MS)
+  } else if (item.kind === 'columns') {
+    sceneOpen('custom', function () { xjBubbleRenderColumnsScene(item.columns || item.cols || []) }, BUBBLE_MS)
   } else if (item.kind === 'custom') {
     sceneOpen('custom', function () { bubbleRenderModules(item.modules || []) }, BUBBLE_MS)
   } else {
@@ -17887,15 +17934,17 @@ function bubbleContentTokenMap(m) {
     return map
   }
   if (m.type === 'balance') {
-    v = bubbleAmountText()
+    v = (typeof xjIsAgyMode === 'function' && xjIsAgyMode()) ? xjAgyLines().line1 : bubbleAmountText()
     map['balance_ds'] = v
+    map['balance'] = v
   } else if (m.type === 'bonus') {
     map['bonus_ds'] = bubbleBonusText()
   } else if (m.type === 'recharge') {
     map['recharge_ds'] = bubbleRechargeText()
   } else if (m.type === 'today') {
-    v = (state.todayUsage !== null && state.todayUsage !== undefined ? fmt(state.todayUsage, state.todayUsageCurrency || state.currency) : '--')
+    v = (typeof xjIsAgyMode === 'function' && xjIsAgyMode()) ? xjAgyLines().nums.tok : (state.todayUsage !== null && state.todayUsage !== undefined ? fmt(state.todayUsage, state.todayUsageCurrency || state.currency) : '--')
     map['expense_ds'] = v
+    map['today'] = v
   } else if (m.type === 'session') {
     map['session'] = bubbleSessionText(m)
   } else if (bubbleIsPeakCount(m)) {
@@ -18354,16 +18403,23 @@ function bubbleRowContentOf(mod) {
     }
     return { txt: '', line: null }
   }
+  if (mod.type === 'agy5h' || mod.type === 'agyweek' || mod.type === 'agytokens' || mod.type === 'agymodel' || mod.type === 'agysubagents') {
+    var agyT = xjAgyModuleText(mod)
+    return { txt: (typeof bubbleContentText === 'function') ? bubbleContentText(mod, agyT) : agyT, line: null }
+  }
   return { txt: mod.text || '', line: null }
 }
 // 渲染一组模块为泡泡内容(F2 渲染层:按行分组 → 行内 flex 并排(≤6 模块/行)→ 超宽自动折行;
 // 图片单独一整行;泡泡行数上限维持 6)
 // 把模块追加为行到指定父容器(真实泡泡 textBox 与编辑器预览共用;旧配置每模块一行 → 与旧版逐像素一致)
 function bubbleRowsTo(parentEl, mods) {
-  if (parentEl === textBox && xjIsAgyMode()) {
-    restoreBubbleLines()
-    return
-  }
+  try {
+    xjRemoveColwraps(parentEl)
+    if (Array.isArray(mods) && mods.length === 1 && mods[0] && mods[0].type === 'columns') {
+      xjRenderColumnsInto(parentEl, mods[0].columns || [])
+      return
+    }
+  } catch (err) {}
   if (!parentEl || !Array.isArray(mods)) return
   var old = parentEl.querySelectorAll('.xj-trow, .xj-mimg')
   for (var i = 0; i < old.length; i++) { try { parentEl.removeChild(old[i]) } catch (err) {} }
@@ -18650,19 +18706,20 @@ var bubbleLiveMods = null
 var waitShown = false
 function bubbleRenderModules(mods) {
   try {
-    if (xjIsAgyMode()) {
+    if (!Array.isArray(mods) || !mods.length) {
       restoreBubbleLines()
       return
     }
     // "已显示"标记放在这里取；其它场景/关闭路径会把 bubbleScene 置空或换 kind，因此
     // 该标记不可能残留成"其实没显示却以为在显示"。
     waitShown = !!(bubbleScene && bubbleScene.kind === 'wait')
-    bubbleLiveMods = Array.isArray(mods) ? mods.slice() : null
+    bubbleLiveMods = mods.slice()
     // 清掉旧模块行,隐藏老三行与 gif(它们仍保留在 DOM 供普通场景使用)
     gifEl.style.display = 'none'
     labelEl.style.display = 'none'
     amountEl.style.display = 'none'
     hintEl.style.display = 'none'
+    xjRemoveColwraps(textBox)
     bubbleRowsTo(textBox, mods)
   } catch (err) {}
 }
@@ -18755,6 +18812,7 @@ function bubblePreviewInto(container, mods, widthPx, opts) {
     pop.appendChild(stage)
     container.appendChild(pop)
     bubbleRowsTo(tb, mods || [])
+    try { xjEditorPreviewHooks(container, o, pop) } catch (err) {}
   } catch (err) {}
 }
 //  - 消耗泡泡存在时优先级最高:忽略点击(点泡泡才关)
@@ -19075,11 +19133,14 @@ function fmt(balance, currency) {
 function animateAmount(from, to, currency, duration) {
   if (xjIsAgyMode()) {
     shown = to
-    var agy = xjAgyLines()
-    labelEl.textContent = agy.line1
-    amountEl.className = 'xj-amount xj-amount-agy'
-    amountEl.textContent = agy.line2
-    hintEl.textContent = agy.line3
+    var nonNormalAnim = !!(bubbleScene && bubbleScene.kind !== 'normal' && bubbleScene.kind !== 'random') || !!bubbleLiveMods
+    if (!costBubbleActive && !nonNormalAnim && !bubbleRandomActive) {
+      var agy = xjAgyLines()
+      labelEl.textContent = agy.line1
+      amountEl.className = 'xj-amount xj-amount-agy'
+      amountEl.textContent = agy.line2
+      hintEl.textContent = agy.line3
+    }
     try { xjUpdateAgyPill() } catch (err) {}
     return
   }
@@ -19116,19 +19177,22 @@ function animateAmount(from, to, currency, duration) {
 function render() {
   if (costBubbleActive) return
   if (xjIsAgyMode()) {
-    if (bubbleRandomActive && bubbleRandomLines) {
-      applyBubbleLines(bubbleRandomLines)
-    } else {
-      var agy = xjAgyLines()
-      labelEl.style.display = ''
-      labelEl.className = 'xj-label'
-      labelEl.textContent = agy.line1
-      amountEl.style.display = ''
-      amountEl.className = 'xj-amount xj-amount-agy'
-      amountEl.textContent = agy.line2
-      hintEl.style.display = ''
-      hintEl.className = 'xj-hint'
-      setHint(agy.line3)
+    var nonNormalScene = !!(bubbleScene && bubbleScene.kind !== 'normal' && bubbleScene.kind !== 'random') || !!bubbleLiveMods
+    if (!nonNormalScene) {
+      if (bubbleRandomActive && bubbleRandomLines) {
+        applyBubbleLines(bubbleRandomLines)
+      } else {
+        var agy = xjAgyLines()
+        labelEl.style.display = ''
+        labelEl.className = 'xj-label'
+        labelEl.textContent = agy.line1
+        amountEl.style.display = ''
+        amountEl.className = 'xj-amount xj-amount-agy'
+        amountEl.textContent = agy.line2
+        hintEl.style.display = ''
+        hintEl.className = 'xj-hint'
+        setHint(agy.line3)
+      }
     }
     try { xjUpdateAgyPill() } catch (err) {}
     return
@@ -19154,13 +19218,43 @@ function render() {
   // 数值/峰谷等更新由“泡泡消失→下一次显示”时的渲染自然采用最新 state
 }
 function express() {
-  root.style.right = 'auto'
-  root.style.bottom = 'auto'
-  root.style.left = state.left + 'px'
-  // （拖动/吸附/settle 各自也夹了一次；这里兜住启动、自愈、外部直接改 state 等路径）。
-  // 见 clampWidgetTop：下限 = 叠层下沿（普通浏览器为 0 ⇒ 与以前完全一致）。
   state.top = clampWidgetTop(state.top)
-  root.style.top = state.top + 'px'
+  var dl = state.left
+  var dt = state.top
+  var w0 = 0
+  var h0 = 0
+  var vp0 = null
+  var cb = null
+  try {
+    w0 = root.offsetWidth || 0
+    h0 = root.offsetHeight || 0
+    vp0 = viewport()
+    dl = xjEnhanceAvoidSidebar(dl, w0, vp0)
+    var lim0 = xjCollisionLimits(w0, h0, vp0)
+    if (dl < lim0.minX) dl = lim0.minX
+    if (dl > lim0.maxX) dl = lim0.maxX
+    if (dt < lim0.minY) dt = lim0.minY
+    if (dt > lim0.maxY) dt = lim0.maxY
+    cb = xjRoleCollisionBox()
+  } catch (err) {}
+  var rightInset = (cb && cb.enabled === true) ? (Number(state.flip ? cb.left : cb.right) || 0) : 0
+  var bottomInset = (cb && cb.enabled === true) ? (Number(cb.bottom) || 0) : 0
+  var flushRight = !!(vp0 && w0 > 0 && state.h === 'right' && state.hOff === 0 && !rightGap() && !(xjSnapAvoidSidebar && xjSidebarRect && !xjSidebarManual) && !(rightInset > 0) && Math.abs(dl - (vp0.w - w0)) <= 1)
+  var flushBottom = !!(vp0 && h0 > 0 && state.v === 'bottom' && state.vOff === 0 && !(bottomInset > 0) && Math.abs(dt - (vp0.h - h0)) <= 1)
+  if (flushRight) {
+    root.style.left = 'auto'
+    root.style.right = '0px'
+  } else {
+    root.style.right = 'auto'
+    root.style.left = xjDprSnap(dl) + 'px'
+  }
+  if (flushBottom) {
+    root.style.top = 'auto'
+    root.style.bottom = '0px'
+  } else {
+    root.style.bottom = 'auto'
+    root.style.top = xjDprSnap(dt) + 'px'
+  }
   root.classList.toggle('xj-left', !!state.flip)
 }
 function settle() {
@@ -19876,23 +19970,32 @@ function playReleaseAt(delaySec) {
 }
 function pressDown() {
   pressVisualStartedAt = performance.now()
-  body.style.transform = SQUISH
+  if (!xjQbouncePressDown()) {
+    xjQbStop()
+    body.style.transition = ''
+    body.style.transform = xjPressDownTransform()
+  }
   pressing = true
+  try { xjTriggerCatSway() } catch (err) {}
   //   闸门放在这里（真实点按的唯一入口），试听走 playPress() 直接调用 ⇒ 试听始终有声。
   if (pressOn === false) return
   playPress()
 }
 function pressUp() {
-  if (performance.now() - pressVisualStartedAt < PRESS_VISUAL_TAP_MS) {
-    var previousTransition = body.style.transition
-    body.style.transition = 'none'
-    body.style.transform = SQUISH
-    // 提交压扁样式，让同帧松手也能从这里启动原有 CSS 回弹过渡。
-    void body.offsetWidth
-    body.style.transition = previousTransition
-  }
-  body.style.transform = 'scaleY(1) scaleX(1)'
   pressing = false
+  if (xjQbSpring) {
+    xjQbounceRelease()
+  } else {
+    if (performance.now() - pressVisualStartedAt < PRESS_VISUAL_TAP_MS) {
+      var previousTransition = body.style.transition || ''
+      body.style.transition = 'none'
+      body.style.transform = xjPressDownTransform()
+      // 提交压扁样式，让同帧松手也能从这里启动原有 CSS 回弹过渡。
+      void body.offsetWidth
+      body.style.transition = previousTransition
+    }
+    body.style.transform = 'scaleY(1) scaleX(1)'
+  }
   if (pressOn === false) {
     try { releasePlayed = true } catch (err) {}
     return
@@ -20047,11 +20150,21 @@ function loadRoles() {
         if (found) {
           var targetUrl = xjResolveSpriteUrl(found.id, found.url)
           if (currentRole.id !== found.id || !xjSpriteMatches(targetUrl)) applyRole(found.id, found.name, found.url, true)
-          else renderRolePanel()
+          else {
+            try { xjSyncRoleExtras(found) } catch (err) {}
+            renderRolePanel()
+          }
         } else if (saved === 'default') {
           var defTarget = xjResolveSpriteUrl('default', IMG_URL)
           if (currentRole.id !== 'default' || !xjSpriteMatches(defTarget)) applyRole('default', '默认', IMG_URL, true)
-          else renderRolePanel()
+          else {
+            try {
+              var defRole = null
+              for (var di = 0; di < roleList.length; di++) if (roleList[di] && roleList[di].id === 'default') { defRole = roleList[di]; break }
+              if (defRole) xjSyncRoleExtras(defRole)
+            } catch (err) {}
+            renderRolePanel()
+          }
         } else if (saved) {
           applyRole('default', '默认', IMG_URL, false)
         }
@@ -21122,13 +21235,29 @@ function xjApplyPilotOverride(active) {
   try { if (typeof xjSyncHairpinPosition === 'function') xjSyncHairpinPosition() } catch (err) {}
 }
 function applyRole(id, name, url, skipPersist) {
+  var prevId = currentRole && currentRole.id
+  var prevUrl = currentRole && currentRole.url
+  var meta = null
+  for (var ri = 0; ri < roleList.length; ri++) {
+    if (roleList[ri] && roleList[ri].id === id) { meta = roleList[ri]; break }
+  }
   currentRole = { id: id, name: name, url: url }
+  if (meta) {
+    if (meta.collisionBox && typeof meta.collisionBox === 'object') currentRole.collisionBox = Object.assign({}, meta.collisionBox)
+    if (meta.qBounce && typeof meta.qBounce === 'object') currentRole.qBounce = Object.assign({}, meta.qBounce)
+    if (meta.entryEffect) currentRole.entryEffect = meta.entryEffect
+  }
+  if (prevId !== id || prevUrl !== url) {
+    try { xjNotifyIconCache = '' } catch (err) {}
+  }
   var spriteUrl = xjResolveSpriteUrl(id, url)
   xjSyncSpriteLayout(spriteUrl)
   xjSetSprite(spriteUrl, true)
   xjSyncRoleButtonLabel()
   try { if (typeof xjSyncHairpinPosition === 'function') xjSyncHairpinPosition() } catch (err) {}
+  try { express() } catch (err) {}
   if (!skipPersist) {
+    try { xjPlayEntryEffect() } catch (err) {}
     selectRole(id)
   } else {
     try { localStorage.setItem('xj-role', id) } catch (err) {}
@@ -21354,13 +21483,17 @@ function onRoleFileChosen(input) {
         var buf = new Uint8Array(reader.result)
         var isGifFile = /^image\/gif$/i.test(f.type) || /.gif$/i.test(f.name)
         var isPngFile = /^image\/png$/i.test(f.type) || /.png$/i.test(f.name)
-        var animType = null // 'gif' | 'apng' | null
+        var isWebpFile = /^image\/webp$/i.test(f.type) || /.webp$/i.test(f.name)
+        var animType = null // 'gif' | 'apng' | 'webp' | null
         if (isGifFile) {
           // GIF 动图（>1 帧）→ 专用窗口；单帧 GIF 当静态走裁剪
           if (countGifFrames(buf) > 1) animType = 'gif'
         } else if (isPngFile) {
           // APNG（含 acTL）→ 专用窗口；静态 PNG 走裁剪
           if (isAnimatedPng(buf)) animType = 'apng'
+        } else if (isWebpFile) {
+          // 动图 WebP（RIFF/WEBP 含 ANIM 块）→ 专用窗口；静态 WebP 走裁剪
+          if (xjIsAnimatedWebp(buf)) animType = 'webp'
         }
         if (animType) {
           // 动图：转 dataURL 走专用窗口（不裁剪，原样上传）
@@ -23035,7 +23168,10 @@ function endDrag(e, clickAllowed, cancelled) {
   state.flip = z.zH === 'left' ? true : (z.zH === 'right' ? false : z.flip)
   state.left = left
   state.top = top
+  var xjPreL = left
+  var xjPreT = top
   settle()
+  try { xjEnhanceAfterDrag(xjPreL, xjPreT) } catch (err) {}
   // 拖拽结束立即保存锚点位置（否则刷新/关闭后位置回退到上次改菜单时）
   saveConfig()
 }
@@ -23187,6 +23323,7 @@ function sizeCfgApply(d) {
     }
     
     // 而旧写法只在键存在时才调用，空配置下按钮永远是透明的。
+    try { xjEnhanceApplySizeCfg(d) } catch (err) {}
     applyMenuBtnHideUI()
     // 相对边框恢复（localStorage 锚点）：窗口变化后保持离边距离。
     // 仅认 v:2 净距离格式；旧格式（含避让距离）废弃，挂件保持默认右下角吸附。
@@ -23286,6 +23423,7 @@ function pollWaitState() {
         if (key === waitSeenId || key === remembered) return
         waitSeenId = key
         try { localStorage.setItem(WAIT_SOUND_KEY, key) } catch (err) {}
+        try { xjSystemNotify(kind, kind === 'approval' ? '小江 · 等待授权' : '小江 · 等待回答', ((typeof waitSessionName !== 'undefined' && waitSessionName) ? waitSessionName + ' · ' : '') + '任务正在等待你的处理') } catch (err) {}
         var on = ev.on !== false
         var sel = ev.sel || ''
         // 门控 = 该事件总开关 on + 选了音效 sel（下拉已无「静音」，正常不为空）+ soundOn。
@@ -23308,6 +23446,7 @@ function pollLastTurn() {
             lastCostSeq = d.seq
             try { localStorage.setItem('xj-last-seq', String(lastCostSeq)) } catch (err) {}
             playTaskEndSound()
+            try { xjSystemNotify('taskEnd', '小江 · 任务完成', (d.turn !== null && d.amount !== null) ? ('本轮消耗 ' + d.amount) : '任务已完成') } catch (err) {}
             if (d.turn !== null && d.amount !== null) {
               showCostBubble(Number(d.amount))
             }
@@ -23322,6 +23461,7 @@ function pollLastTurn() {
           lastCostSeq = d.seq
           try { localStorage.setItem('xj-last-seq', String(lastCostSeq)) } catch (err) {}
           playTaskEndSound()
+          try { xjSystemNotify('taskEnd', '小江 · 任务完成', (d.turn !== null && d.amount !== null) ? ('本轮消耗 ' + d.amount) : '任务已完成') } catch (err) {}
           if (d.turn !== null && d.amount !== null) {
             showCostBubble(Number(d.amount))
           }
@@ -23330,8 +23470,1227 @@ function pollLastTurn() {
       .catch(function () {})
   } catch (err) {}
 }
-setInterval(function () { pollLastTurn(); pollWaitState() }, 1000)
+setInterval(function () { pollLastTurn(); pollWaitState(); try { xjEnhanceTick() } catch (err) {} }, 1000)
+
+// ===== v1.2.0 增强层（小江）=====
+// 本层覆盖 7 项增强：侧栏避让与阻尼弹簧、角色碰撞盒、气泡绝对过期时间戳与 HUD 节拍、
+// 系统通知、按压弹簧/入场动效/动图 WebP、columns 多栏与 AGY 数据模块、打字双手。
+var xjEnhanceActive = true
+var xjSnapAvoidSidebar = false
+var xjSidebarRect = null
+var xjSidebarEl = null
+var xjSidebarManual = false
+var xjSidebarTimer = 0
+var xjSidebarRo = null
+var xjSidebarLastProbe = 0
+var xjOpacityVal = 1
+var xjHoverOpaqueVal = true
+var xjTypingHandsCfg = null
+var xjPillSig = ''
+var xjPillNextAt = 0
+var xjLastH5Reset = 0
+var xjLastH5Pct = null
+var xjNotifiedRecoveryReset = 0
+var xjPilot = null
+var xjPilotAt = 0
+var xjActiveModel = null
+var xjNotifyIconCache = ''
+var xjSpringRaf = 0
+var xjQbRaf = 0
+var xjQbSpring = null
+var xjQbStartSx = 1
+var xjQbStartSy = 1
+var xjCatSwayTimer = 0
+var xjEditorView = { offsetX: 0, offsetY: 0, scale: 1 }
+var xjEditorViewReady = false
+var xjThCanvas = null
+var xjThCtx = null
+var xjThRaf = 0
+var xjThLast = 0
+var xjThAcc = 0
+var xjThActiveUntil = 0
+var xjThAudioCtx = null
+var xjThLastSoundAt = 0
+var xjTh = { x: [0.33, 0.67], y: [0, 0], vx: [0, 0], vy: [0, 0], ax: [0, 0], tx: [0.33, 0.67], ty: [0, 0], ang: [0, 0], angT: [0, 0], pressT: [0, 0], squash: [0, 0], sv: [0, 0], hit: [false, false], lastSide: null, trail: [] }
+var XJ_TH_POS = {"Escape":0.025,"F1":0.09,"F2":0.15,"F3":0.21,"F4":0.27,"F5":0.34,"F6":0.4,"F7":0.46,"F8":0.52,"F9":0.59,"F10":0.65,"F11":0.71,"F12":0.77,"PrintScreen":0.84,"ScrollLock":0.89,"Pause":0.94,"Backquote":0.02,"Digit1":0.08,"Digit2":0.14,"Digit3":0.2,"Digit4":0.26,"Digit5":0.32,"Digit6":0.38,"Digit7":0.44,"Digit8":0.5,"Digit9":0.56,"Digit0":0.62,"Minus":0.68,"Equal":0.74,"Backspace":0.81,"Tab":0.02,"KeyQ":0.08,"KeyW":0.14,"KeyE":0.2,"KeyR":0.26,"KeyT":0.32,"KeyY":0.38,"KeyU":0.44,"KeyI":0.5,"KeyO":0.56,"KeyP":0.62,"BracketLeft":0.68,"BracketRight":0.74,"Backslash":0.81,"CapsLock":0.03,"KeyA":0.1,"KeyS":0.16,"KeyD":0.22,"KeyF":0.28,"KeyG":0.34,"KeyH":0.4,"KeyJ":0.46,"KeyK":0.52,"KeyL":0.58,"Semicolon":0.64,"Quote":0.7,"Enter":0.81,"ShiftLeft":0.04,"KeyZ":0.12,"KeyX":0.18,"KeyC":0.24,"KeyV":0.3,"KeyB":0.36,"KeyN":0.42,"KeyM":0.48,"Comma":0.54,"Period":0.6,"Slash":0.66,"ShiftRight":0.82,"ControlLeft":0.04,"MetaLeft":0.1,"AltLeft":0.16,"Space":0.38,"AltRight":0.6,"MetaRight":0.66,"ContextMenu":0.72,"ControlRight":0.8,"Insert":0.84,"Home":0.89,"PageUp":0.94,"Delete":0.84,"End":0.89,"PageDown":0.94,"ArrowUp":0.89,"ArrowLeft":0.84,"ArrowDown":0.89,"ArrowRight":0.94,"NumLock":0.84,"NumpadDivide":0.89,"NumpadMultiply":0.94,"NumpadSubtract":0.94,"Numpad7":0.84,"Numpad8":0.89,"Numpad9":0.94,"NumpadAdd":0.995,"Numpad4":0.84,"Numpad5":0.89,"Numpad6":0.94,"Numpad1":0.84,"Numpad2":0.89,"Numpad3":0.94,"Numpad0":0.89,"NumpadDecimal":0.94,"NumpadEnter":0.995,"NumpadEqual":0.94,"NumpadComma":0.94,"NumpadParenLeft":0.97,"NumpadParenRight":0.97,"NumpadMemoryAdd":0.97,"NumpadMemoryClear":0.97,"NumpadMemoryRecall":0.97,"NumpadMemoryStore":0.97,"NumpadMemorySubtract":0.97,"IntlBackslash":0.06,"IntlRo":0.72,"IntlYen":0.74,"KanaMode":0.02,"Lang1":0.02,"Lang2":0.08,"Convert":0.6,"NonConvert":0.56,"HangulMode":0.02,"HanjaMode":0.08,"AudioVolumeMute":0.9,"AudioVolumeDown":0.92,"AudioVolumeUp":0.94,"MediaTrackNext":0.86,"MediaTrackPrevious":0.84,"MediaStop":0.88,"MediaPlayPause":0.9,"BrowserBack":0.84,"BrowserForward":0.86,"BrowserRefresh":0.88,"BrowserStop":0.9,"BrowserSearch":0.92,"BrowserFavorites":0.94,"BrowserHome":0.96,"LaunchMail":0.9,"LaunchApp1":0.92,"LaunchApp2":0.94,"Power":0.96,"Sleep":0.97,"WakeUp":0.98,"Cut":0.48,"Copy":0.5,"Paste":0.52,"Undo":0.46,"Again":0.54}
+
+function xjDprSnap(v) {
+  try {
+    var d = window.devicePixelRatio || 1
+    var n = Number(v) || 0
+    if (!(d > 0)) return Math.round(n)
+    return Math.round(n * d) / d
+  } catch (err) { return Number(v) || 0 }
 }
+
+function xjSyncRoleExtras(roleObj) {
+  try {
+    if (!roleObj || !currentRole || roleObj.id !== currentRole.id) return
+    var prevCb = JSON.stringify(currentRole.collisionBox || null)
+    if (roleObj.collisionBox && typeof roleObj.collisionBox === 'object') currentRole.collisionBox = Object.assign({}, roleObj.collisionBox)
+    else delete currentRole.collisionBox
+    if (roleObj.qBounce && typeof roleObj.qBounce === 'object') currentRole.qBounce = Object.assign({}, roleObj.qBounce)
+    else delete currentRole.qBounce
+    if (roleObj.entryEffect) currentRole.entryEffect = roleObj.entryEffect
+    else delete currentRole.entryEffect
+    var nextCb = JSON.stringify(currentRole.collisionBox || null)
+    if (nextCb !== prevCb && root) express()
+  } catch (err) {}
+}
+
+function xjTriggerCatSway() {
+  try {
+    if (!root || !root.classList.contains('xj-cat-riding')) return
+    if (typeof catOverlayImg === 'undefined' || !catOverlayImg) return
+    catOverlayImg.classList.remove('xj-cat-sway')
+    void catOverlayImg.offsetWidth
+    catOverlayImg.classList.add('xj-cat-sway')
+    if (xjCatSwayTimer) clearTimeout(xjCatSwayTimer)
+    xjCatSwayTimer = setTimeout(function () {
+      xjCatSwayTimer = 0
+      try { if (catOverlayImg) catOverlayImg.classList.remove('xj-cat-sway') } catch (e) {}
+    }, 620)
+  } catch (err) {}
+}
+
+function xjCurrentPos() {
+  var l = parseFloat(root.style.left)
+  var t = parseFloat(root.style.top)
+  if (isFinite(l) && isFinite(t)) return { left: l, top: t }
+  var rr = root.getBoundingClientRect ? root.getBoundingClientRect() : null
+  return {
+    left: isFinite(l) ? l : (rr ? rr.left : (state.left || 0)),
+    top: isFinite(t) ? t : (rr ? rr.top : (state.top || 0)),
+  }
+}
+
+function xjMoveWithSidebarSpring() {
+  try {
+    if (!root) return
+    var prev = xjCurrentPos()
+    express()
+    var next = xjCurrentPos()
+    if (Math.abs(next.left - prev.left) > 1 || Math.abs(next.top - prev.top) > 1) {
+      if (!drag || !drag.active) xjSpringTo(prev.left, prev.top, next.left, next.top)
+    }
+  } catch (err) {}
+}
+
+// ---------- 1. 右侧边栏 / 工具面板避让 ----------
+function xjProbeSidebar() {
+  try {
+    var vp = viewport()
+    if (!vp || !vp.w || !vp.h) { xjSidebarRect = null; xjSidebarEl = null; return }
+    var best = null
+    var seen = []
+    var sels = ['aside', '[role="complementary"]', '[class*="sidebar" i]', '[class*="side-bar" i]', '[class*="side_pane" i]', '[class*="sidepane" i]', '[class*="right-pane" i]', '[data-sidebar]', '[data-panel]', '[data-pane="sidebar"]']
+    function consider(el) {
+      try {
+        if (!el || seen.indexOf(el) >= 0) return
+        seen.push(el)
+        if (root && (el === root || (root.contains && root.contains(el)) || (el.contains && el.contains(root)))) return
+        var cls = String(el.className || '')
+        if (/(^|\s)xj-/.test(cls)) return
+        var cs = window.getComputedStyle(el)
+        if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return
+        var r = el.getBoundingClientRect()
+        if (!r || r.width < 80 || r.height < vp.h * 0.5) return
+        if (r.width > vp.w * 0.65) return
+        // 仅探测右侧边栏/工具面板，避免误锁 Antigravity 左侧导航栏
+        if (r.right < vp.w - 16) return
+        if (r.left < vp.w * 0.35 || r.left > vp.w * 0.92) return
+        if (!best || r.left < best.left) best = { el: el, left: r.left, right: r.right, width: r.width, side: 'right' }
+      } catch (e) { }
+    }
+    for (var s = 0; s < sels.length; s++) {
+      var nodes = []
+      try { nodes = document.querySelectorAll(sels[s]) } catch (e) { nodes = [] }
+      for (var i = 0; i < nodes.length; i++) consider(nodes[i])
+    }
+    if (!best && document.body) {
+      for (var bi = 0; bi < document.body.children.length; bi++) consider(document.body.children[bi])
+    }
+    xjSidebarEl = best ? best.el : null
+    xjSidebarRect = best
+    if (!best) xjSidebarManual = false
+  } catch (err) { xjSidebarRect = null; xjSidebarEl = null }
+}
+function xjBindSidebarRo() {
+  try {
+    if (xjSidebarRo) { try { xjSidebarRo.disconnect() } catch (e) { } xjSidebarRo = null }
+    if (!xjSidebarEl || typeof ResizeObserver !== 'function') return
+    xjSidebarRo = new ResizeObserver(function () {
+      try {
+        xjProbeSidebar()
+        xjMoveWithSidebarSpring()
+      } catch (err) { }
+    })
+    xjSidebarRo.observe(xjSidebarEl)
+  } catch (err) { xjSidebarRo = null }
+}
+function xjDetectSidebarSoon() {
+  if (xjSidebarTimer) return
+  xjSidebarTimer = setTimeout(function () {
+    xjSidebarTimer = 0
+    try {
+      var prevKey = xjSidebarRect ? (Math.round(xjSidebarRect.left) + ':' + Math.round(xjSidebarRect.width) + ':' + xjSidebarRect.side) : ''
+      var prevEl = xjSidebarEl
+      xjProbeSidebar()
+      var nowKey = xjSidebarRect ? (Math.round(xjSidebarRect.left) + ':' + Math.round(xjSidebarRect.width) + ':' + xjSidebarRect.side) : ''
+      if (nowKey !== prevKey || xjSidebarEl !== prevEl) {
+        xjBindSidebarRo()
+        xjMoveWithSidebarSpring()
+      }
+    } catch (err) { }
+  }, 600)
+}
+function xjEnhanceAvoidSidebar(left, w, vp) {
+  try {
+    if (!xjEnhanceActive || !xjSnapAvoidSidebar || xjSidebarManual) return left
+    var r = xjSidebarRect
+    if (!r || !(w > 0) || r.side !== 'right') return left
+    var gap = 8
+    if (!(left + w > r.left && left < r.right)) return left
+    var cand = r.left - gap - w
+    return cand >= 0 ? cand : 0
+  } catch (err) { return left }
+}
+
+// ---------- 2. 角色碰撞盒 ----------
+function xjRoleCollisionBox() {
+  try {
+    var cb = currentRole && currentRole.collisionBox
+    return (cb && typeof cb === 'object') ? cb : null
+  } catch (err) { return null }
+}
+function xjTopProtrusion() {
+  try {
+    if (!root || !root.getBoundingClientRect) return 0
+    var rr = root.getBoundingClientRect()
+    if (!rr || !rr.height) return 0
+    var maxOut = 0
+    var list = []
+    try { if (root.children) for (var c = 0; c < root.children.length; c++) list.push(root.children[c]) } catch (e) { }
+    try { var cat = root.querySelector('.xj-cat-overlay'); if (cat) list.push(cat) } catch (e) { }
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i]
+      if (!el || el === body) continue
+      var cs = window.getComputedStyle(el)
+      if (!cs || cs.display === 'none' || cs.visibility === 'hidden') continue
+      var r = el.getBoundingClientRect()
+      if (!r || r.height <= 0) continue
+      var out = rr.top - r.top
+      if (out > maxOut) maxOut = out
+    }
+    if (maxOut > 0) maxOut += 2
+    return Math.min(maxOut, 90)
+  } catch (err) { return 0 }
+}
+function xjCollisionLimits(w, h, vp) {
+  var minX = 0, minY = 0, maxX = Math.max(0, vp.w - w), maxY = Math.max(0, vp.h - h)
+  try {
+    var prot = xjTopProtrusion()
+    var topMin = Math.min(prot, Math.max(0, vp.h - h))
+    minY = Math.max(0, topMin)
+    var cb = xjRoleCollisionBox()
+    if (cb && cb.enabled === true) {
+      var lPct = Math.max(0, Math.min(30, Number(cb.left) || 0))
+      var rPct = Math.max(0, Math.min(30, Number(cb.right) || 0))
+      var tPct = Math.max(0, Math.min(30, Number(cb.top) || 0))
+      var bPct = Math.max(0, Math.min(30, Number(cb.bottom) || 0))
+      if (state.flip) { var tmp = lPct; lPct = rPct; rPct = tmp }
+      var lPx = w * lPct / 100
+      var rPx = w * rPct / 100
+      var tPx = h * tPct / 100
+      var bPx = h * bPct / 100
+      minX = -lPx
+      maxX = vp.w - w + rPx
+      minY = topMin - tPx
+      maxY = vp.h - h + bPx
+    }
+  } catch (err) { }
+  return { minX: minX, minY: minY, maxX: Math.max(minX, maxX), maxY: Math.max(minY, maxY) }
+}
+
+// ---------- 侧栏/可拖拽弹簧 ----------
+function xjSpringTo(fromL, fromT, toL, toT) {
+  try {
+    if (!root || !isFinite(fromL) || !isFinite(fromT) || !isFinite(toL) || !isFinite(toT)) return
+    if (Math.abs(fromL - toL) < 0.5 && Math.abs(fromT - toT) < 0.5) return
+    if (xjSpringRaf) { try { cancelAnimationFrame(xjSpringRaf) } catch (e) { } xjSpringRaf = 0 }
+    var x = fromL, y = fromT, vx = 0, vy = 0
+    var last = performance.now()
+    var prevTrans = root.style.transition
+    root.style.transition = 'none'
+    root.style.right = 'auto'
+    root.style.bottom = 'auto'
+    root.style.left = x + 'px'
+    root.style.top = y + 'px'
+    function step(now) {
+      try {
+        var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000))
+        last = now
+        var k = 260, c = 26
+        for (var s = 0; s < 4; s++) {
+          var h = dt / 4
+          vx += (-k * (x - toL) - c * vx) * h
+          x += vx * h
+          vy += (-k * (y - toT) - c * vy) * h
+          y += vy * h
+        }
+        root.style.left = x + 'px'
+        root.style.top = y + 'px'
+        if ((Math.abs(x - toL) < 0.4 && Math.abs(vx) < 8) && (Math.abs(y - toT) < 0.4 && Math.abs(vy) < 8)) {
+          root.style.left = toL + 'px'
+          root.style.top = toT + 'px'
+          root.style.transition = prevTrans
+          xjSpringRaf = 0
+          try { express() } catch (err) { }
+          return
+        }
+        xjSpringRaf = requestAnimationFrame(step)
+      } catch (err) { xjSpringRaf = 0 }
+    }
+    xjSpringRaf = requestAnimationFrame(step)
+  } catch (err) { xjSpringRaf = 0 }
+}
+function xjEnhanceAfterDrag(preLeft, preTop) {
+  try {
+    var w = (root && root.offsetWidth) || 0
+    if (xjSnapAvoidSidebar && xjSidebarRect && w > 0) {
+      var r = xjSidebarRect
+      if (preLeft + w > r.left && preLeft < r.right) {
+        xjSidebarManual = true
+        try { express() } catch (err) { }
+      }
+    }
+    var cur = xjCurrentPos()
+    if (isFinite(cur.left) && isFinite(cur.top)) xjSpringTo(preLeft, preTop, cur.left, cur.top)
+    if (xjSidebarTimer) { try { clearTimeout(xjSidebarTimer) } catch (e) { } xjSidebarTimer = 0 }
+    xjSidebarTimer = setTimeout(function () { xjSidebarTimer = 0; try { xjProbeSidebar(); xjBindSidebarRo() } catch (e) { } }, 800)
+  } catch (err) { }
+}
+
+// ---------- 4. 按压弹簧 / 入场动效 ----------
+function xjRoleBounce() {
+  try {
+    var qb = currentRole && currentRole.qBounce
+    if (qb && typeof qb === 'object') {
+      var mode = (qb.mode === 'classic' || qb.mode === 'soft' || qb.mode === 'bouncy' || qb.mode === 'jelly' || qb.mode === 'none') ? qb.mode : 'classic'
+      var level = Math.max(0, Math.min(100, Number(qb.level)))
+      if (!isFinite(level)) level = 50
+      return { mode: mode, level: level }
+    }
+  } catch (err) { }
+  return { mode: 'classic', level: 50 }
+}
+function xjSettleDesktopPress(value, velocity, horizontal) {
+  var energy = Math.hypot(value, velocity / 30)
+  var t = Math.max(0, Math.min(1, horizontal ? (energy - 0.006) / 0.032 : (energy - 0.0015) / 0.012))
+  return value * t * t * (3 - 2 * t)
+}
+function xjQbStop() {
+  var s = xjQbSpring
+  xjQbSpring = null
+  if (xjQbRaf) { try { cancelAnimationFrame(xjQbRaf) } catch (e) {} xjQbRaf = 0 }
+  if (s && body) {
+    body.style.transform = 'scaleY(1) scaleX(1)'
+    body.style.transition = s.transition || ''
+  }
+}
+function xjQbParams(b) {
+  if (b.mode === 'soft') return { k: 760, c: 28, kickMul: 0.55 }
+  if (b.mode === 'jelly') return { k: 1050, c: 17, kickMul: 1.15 }
+  return { k: 900, c: 24, kickMul: 0.90 }
+}
+function xjQbStep(now) {
+  var s = xjQbSpring
+  if (!s || !body) { xjQbRaf = 0; return }
+  xjQbRaf = 0
+  try {
+    var dt = Math.max(0, Math.min((now - s.last) / 1000, 1 / 30))
+    s.last = now
+    var steps = Math.max(1, Math.ceil(dt * 240))
+    var sub = dt / steps
+    for (var i = 0; i < steps; i++) {
+      s.velocity += ((s.target - s.value) * s.k - s.velocity * s.c) * sub
+      s.value += s.velocity * sub
+    }
+    if (Math.abs(s.target - s.value) < 0.0001 && Math.abs(s.velocity) < 0.003) {
+      if (!s.target) { xjQbStop(); return }
+      s.value = s.target
+      s.velocity = 0
+    } else {
+      xjQbRaf = requestAnimationFrame(xjQbStep)
+    }
+    var sq = Math.max(-0.18, Math.min(0.18, s.value))
+    var widthSquash = s.target ? sq : xjSettleDesktopPress(sq, s.velocity, true)
+    var heightSquash = s.target ? sq : xjSettleDesktopPress(sq, s.velocity, false)
+    body.style.transform = 'scale(' + (1 + widthSquash * 0.80).toFixed(4) + ',' + (1 - heightSquash * 1.10).toFixed(4) + ')'
+  } catch (err) {
+    xjQbStop()
+  }
+}
+function xjQbouncePressDown() {
+  try {
+    var b = xjRoleBounce()
+    if (!body || b.mode === 'classic' || b.mode === 'none') return false
+    var p = xjQbParams(b)
+    var strength = 0.5 + (b.level / 100) * 3.5
+    var s = xjQbSpring
+    if (!s) {
+      s = xjQbSpring = { value: 0, velocity: 0, target: 0, last: performance.now(), transition: body.style.transition || '', k: p.k, c: p.c, kickMul: p.kickMul, strength: strength }
+      body.style.transition = 'none'
+    } else {
+      s.k = p.k; s.c = p.c; s.kickMul = p.kickMul; s.strength = strength
+    }
+    s.target = Math.min(0.14, 0.03 * strength)
+    if (!xjQbRaf) {
+      s.last = performance.now()
+      xjQbRaf = requestAnimationFrame(xjQbStep)
+    }
+    return true
+  } catch (err) { return false }
+}
+function xjPressDownTransform() {
+  var b = xjRoleBounce()
+  if (b.mode === 'none') {
+    xjQbStartSx = 1
+    xjQbStartSy = 1
+    return 'scaleY(1) scaleX(1)'
+  }
+  xjQbStartSx = 1.05
+  xjQbStartSy = 0.88
+  return SQUISH
+}
+function xjQbounceRelease() {
+  try {
+    var b = xjRoleBounce()
+    if (!body) return false
+    try { xjTriggerCatSway() } catch (err) {}
+    if (b.mode === 'none') {
+      xjQbStop()
+      body.style.transition = ''
+      body.style.transform = 'scaleY(1) scaleX(1)'
+      return true
+    }
+    if (b.mode === 'classic' || !xjQbSpring) return false
+    var s = xjQbSpring
+    s.target = 0
+    s.velocity += s.kickMul * s.strength
+    if (!xjQbRaf) {
+      s.last = performance.now()
+      xjQbRaf = requestAnimationFrame(xjQbStep)
+    }
+    return true
+  } catch (err) { return false }
+}
+function xjPlayEntryEffect() {
+  try {
+    var ef = (currentRole && currentRole.entryEffect) || 'none'
+    if (!ef || ef === 'none' || !body) return
+    var cls = 'xj-entry-' + ef
+    body.classList.remove('xj-entry-jelly', 'xj-entry-ripple', 'xj-entry-float', 'xj-entry-spin')
+    void body.offsetWidth
+    body.classList.add(cls)
+    setTimeout(function () { try { body.classList.remove(cls) } catch (err) { } }, 720)
+  } catch (err) { }
+}
+
+// ---------- 5. 系统通知 ----------
+function xjNotificationPermission() {
+  try { return (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported' } catch (err) { return 'unsupported' }
+}
+function xjEnsureNotifyIcon(cb) {
+  try {
+    if (xjNotifyIconCache) { cb(xjNotifyIconCache); return }
+    var u = ''
+    try { u = (currentRole && typeof xjResolveSpriteUrl === 'function') ? xjResolveSpriteUrl(currentRole.id, currentRole.url) : '' } catch (e) { u = '' }
+    if (!u || typeof Image === 'undefined') { cb(''); return }
+    var img = new Image()
+    img.onload = function () {
+      try {
+        var c = document.createElement('canvas')
+        c.width = 96; c.height = 96
+        var g = c.getContext('2d')
+        if (!g || !img.naturalWidth) { cb(''); return }
+        g.clearRect(0, 0, 96, 96)
+        var s = Math.min(96 / img.naturalWidth, 96 / img.naturalHeight)
+        var w = img.naturalWidth * s, h = img.naturalHeight * s
+        g.drawImage(img, (96 - w) / 2, (96 - h) / 2, w, h)
+        xjNotifyIconCache = c.toDataURL('image/png')
+      } catch (err) { xjNotifyIconCache = '' }
+      cb(xjNotifyIconCache)
+    }
+    img.onerror = function () { cb('') }
+    img.src = u
+  } catch (err) { cb('') }
+}
+function xjSystemNotify(kind, title, bodyText) {
+  try {
+    if (!xjEnhanceActive) return
+    var st = (typeof usageSet !== 'undefined' && usageSet) ? usageSet : null
+    if (!st) return
+    if (st.notifyOnlyWhenBlurred !== false) {
+      var focused = (typeof document.hasFocus === 'function') ? document.hasFocus() : true
+      if (!document.hidden && focused) return
+    }
+    var sw = false
+    if (kind === 'taskEnd') sw = !!(st.taskEnd && st.taskEnd.systemNotify === true)
+    else sw = !!((st.events || {})[kind] && (st.events || {})[kind].systemNotify === true)
+    if (!sw) return
+    if (xjNotificationPermission() !== 'granted') return
+    function fire(iconUrl) {
+      try {
+        var n = new Notification(title, { body: bodyText || '', icon: iconUrl || undefined, silent: true })
+        n.onclick = function () { try { window.focus(); n.close() } catch (err) { } }
+        setTimeout(function () { try { n.close() } catch (err) { } }, 12000)
+      } catch (err) { }
+    }
+    if (xjNotifyIconCache) fire(xjNotifyIconCache)
+    else xjEnsureNotifyIcon(fire)
+  } catch (err) { }
+}
+
+// ---------- HUD 脏值缓存包装 ----------
+function xjUpdateAgyPill() {
+  try {
+    var now = Date.now()
+    var q = state && state.antigravityQuota
+    var h5 = q && q.gemini && q.gemini.h5
+    var wk = q && q.gemini && q.gemini.weekly
+    var sig = [state.tokenUnit, state.todayTokensFormatted, state.balance, state.bonusBalance, state.currency,
+      h5 && h5.remainingPct, wk && wk.remainingPct, h5 && h5.countdown, wk && wk.countdown,
+      state.antigravityMode ? 1 : 0, state.isPeak ? 1 : 0].join('|')
+    var reset = Number(h5 && h5.resetTimeMs) || 0
+    var rem = reset > now ? (reset - now) : Infinity
+    var delay = rem > 3600000 ? 30000 : (rem > 60000 ? 10000 : 1000)
+    if (sig === xjPillSig && now < xjPillNextAt) return
+    xjPillSig = sig
+    xjPillNextAt = now + delay
+    return xjUpdateAgyPillRaw()
+  } catch (err) { }
+}
+
+// ---------- AGY 数据模块 ----------
+function xjIsAgyModType(t) {
+  return t === 'agy5h' || t === 'agyweek' || t === 'agytokens' || t === 'agymodel' || t === 'agysubagents'
+}
+function xjFmtLeftMs(ms) {
+  try {
+    var s = Math.max(0, Math.round(ms / 1000))
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60
+    return (h > 0 ? h + '时' : '') + ((h > 0 || m > 0) ? m + '分' : '') + sec + '秒'
+  } catch (err) { return '—' }
+}
+function xjAgyModuleText(mod) {
+  try {
+    var q = (state && state.antigravityQuota) || {}
+    var gem = q.gemini || {}
+    var h5 = gem.h5 || {}
+    var wk = gem.weekly || {}
+    var pct = function (b) { return (b && isFinite(Number(b.remainingPct))) ? Number(b.remainingPct).toFixed(1) + '%' : '--%' }
+    var left = function (b) {
+      if (b && isFinite(Number(b.resetTimeMs)) && Number(b.resetTimeMs) > Date.now()) return xjFmtLeftMs(Number(b.resetTimeMs) - Date.now())
+      return (b && b.countdown) ? String(b.countdown) : '—'
+    }
+    var t = mod && mod.type
+    if (t === 'agy5h') return '5小时 ' + pct(h5) + ' · ' + left(h5) + '后重置'
+    if (t === 'agyweek') return '本周 ' + pct(wk) + ' · ' + left(wk) + '后重置'
+    if (t === 'agytokens') return '今日 ' + (((state && state.todayTokensFormatted) && String(state.todayTokensFormatted).trim()) || xjAgyDefaultTok())
+    if (t === 'agymodel') {
+      var am = xjActiveModel || {}
+      var md = (typeof xjHairpinLastRawModel === 'string' && xjHairpinLastRawModel) || (typeof xjHairpinLastSelectorModel === 'string' && xjHairpinLastSelectorModel) || am.model || am.workModel || am.planModel || ''
+      if (typeof md !== 'string') md = ''
+      var th = (typeof xjHairpinLastEffort === 'object' && xjHairpinLastEffort && (xjHairpinLastEffort.label || xjHairpinLastEffort.level)) || am.thinkingLevel || am.thinking || am.reasoningEffort || ''
+      if (typeof th !== 'string') th = ''
+      return md ? ('模型 ' + md + (th ? ' · 思考 ' + th : '')) : '模型 未锁定'
+    }
+    if (t === 'agysubagents') {
+      var n = null
+      try {
+        var cid = typeof xjReadConversationId === 'function' ? xjReadConversationId() : ''
+        if (cid && typeof window !== 'undefined' && typeof window.__xiaojiangReadLiveState === 'function') {
+          var live = window.__xiaojiangReadLiveState(cid)
+          if (live && typeof live.subagentCount === 'number' && isFinite(live.subagentCount)) n = live.subagentCount
+        }
+      } catch (e) {}
+      if (n === null && typeof swarmCountEl !== 'undefined' && swarmCountEl && swarmCountEl.getAttribute) {
+        var sc = Number(swarmCountEl.getAttribute('data-count'))
+        if (isFinite(sc) && sc > 0) n = sc
+      }
+      if (n === null && typeof xjActiveSubagentCount === 'number' && xjActiveSubagentCount > 0) n = xjActiveSubagentCount
+      if (n === null) {
+        var am2 = xjActiveModel || {}
+        n = am2.activeSubagentCount
+      }
+      if (n === undefined || n === null) n = xjPilot ? xjPilot.activeCount : 0
+      return '子代理 ' + String(Number(n) || 0) + ' 运行中'
+    }
+  } catch (err) { }
+  return ''
+}
+function xjAgyDefaultColumns() {
+  return [
+    { ratio: 1, modules: [ { type: 'agy5h', size: 6, bold: true }, { type: 'agyweek', size: 5 }, { type: 'agytokens', size: 5 } ] },
+    { ratio: 1, modules: [ { type: 'agymodel', size: 5 }, { type: 'agysubagents', size: 5 } ] }
+  ]
+}
+function xjAgyHasEnhanceMods(mods) {
+  if (!Array.isArray(mods)) return false
+  for (var i = 0; i < mods.length; i++) {
+    var m = mods[i]
+    if (!m) continue
+    if (m.type === 'columns') return true
+    if (xjIsAgyModType(m.type)) return true
+  }
+  return false
+}
+
+// ---------- 多栏 columns ----------
+function xjRemoveColwraps(parentEl) {
+  try {
+    var box = parentEl || textBox
+    if (!box || !box.querySelectorAll) return
+    var els = box.querySelectorAll('.xj-colwrap')
+    for (var i = 0; i < els.length; i++) { try { els[i].parentNode.removeChild(els[i]) } catch (err) { } }
+  } catch (err) { }
+}
+function xjApplyColGrid(wrap, ratios) {
+  try {
+    var parts = []
+    for (var i = 0; i < ratios.length; i++) {
+      parts.push((Number(ratios[i]) || 1).toFixed(3) + 'fr')
+      if (i < ratios.length - 1) parts.push('8px')
+    }
+    wrap.style.gridTemplateColumns = parts.join(' ')
+  } catch (err) { }
+}
+function xjBindColDivider(dv, wrap, cols, ratios, idx) {
+  try {
+    dv.addEventListener('click', function (e) {
+      try { e.stopPropagation(); e.preventDefault() } catch (err) { }
+    })
+    dv.addEventListener('pointerdown', function (e) {
+      try { e.preventDefault(); e.stopPropagation(); if (dv.setPointerCapture) dv.setPointerCapture(e.pointerId) } catch (err) { }
+      var sx = e.clientX
+      var totalW = wrap.clientWidth || 1
+      var gapW = 8 * (ratios.length - 1)
+      var total = 0
+      for (var i = 0; i < ratios.length; i++) total += ratios[i]
+      var pxPerFrac = (totalW - gapW) / (total || 1)
+      var sa = ratios[idx]
+      var fixedSum = ratios[idx] + ratios[idx + 1]
+      var minFrac = fixedSum * 0.15
+      function move(ev) {
+        try {
+          var dA = (ev.clientX - sx) / (pxPerFrac || 1)
+          var nA = Math.max(minFrac, Math.min(fixedSum - minFrac, sa + dA))
+          ratios[idx] = nA
+          ratios[idx + 1] = fixedSum - nA
+          xjApplyColGrid(wrap, ratios)
+        } catch (err) { }
+      }
+      function up() {
+        try { window.removeEventListener('pointermove', move) } catch (err) { }
+        try { window.removeEventListener('pointerup', up) } catch (err) { }
+        try { window.removeEventListener('pointercancel', up) } catch (err) { }
+        try {
+          for (var j = 0; j < ratios.length; j++) { if (cols[j] && typeof cols[j] === 'object') cols[j].ratio = Math.round(ratios[j] * 1000) / 1000 }
+          if (bubbleCfg && typeof saveBubbleCfg === 'function') saveBubbleCfg(bubbleCfg, function () { })
+        } catch (err) { }
+      }
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', up)
+      window.addEventListener('pointercancel', up)
+    })
+  } catch (err) { }
+}
+function xjRenderColumnsInto(parentEl, cols) {
+  try {
+    if (!parentEl || !Array.isArray(cols) || !cols.length) return
+    if (cols.length > 3) cols = cols.slice(0, 3)
+    if (parentEl === textBox) xjRemoveColwraps()
+    var wrap = document.createElement('div')
+    wrap.className = 'xj-colwrap'
+    var ratios = []
+    for (var i = 0; i < cols.length; i++) {
+      var r = Number(cols[i] && (cols[i].ratio != null ? cols[i].ratio : cols[i].w))
+      ratios.push((isFinite(r) && r > 0) ? r : 1)
+    }
+    var panes = []
+    for (var i = 0; i < cols.length; i++) {
+      var pane = document.createElement('div')
+      pane.className = 'xj-col'
+      wrap.appendChild(pane)
+      panes.push(pane)
+      if (i < cols.length - 1) {
+        var dv = document.createElement('div')
+        dv.className = 'xj-coldiv'
+        dv.title = '拖动调整栏宽'
+        wrap.appendChild(dv)
+        xjBindColDivider(dv, wrap, cols, ratios, i)
+      }
+    }
+    xjApplyColGrid(wrap, ratios)
+    for (var j = 0; j < cols.length; j++) {
+      var c = cols[j]
+      var mods = Array.isArray(c) ? c : (Array.isArray(c && c.modules) ? c.modules : (Array.isArray(c && c.items) ? c.items : (Array.isArray(c && c.mods) ? c.mods : [])))
+      bubbleRowsTo(panes[j], mods)
+    }
+    parentEl.appendChild(wrap)
+  } catch (err) { }
+}
+function xjClearBubbleDom() {
+  try { gifEl.style.display = 'none' } catch (err) { }
+  try { labelEl.style.display = 'none' } catch (err) { }
+  try { amountEl.style.display = 'none' } catch (err) { }
+  try { hintEl.style.display = 'none' } catch (err) { }
+  try { if (typeof bubbleClearModuleRows === 'function') bubbleClearModuleRows() } catch (err) { }
+  try { xjRemoveColwraps() } catch (err) { }
+}
+function xjAgySceneRender(mods) {
+  try {
+    waitShown = !!(bubbleScene && bubbleScene.kind === 'wait')
+    bubbleLiveMods = Array.isArray(mods) ? mods.slice() : null
+    xjClearBubbleDom()
+    if (xjAgyHasEnhanceMods(mods)) {
+      bubbleRowsTo(textBox, mods)
+    } else {
+      xjRenderColumnsInto(textBox, xjAgyDefaultColumns())
+    }
+  } catch (err) {
+    try { restoreBubbleLines() } catch (e2) { }
+  }
+}
+function xjBubbleRenderColumnsScene(cols) {
+  try {
+    waitShown = !!(bubbleScene && bubbleScene.kind === 'wait')
+    bubbleLiveMods = null
+    xjClearBubbleDom()
+    xjRenderColumnsInto(textBox, cols)
+  } catch (err) { }
+}
+function xjBubbleApplyAgyColumnsTemplate() {
+  try {
+    var it = bubbleEditTarget()
+    if (!it) return
+    it.modules = [{ type: 'columns', columns: xjAgyDefaultColumns() }]
+    if (it.kind !== 'custom' && it.kind !== 'random') it.kind = 'custom'
+    renderBubblePv()
+    try { xjToast('已载入 AGY 双栏模板，可继续编辑并保存', 'ok', 2200) } catch (err) { }
+  } catch (err) { }
+}
+
+// ---------- 编辑器预览偏移/缩放 ----------
+function xjEnhanceEditorOpen() {
+  try {
+    xjEditorView = { offsetX: 0, offsetY: 0, scale: 1 }
+    var ed = (typeof bubbleCfg !== 'undefined' && bubbleCfg && bubbleCfg.editor) ? bubbleCfg.editor : null
+    if (ed && typeof ed === 'object') {
+      xjEditorView.offsetX = Math.max(-400, Math.min(400, Number(ed.offsetX) || 0))
+      xjEditorView.offsetY = Math.max(-400, Math.min(400, Number(ed.offsetY) || 0))
+      xjEditorView.scale = Number.isFinite(Number(ed.scale)) ? Math.max(0.4, Math.min(2.5, Number(ed.scale))) : 1
+    }
+    xjEditorViewReady = true
+  } catch (err) { }
+}
+function xjEditorViewSnapshot() {
+  try {
+    return { offsetX: Math.round(xjEditorView.offsetX * 100) / 100, offsetY: Math.round(xjEditorView.offsetY * 100) / 100, scale: Math.round(xjEditorView.scale * 1000) / 1000 }
+  } catch (err) { return { offsetX: 0, offsetY: 0, scale: 1 } }
+}
+function xjEditorPreviewHooks(container, o, pop) {
+  try {
+    if (!container || typeof bubblePvPrevEl === 'undefined' || container !== bubblePvPrevEl) return
+    if (!xjEditorViewReady) xjEnhanceEditorOpen()
+    var view = xjEditorView
+    container._xjPop = pop
+    container.style.position = 'relative'
+    container.style.overflow = 'visible'
+    container.style.cursor = 'grab'
+    container.style.touchAction = 'none'
+    if (pop) {
+      pop.style.transformOrigin = '50% 50%'
+      pop.style.transform = 'translate(' + view.offsetX + 'px,' + view.offsetY + 'px) scale(' + view.scale + ')'
+    }
+    if (!container._xjDragHooked) {
+      container._xjDragHooked = true
+      container.addEventListener('pointerdown', function (e) {
+        try {
+          var pe = e.target
+          if (pe && pe.classList && pe.classList.contains('xj-pv-handle')) return
+          e.preventDefault()
+          var sx = e.clientX, sy = e.clientY
+          var ox = view.offsetX, oy = view.offsetY
+          container.style.cursor = 'grabbing'
+          function move(ev) {
+            view.offsetX = Math.max(-400, Math.min(400, ox + (ev.clientX - sx)))
+            view.offsetY = Math.max(-400, Math.min(400, oy + (ev.clientY - sy)))
+            var p = container._xjPop
+            if (p) p.style.transform = 'translate(' + view.offsetX + 'px,' + view.offsetY + 'px) scale(' + view.scale + ')'
+          }
+          function up() {
+            try { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) } catch (err) { }
+            container.style.cursor = 'grab'
+          }
+          window.addEventListener('pointermove', move)
+          window.addEventListener('pointerup', up)
+        } catch (err) { }
+      })
+    }
+    var old = container.querySelector(':scope > .xj-pv-handle')
+    if (old) { try { old.parentNode.removeChild(old) } catch (err) { } }
+    var handle = document.createElement('div')
+    handle.className = 'xj-pv-handle'
+    handle.title = '拖动缩放预览'
+    handle.style.cssText = 'position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.7);background:rgba(32,49,112,.55);cursor:nwse-resize;z-index:5;touch-action:none;box-shadow:0 1px 3px rgba(0,0,0,.25)'
+    container.appendChild(handle)
+    handle.addEventListener('pointerdown', function (e) {
+      try {
+        e.preventDefault(); e.stopPropagation()
+        var sx = e.clientX, sy = e.clientY
+        var sc0 = view.scale
+        function move(ev) {
+          var f = 1 + ((ev.clientX - sx) + (ev.clientY - sy)) / 240
+          view.scale = Math.max(0.4, Math.min(2.5, sc0 * f))
+          var p = container._xjPop
+          if (p) p.style.transform = 'translate(' + view.offsetX + 'px,' + view.offsetY + 'px) scale(' + view.scale + ')'
+        }
+        function up() {
+          try { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) } catch (err) { }
+        }
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', up)
+      } catch (err) { }
+    })
+  } catch (err) { }
+}
+
+// ---------- WebP 动图检测 ----------
+function xjIsAnimatedWebp(buf) {
+  try {
+    var b = buf
+    if (!b || b.length < 16) return false
+    if (!(b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46)) return false
+    if (!(b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50)) return false
+    var pos = 12
+    var guard = 0
+    while (pos + 8 <= b.length && guard++ < 4096) {
+      var type = String.fromCharCode(b[pos], b[pos + 1], b[pos + 2], b[pos + 3])
+      if (type === 'ANIM') return true
+      if (type === 'ANMF') return true
+      var len = b[pos + 4] | (b[pos + 5] << 8) | (b[pos + 6] << 16) | (b[pos + 7] << 24)
+      if (len < 0) return false
+      pos += 8 + len + (len & 1)
+    }
+    return false
+  } catch (err) { return false }
+}
+
+// ---------- 7. 打字双手（240Hz 子步弹簧，上游圆润小手风格 + 角色框精准居中）----------
+function xjTypingHandsEnsure() {
+  try {
+    var host = body || root
+    if (!host || !host.appendChild) return
+    if (xjThCanvas && xjThCanvas.parentNode === host) return
+    if (xjThCanvas && xjThCanvas.parentNode) { try { xjThCanvas.parentNode.removeChild(xjThCanvas) } catch (e) {} }
+    var c = document.createElement('canvas')
+    c.className = 'xj-typing-hands'
+    c.setAttribute('aria-hidden', 'true')
+    host.appendChild(c)
+    xjThCanvas = c
+    xjThCtx = null
+  } catch (err) { }
+}
+function xjThAxisSpread() {
+  var c = xjTypingHandsCfg || {}
+  var pos = Number(c.position)
+  if (!isFinite(pos)) pos = 50
+  var axis = Math.max(0.18, Math.min(0.82, pos / 100))
+  var sp = Number(c.spacing)
+  if (!isFinite(sp)) sp = 24
+  var spread = Math.max(0.22, Math.min(0.68, 0.18 + sp * 0.007))
+  return { axis: axis, spread: spread }
+}
+function xjTypingHandsSync() {
+  try {
+    xjTypingHandsEnsure()
+    if (!xjThCanvas) return
+    var c = xjTypingHandsCfg || {}
+    if (c.enabled !== true) {
+      xjThCanvas.style.display = 'none'
+      xjThActiveUntil = 0
+      if (root) root.classList.remove('xj-th-press')
+      return
+    }
+    var g = xjThAxisSpread()
+    var l0 = Math.max(0.1, Math.min(0.9, g.axis - g.spread / 2))
+    var r0 = Math.max(0.1, Math.min(0.9, g.axis + g.spread / 2))
+    xjTh.tx[0] = l0; xjTh.tx[1] = r0
+    if (!(performance.now() < xjThActiveUntil)) {
+      xjTh.x[0] = l0; xjTh.x[1] = r0
+      xjThCanvas.style.display = 'none'
+    }
+  } catch (err) { }
+}
+function xjThEditable() {
+  try {
+    var ae = document.activeElement
+    if (!ae) return false
+    var tag = String(ae.tagName || '').toLowerCase()
+    if (tag === 'textarea') return true
+    if (ae.isContentEditable === true) return true
+    var ce = ae.getAttribute && ae.getAttribute('contenteditable')
+    if (ce === 'true' || (ce === '' && ae.isContentEditable)) return true
+    if (ae.hasAttribute && ae.hasAttribute('data-composer-input')) return true
+    if (ae.getAttribute && ae.getAttribute('role') === 'textbox' && ae.getAttribute('aria-multiline') === 'true') return true
+    if (ae.closest && ae.closest('[data-composer-input],[contenteditable="true"]')) return true
+    return false
+  } catch (err) { return false }
+}
+function xjThPresetCfg() {
+  var p = (xjTypingHandsCfg && xjTypingHandsCfg.preset) || 'default'
+  if (p === 'soft') return { stiffDown: 1800, dampDown: 40, stiffUp: 860, dampUp: 24, xstiff: 420, xdamp: 26, scale: 0.96 }
+  if (p === 'brisk') return { stiffDown: 3200, dampDown: 50, stiffUp: 1400, dampUp: 28, xstiff: 720, xdamp: 30, scale: 1.0 }
+  if (p === 'compact') return { stiffDown: 2400, dampDown: 44, stiffUp: 1050, dampUp: 26, xstiff: 540, xdamp: 28, scale: 0.82 }
+  return { stiffDown: 2600, dampDown: 46, stiffUp: 1100, dampUp: 26, xstiff: 560, xdamp: 28, scale: 1.0 }
+}
+function xjThTx(side, x) {
+  var g = xjThAxisSpread()
+  var base = side === 0 ? (g.axis - g.spread / 2) : (g.axis + g.spread / 2)
+  var reach = 0.08
+  xjTh.tx[side] = Math.max(0.10, Math.min(0.90, base + Math.max(-reach, Math.min(reach, (x - 0.5) * 0.16))))
+  xjTh.angT[side] = Math.max(-1, Math.min(1, (x - base) / 0.5)) * 0.55
+}
+function xjThOnKeyDown(e) {
+  try {
+    if (!xjTypingHandsCfg || xjTypingHandsCfg.enabled !== true) return
+    if (!xjThEditable()) return
+    if (xjComposingNow() || (e && (e.isComposing === true || e.keyCode === 229))) return
+    if (e.repeat) return
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    xjTypingHandsEnsure()
+    if (xjThCanvas) xjThCanvas.style.display = 'block'
+    var code = e.code
+    var x = XJ_TH_POS[code]
+    if (typeof x !== 'number') x = 0.38
+    var side = x < 0.30 ? 0 : (x > 0.45 ? 1 : (xjTh.lastSide === null ? 0 : 1 - xjTh.lastSide))
+    xjTh.lastSide = side
+    xjThTx(side, x)
+    xjTh.pressT[side] = 1
+    xjTh.hit[side] = false
+    xjThActiveUntil = performance.now() + 1200
+    xjThSound()
+    var inTypingFrame = (typeof xjExpressionFrame === 'function' && xjExpressionFrame() === 'typing')
+    if (xjTypingHandsCfg.bodyPress !== false && !inTypingFrame && root) root.classList.add('xj-th-press')
+    xjStartThLoop()
+  } catch (err) { }
+}
+function xjThOnKeyUp(e) {
+  try {
+    if (!xjTypingHandsCfg || xjTypingHandsCfg.enabled !== true) return
+    var code = e.code
+    var x = XJ_TH_POS[code]
+    if (typeof x !== 'number') return
+    var side = x < 0.30 ? 0 : (x > 0.45 ? 1 : (xjTh.lastSide === null ? 0 : xjTh.lastSide))
+    xjTh.pressT[side] = 0
+    xjThActiveUntil = performance.now() + 650
+  } catch (err) { }
+}
+function xjThSound() {
+  try {
+    if (!xjTypingHandsCfg || xjTypingHandsCfg.sound !== true) return
+    var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()
+    if (t0 - xjThLastSoundAt < 28) return
+    xjThLastSoundAt = t0
+    var AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return
+    if (!xjThAudioCtx) xjThAudioCtx = new AC()
+    if (xjThAudioCtx.state === 'suspended') { try { xjThAudioCtx.resume() } catch (err) { } }
+    var t = xjThAudioCtx.currentTime
+    var o = xjThAudioCtx.createOscillator()
+    var g = xjThAudioCtx.createGain()
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(760, t)
+    o.frequency.exponentialRampToValueAtTime(420, t + 0.03)
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(0.06, t + 0.004)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055)
+    o.connect(g)
+    g.connect(xjThAudioCtx.destination)
+    o.start(t)
+    o.stop(t + 0.06)
+  } catch (err) { }
+}
+function xjStepTh(h) {
+  var pc = xjThPresetCfg()
+  for (var s = 0; s < 2; s++) {
+    var down = xjTh.pressT[s] > 0.5
+    var yk = down ? pc.stiffDown : pc.stiffUp
+    var yc = down ? pc.dampDown : pc.dampUp
+    xjTh.vx[s] += (-pc.xstiff * (xjTh.x[s] - xjTh.tx[s]) - pc.xdamp * xjTh.vx[s]) * h
+    xjTh.x[s] += xjTh.vx[s] * h
+    xjTh.vy[s] += (-yk * (xjTh.y[s] - xjTh.pressT[s]) - yc * xjTh.vy[s]) * h
+    xjTh.y[s] += xjTh.vy[s] * h
+    if (down && !xjTh.hit[s] && xjTh.y[s] >= 0.78) {
+      xjTh.hit[s] = true
+      xjTh.sv[s] += 8.5
+    }
+    var sqTarget = down ? 0.22 : 0
+    xjTh.sv[s] += (-1050 * (xjTh.squash[s] - sqTarget) - 14 * xjTh.sv[s]) * h
+    xjTh.squash[s] += xjTh.sv[s] * h
+    xjTh.ax[s] += (-420 * (xjTh.ang[s] - xjTh.angT[s]) - 22 * xjTh.ax[s]) * h
+    xjTh.ang[s] += xjTh.ax[s] * h
+  }
+  if (xjTypingHandsCfg && xjTypingHandsCfg.afterimage !== false) {
+    xjTh.trail.push({ t: performance.now(), x: [xjTh.x[0], xjTh.x[1]], y: [xjTh.y[0], xjTh.y[1]], a: [xjTh.ang[0], xjTh.ang[1]], q: [xjTh.squash[0], xjTh.squash[1]] })
+    if (xjTh.trail.length > 48) xjTh.trail.shift()
+  } else if (xjTh.trail.length) xjTh.trail.length = 0
+}
+function xjTraceSuperellipse(g, rx, ry, exp) {
+  var steps = 28
+  g.beginPath()
+  for (var i = 0; i <= steps; i++) {
+    var t = (i / steps) * Math.PI * 2
+    var ct = Math.cos(t), st = Math.sin(t)
+    var px = Math.sign(ct) * Math.pow(Math.abs(ct), 2 / exp) * rx
+    var py = Math.sign(st) * Math.pow(Math.abs(st), 2 / exp) * ry
+    if (i === 0) g.moveTo(px, py)
+    else g.lineTo(px, py)
+  }
+  g.closePath()
+}
+function xjDrawHand(g, W, H, x, press, ang, color, stroke, alpha, scale, squash, side) {
+  try {
+    g.save()
+    g.globalAlpha = alpha
+    var sq = Math.max(-0.12, Math.min(0.45, Number(squash) || 0))
+    var handW = W * 0.15 * scale
+    var rx = (handW / 2) * (1 + sq * 0.36)
+    var ry = (handW * 0.80 / 2) * (1 - sq * 0.28)
+    var travel = press * handW * 0.50
+    var cx = x * W + Math.tan(ang * 0.65) * travel * 0.55
+    var cy = W * 0.94 + travel
+    g.translate(cx, cy)
+    g.rotate(ang * 0.35)
+    g.fillStyle = color
+    g.strokeStyle = stroke
+    g.lineWidth = Math.max(1.8, Math.min(3.8, handW * 0.12))
+    g.lineJoin = 'round'
+    xjTraceSuperellipse(g, rx, ry, 2.5)
+    g.fill()
+    g.stroke()
+    if (alpha > 0.5) {
+      g.beginPath()
+      g.ellipse(-rx * 0.16, -ry * 0.36, rx * 0.30, ry * 0.14, -0.2, 0, Math.PI * 2)
+      g.fillStyle = 'rgba(255,255,255,0.42)'
+      g.fill()
+      if (side === 0 || side === 1) {
+        var arm = Math.min(rx, ry) * 0.44
+        g.beginPath()
+        g.moveTo(-arm, 0)
+        g.lineTo(arm, 0)
+        if (side === 0) {
+          g.moveTo(0, -arm)
+          g.lineTo(0, arm)
+        }
+        g.strokeStyle = stroke
+        g.lineWidth = Math.max(1.8, Math.min(3.2, handW * 0.11))
+        g.lineCap = 'round'
+        g.stroke()
+      }
+    }
+    g.restore()
+  } catch (err) { }
+}
+function xjDrawTh(now) {
+  try {
+    if (!xjThCanvas) return
+    var cssW = xjThCanvas.clientWidth || 120
+    var cssH = xjThCanvas.clientHeight || Math.round(cssW * 1.06)
+    var dpr = window.devicePixelRatio || 1
+    var pxW = Math.round(cssW * dpr), pxH = Math.round(cssH * dpr)
+    if (xjThCanvas.width !== pxW || xjThCanvas.height !== pxH) { xjThCanvas.width = pxW; xjThCanvas.height = pxH }
+    if (!xjThCtx) xjThCtx = xjThCanvas.getContext('2d')
+    var g = xjThCtx
+    if (!g) return
+    var c = xjTypingHandsCfg || {}
+    var color = (typeof c.color === 'string' && c.color) ? c.color : '#FFEDE6'
+    var stroke = (typeof c.stroke === 'string' && c.stroke) ? c.stroke : '#4C2326'
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    g.clearRect(0, 0, cssW, cssH)
+    var pc = xjThPresetCfg()
+    if (c.afterimage !== false && xjTh.trail.length) {
+      while (xjTh.trail.length && (now - xjTh.trail[0].t) / 140 >= 1) xjTh.trail.shift()
+      for (var i = 0; i < xjTh.trail.length; i += 4) {
+        var tr = xjTh.trail[i]
+        var age = (now - tr.t) / 140
+        if (age >= 1) continue
+        for (var s = 0; s < 2; s++) {
+          if (Math.abs(tr.y[s] - xjTh.y[s]) < 0.06) continue
+          xjDrawHand(g, cssW, cssH, tr.x[s], tr.y[s], tr.a[s], color, stroke, 0.22 * (1 - age), pc.scale * 0.96, tr.q ? tr.q[s] : 0, s)
+        }
+      }
+    }
+    for (var s2 = 0; s2 < 2; s2++) xjDrawHand(g, cssW, cssH, xjTh.x[s2], xjTh.y[s2], xjTh.ang[s2], color, stroke, 1, pc.scale, xjTh.squash[s2], s2)
+  } catch (err) { }
+}
+function xjStartThLoop() {
+  try {
+    if (xjThRaf) return
+    xjThLast = performance.now()
+    function loop(now) {
+      xjThRaf = 0
+      try {
+        if (!xjTypingHandsCfg || xjTypingHandsCfg.enabled !== true) return
+        var dt = Math.min(0.05, Math.max(0.001, (now - xjThLast) / 1000))
+        xjThLast = now
+        var sub = 1 / 240
+        xjThAcc = Math.min(0.05, xjThAcc + dt)
+        var steps = 0
+        while (xjThAcc >= sub && steps < 16) { xjStepTh(sub); xjThAcc -= sub; steps++ }
+        xjDrawTh(now)
+        var needMore = (now < xjThActiveUntil) && xjThEditable()
+        if (needMore) {
+          xjThRaf = requestAnimationFrame(loop)
+        } else {
+          try { if (xjThCanvas) xjThCanvas.style.display = 'none' } catch (err) { }
+          try { if (root) root.classList.remove('xj-th-press') } catch (err) { }
+        }
+      } catch (err) { xjThRaf = 0 }
+    }
+    xjThRaf = requestAnimationFrame(loop)
+  } catch (err) { xjThRaf = 0 }
+}
+
+// ---------- 配置应用与 tick ----------
+function xjEnhanceApplyOpacity() {
+  try {
+    if (!root) return
+    root.style.setProperty('--xj-opacity', String(Math.max(0.2, Math.min(1, (typeof xjOpacityVal === 'number' && isFinite(xjOpacityVal)) ? xjOpacityVal : 1))))
+    root.classList.toggle('xj-ho', !!xjHoverOpaqueVal)
+  } catch (err) { }
+}
+function xjEnhanceApplySizeCfg(d) {
+  try {
+    if (!d || typeof d !== 'object') return
+    if (d.snap && typeof d.snap === 'object') {
+      xjSnapAvoidSidebar = d.snap.avoidSidebar === true
+      xjSidebarManual = false
+      xjProbeSidebar()
+      xjBindSidebarRo()
+      if (root) express()
+    }
+    if (typeof d.opacity === 'number' && isFinite(d.opacity)) xjOpacityVal = Math.max(0.2, Math.min(1, d.opacity))
+    if (typeof d.hoverOpaque === 'boolean') xjHoverOpaqueVal = d.hoverOpaque !== false
+    xjEnhanceApplyOpacity()
+    if (d.typingHands && typeof d.typingHands === 'object') {
+      xjTypingHandsCfg = d.typingHands
+      xjTypingHandsSync()
+    }
+  } catch (err) { }
+}
+function xjEnhanceQuotaTick() {
+  try {
+    var q = state && state.antigravityQuota
+    var h5 = q && q.gemini && q.gemini.h5
+    if (!h5) return
+    var reset = Number(h5.resetTimeMs) || 0
+    var pct = isFinite(Number(h5.remainingPct)) ? Number(h5.remainingPct) : null
+    if (reset > 0 && pct !== null) {
+      var newWindow = xjLastH5Reset > 0 && reset > xjLastH5Reset + 60000 && pct > 0
+      var lowRecovered = xjLastH5Pct !== null && xjLastH5Pct <= 20 && pct >= xjLastH5Pct + 10
+      if ((newWindow || lowRecovered) && xjNotifiedRecoveryReset !== reset) {
+        xjNotifiedRecoveryReset = reset
+        xjSystemNotify('recovery', '小江 · 5小时额度已恢复', '5小时额度已恢复至 ' + pct.toFixed(1) + '%')
+      }
+      xjLastH5Reset = reset
+      xjLastH5Pct = pct
+    }
+  } catch (err) { }
+}
+function xjGuessCid() {
+  try {
+    var sp = (window.location && window.location.search) || ''
+    var m = /[?&]cid=([^&]+)/.exec(sp)
+    if (m) return decodeURIComponent(m[1])
+    var keys = ['xj-cid', 'xiaojiang-cid', 'cid', 'conversationId']
+    for (var i = 0; i < keys.length; i++) { var v = localStorage.getItem(keys[i]); if (v) return v }
+  } catch (err) { }
+  return ''
+}
+function xjEnhancePilotTick(now) {
+  try {
+    if (now - xjPilotAt < 5000) return
+    xjPilotAt = now
+    fetch('/xiaojiang/pilot-status.json', { cache: 'no-store' }).then(function (r) { return r.json() }).then(function (d) { if (d && d.ok) xjPilot = d }).catch(function () { })
+    var cid = xjGuessCid()
+    if (cid) {
+      fetch('/xiaojiang/active-model.json?cid=' + encodeURIComponent(cid), { cache: 'no-store' }).then(function (r) { return r.json() }).then(function (d) { if (d && d.ok) xjActiveModel = d }).catch(function () { })
+    }
+  } catch (err) { }
+}
+function xjEnhanceTick() {
+  try {
+    var now = Date.now()
+    if (now - xjSidebarLastProbe > 3000) {
+      xjSidebarLastProbe = now
+      var pk = xjSidebarRect ? (Math.round(xjSidebarRect.left) + ':' + Math.round(xjSidebarRect.width)) : ''
+      xjProbeSidebar()
+      var nk = xjSidebarRect ? (Math.round(xjSidebarRect.left) + ':' + Math.round(xjSidebarRect.width)) : ''
+      if (nk !== pk) { xjBindSidebarRo(); if (root) xjMoveWithSidebarSpring() }
+    }
+    if (root) {
+      root.classList.toggle('xj-awake', !!(typeof bubbleShown !== 'undefined' && bubbleShown))
+      if (!drag || !drag.active) {
+        if (!xjSpringRaf && xjSnapAvoidSidebar && xjSidebarRect && !xjSidebarManual) {
+          var w = root.offsetWidth || 0
+          if (w > 0) {
+            var vp = viewport()
+            var want = state.left
+            var got = xjEnhanceAvoidSidebar(want, w, vp)
+            var lim = xjCollisionLimits(w, root.offsetHeight || 0, vp)
+            got = Math.max(lim.minX, Math.min(lim.maxX, got))
+            var cur = xjCurrentPos().left
+            if (!isFinite(cur) || Math.abs(cur - got) > 1) xjMoveWithSidebarSpring()
+          }
+        }
+      }
+    }
+    xjUpdateAgyPill()
+    xjEnhanceQuotaTick()
+    xjEnhancePilotTick(now)
+  } catch (err) { }
+}
+function xjEnhanceInit() {
+  try {
+    xjProbeSidebar()
+    xjBindSidebarRo()
+    try {
+      if (typeof MutationObserver === 'function' && document.body) {
+        xjEnhanceSidebarMo = new MutationObserver(function () { xjDetectSidebarSoon() })
+        xjEnhanceSidebarMo.observe(document.body, { childList: true, subtree: true })
+      }
+    } catch (err) { }
+    xjEnhanceResizeHandler = function () { try { express() } catch (err) { } }
+    window.addEventListener('resize', xjEnhanceResizeHandler)
+    xjEnhanceApplyOpacity()
+    xjTypingHandsSync()
+  } catch (err) { }
+}
+var xjEnhanceSidebarMo = null
+var xjEnhanceResizeHandler = null
+
+try {
+  window.addEventListener('keydown', xjThOnKeyDown, true)
+  window.addEventListener('keyup', xjThOnKeyUp, true)
+  window.addEventListener('blur', function () { try { xjThActiveUntil = 0; if (root) root.classList.remove('xj-th-press') } catch (err) { } })
+} catch (err) { }
+
+xjEnhanceInit()
+}
+
 // 主界面检测通过（或稍后由 MutationObserver 检测到）后执行挂件初始化；非主界面不启动
 try { xjTryStart(true) } catch (err) {}
 })()
