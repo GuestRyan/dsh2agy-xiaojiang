@@ -2511,6 +2511,62 @@ panelEntryBtn.addEventListener('click', function (e) {
   try { xjToast('请在左侧原生面板栏点击「小江挂件」打开完整设置', 'ok', 2800) } catch (err) {}
 })
 rowPanelEntry.appendChild(panelEntryBtn)
+var rowDesktopMode = menuRow()
+rowDesktopMode.appendChild(menuLabel('独立桌面'))
+var desktopModeBtn = document.createElement('button')
+desktopModeBtn.type = 'button'
+desktopModeBtn.className = 'xj-roleimport'
+desktopModeBtn.style.flex = '1'
+desktopModeBtn.textContent = window.__XJ_DESKTOP_MODE__ ? '回到窗口' : '进入桌面'
+desktopModeBtn.addEventListener('click', function (e) {
+  e.stopPropagation()
+  var nextMode = !(window.__XJ_DESKTOP_MODE__ || (typeof state !== 'undefined' && state && state.desktopMode === true))
+  fetch('/xiaojiang/desktop-action.json', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ action: nextMode ? 'enter' : 'return' }),
+  }).then(function () {
+    if (!nextMode && window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_INVOKE__ === 'function') {
+      try { window.__XJ_DESKTOP_INVOKE__('request_exit') } catch (err) {}
+    }
+  }).catch(function () {})
+  try { closeMenu() } catch (err) {}
+})
+rowDesktopMode.appendChild(desktopModeBtn)
+var rowRhythm = menuRow()
+rowRhythm.appendChild(menuLabel('音乐律动'))
+var rhythmMenuBtn = document.createElement('button')
+rhythmMenuBtn.type = 'button'
+rhythmMenuBtn.className = 'xj-roleimport'
+rhythmMenuBtn.style.flex = '1'
+rhythmMenuBtn.textContent = '关'
+rhythmMenuBtn.addEventListener('click', function (e) {
+  e.stopPropagation()
+  var curOn = Boolean(window.__xjRhythmCfg && window.__xjRhythmCfg.audioBeat)
+  fetch('/xiaojiang/rhythm-config.json', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ audioBeat: !curOn }),
+  }).then(function (r) { return r.json() }).then(function (d) {
+    if (d && d.rhythm && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
+      window.__xiaojiangApplyRhythmConfig(d.rhythm)
+    }
+  }).catch(function () {})
+})
+rowRhythm.appendChild(rhythmMenuBtn)
+window.__xjSyncDesktopMenuUI = function () {
+  try {
+    var dm = Boolean(window.__XJ_DESKTOP_MODE__ || (typeof state !== 'undefined' && state && state.desktopMode === true))
+    desktopModeBtn.textContent = dm ? '回到窗口' : '进入桌面'
+    var rc = window.__xjRhythmCfg || {}
+    var rs = window.__xjRhythmLastStatus || {}
+    if (!rc.audioBeat) rhythmMenuBtn.textContent = '关'
+    else if (rs.bpm > 0) rhythmMenuBtn.textContent = '开 · ' + Math.round(rs.bpm) + ' BPM'
+    else rhythmMenuBtn.textContent = '开 · 等待节拍'
+  } catch (err) {}
+}
+menuBox.appendChild(rowDesktopMode)
+menuBox.appendChild(rowRhythm)
 menuBox.appendChild(rowPanelEntry)
 // —— 用量记录:底部固定动作行由「用量记录 / ‹ 返回」共用(见下方 nav 行) ——
 
@@ -13984,6 +14040,15 @@ try {
             try { if (typeof xjSyncClickCooldownUI === 'function') xjSyncClickCooldownUI() } catch (err) {}
           }
         }
+        if (typeof s.desktopMode === 'boolean') {
+          state.desktopMode = s.desktopMode
+        }
+      }
+      if (snap.rhythm && typeof snap.rhythm === 'object' && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
+        try { window.__xiaojiangApplyRhythmConfig(snap.rhythm) } catch (err) {}
+      }
+      if (typeof window.__xjSyncDesktopMenuUI === 'function') {
+        try { window.__xjSyncDesktopMenuUI() } catch (err) {}
       }
       if (Array.isArray(snap.audioGroups) && snap.audioGroups.length) {
         audioGroups = snap.audioGroups
@@ -23529,6 +23594,11 @@ var xjThRaf = 0
 var xjThLast = 0
 var xjThAcc = 0
 var xjThActiveUntil = 0
+var xjExternalHandsUntil = 0
+var xjDesktopBandPrev = [0,0,0,0,0,0,0,0,0,0,0,0,0]
+var xjRhythmCtrl = null
+var xjRhythmPressActive = false
+var xjRhythmLastPostedKey = ''
 var xjThAudioCtx = null
 var xjThLastSoundAt = 0
 var xjTh = { x: [0.33, 0.67], y: [0, 0], vx: [0, 0], vy: [0, 0], ax: [0, 0], tx: [0.33, 0.67], ty: [0, 0], ang: [0, 0], angT: [0, 0], pressT: [0, 0], squash: [0, 0], sv: [0, 0], hit: [false, false], lastSide: null, trail: [] }
@@ -23700,6 +23770,7 @@ function xjDetectSidebarSoon() {
 }
 function xjEnhanceAvoidSidebar(left, w, vp) {
   try {
+    if (typeof window !== 'undefined' && window.__XJ_DESKTOP_MODE__ === true) return left
     if (!xjEnhanceActive || !xjSnapAvoidSidebar || xjSidebarManual) return left
     var r = xjSidebarRect
     if (!r || !(w > 0) || r.side !== 'right') return left
@@ -24636,7 +24707,8 @@ function xjStartThLoop() {
     function loop(now) {
       xjThRaf = 0
       try {
-        if (!xjTypingHandsCfg || xjTypingHandsCfg.enabled !== true) return
+        var handsAllowed = (xjTypingHandsCfg && xjTypingHandsCfg.enabled === true) || (now < xjExternalHandsUntil)
+        if (!handsAllowed) return
         var dt = Math.min(0.05, Math.max(0.001, (now - xjThLast) / 1000))
         xjThLast = now
         var sub = 1 / 240
@@ -24650,7 +24722,7 @@ function xjStartThLoop() {
           if (xjThCanvas && xjThCanvas.style.display === 'none') xjThCanvas.style.display = 'block'
           xjDrawTh(now)
         }
-        var needMore = (now < xjThActiveUntil) && xjThEditable()
+        var needMore = (now < xjThActiveUntil) && (xjThEditable() || now < xjExternalHandsUntil)
         if (needMore) {
           xjThRaf = requestAnimationFrame(loop)
         } else {
@@ -24787,6 +24859,157 @@ try {
   window.addEventListener('keyup', xjThOnKeyUp, true)
   window.addEventListener('blur', function () { try { xjThActiveUntil = 0; if (root) root.classList.remove('xj-th-press') } catch (err) { } })
 } catch (err) { }
+
+// ---------- 桌面模式与音乐律动桥接接口 ----------
+function xjEnsureRhythmController() {
+  if (xjRhythmCtrl) return xjRhythmCtrl
+  if (typeof window.createXiaojiangRhythmController !== 'function') return null
+  xjRhythmCtrl = window.createXiaojiangRhythmController({
+    initial: window.__xjRhythmCfg || { audioBeat: false, typingHandsOnly: false, leadMs: 0 },
+    onPress: function (beat) { return window.__xiaojiangRhythmPress(beat) },
+    onRelease: function (cancel) { return window.__xiaojiangRhythmRelease(cancel) },
+    onStatus: function (info) {
+      window.__xjRhythmLastStatus = info
+      if (typeof window.__xjSyncDesktopMenuUI === 'function') window.__xjSyncDesktopMenuUI()
+      var key = String(info.state || '') + ':' + Math.round(Number(info.bpm) || 0)
+      if (key !== xjRhythmLastPostedKey) {
+        xjRhythmLastPostedKey = key
+        fetch('/xiaojiang/rhythm-status.json', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ state: info.state, bpm: info.bpm, error: info.error || '' }),
+        }).catch(function () {})
+      }
+    },
+  })
+  return xjRhythmCtrl
+}
+function xjTxSafe(side, x) {
+  try { xjThTx(side, x) } catch (err) {}
+}
+window.__xiaojiangDesktopHands = function (bands) {
+  try {
+    if (!Array.isArray(bands) || bands.length !== 13) return false
+    var now = performance.now()
+    var anyDown = false
+    var leftDown = false
+    var rightDown = false
+    for (var i = 0; i < 13; i++) {
+      var n = Math.max(0, Number(bands[i]) || 0)
+      var prev = xjDesktopBandPrev[i] || 0
+      xjDesktopBandPrev[i] = n
+      if (n > 0) {
+        anyDown = true
+        if (i < 6) leftDown = true
+        else rightDown = true
+      }
+      if (n > prev) {
+        var side = i < 6 ? 0 : 1
+        var x = 0.05 + (i / 12) * 0.90
+        xjTxSafe(side, x)
+        xjTh.hit[side] = false
+        xjThSound()
+      }
+    }
+    xjTh.pressT[0] = leftDown ? 1 : 0
+    xjTh.pressT[1] = rightDown ? 1 : 0
+    if (anyDown) {
+      xjTypingHandsEnsure()
+      if (xjThCanvas && !xjThInTypingFrame()) xjThCanvas.style.display = 'block'
+      xjExternalHandsUntil = now + 1200
+      xjThActiveUntil = now + 1200
+      if (xjTypingHandsCfg && xjTypingHandsCfg.bodyPress !== false && !xjThInTypingFrame() && root) {
+        root.classList.add('xj-th-press')
+      }
+      xjStartThLoop()
+    } else if (xjExternalHandsUntil > now) {
+      xjThActiveUntil = now + 650
+    }
+    return true
+  } catch (err) { return false }
+}
+window.__xiaojiangRhythmPress = function (beat) {
+  try {
+    if (!root || !body || (typeof drag !== 'undefined' && drag && drag.active)) return false
+    xjRhythmPressActive = true
+    var now = performance.now()
+    var handsOnly = Boolean(window.__xjRhythmHandsOnly)
+    if (!handsOnly) {
+      if (!xjQbouncePressDown()) {
+        xjQbStop()
+        body.style.transition = ''
+        body.style.transform = xjPressDownTransform()
+      }
+      try { xjTriggerCatSway() } catch (err) {}
+    }
+    xjTypingHandsEnsure()
+    if (xjThCanvas && !xjThInTypingFrame()) xjThCanvas.style.display = 'block'
+    var side = (beat && Number.isFinite(Number(beat.beat))) ? (Number(beat.beat) & 1) : 0
+    xjTxSafe(side, side === 0 ? 0.25 : 0.72)
+    xjTh.pressT[side] = 1
+    xjTh.hit[side] = false
+    xjExternalHandsUntil = now + 900
+    xjThActiveUntil = now + 900
+    if (!handsOnly && root && !xjThInTypingFrame()) root.classList.add('xj-th-press')
+    xjStartThLoop()
+    return true
+  } catch (err) { return false }
+}
+window.__xiaojiangRhythmRelease = function (cancel) {
+  try {
+    if (!xjRhythmPressActive && !cancel) return false
+    xjRhythmPressActive = false
+    xjTh.pressT[0] = 0
+    xjTh.pressT[1] = 0
+    if (root) root.classList.remove('xj-th-press')
+    if (body) {
+      if (cancel) {
+        xjQbStop()
+        body.style.transform = 'scaleY(1) scaleX(1)'
+      } else if (xjQbSpring) {
+        xjQbounceRelease()
+      } else {
+        body.style.transform = 'scaleY(1) scaleX(1)'
+      }
+    }
+    return true
+  } catch (err) { return false }
+}
+window.__xiaojiangApplyRhythmConfig = function (cfg) {
+  try {
+    if (!cfg || typeof cfg !== 'object') return false
+    var next = {
+      audioBeat: Boolean(cfg.audioBeat === true),
+      typingHandsOnly: Boolean(cfg.typingHandsOnly === true),
+      leadMs: Math.max(-100, Math.min(150, Math.round(Number(cfg.leadMs) || 0))),
+    }
+    window.__xjRhythmCfg = next
+    var ctrl = next.audioBeat ? xjEnsureRhythmController() : xjRhythmCtrl
+    if (ctrl) ctrl.applyConfig(next)
+    if (typeof window.__xjSyncDesktopMenuUI === 'function') window.__xjSyncDesktopMenuUI()
+    return true
+  } catch (err) { return false }
+}
+window.__xiaojiangOnRhythmFrame = function (frame) {
+  try {
+    if (!frame || !window.__xjRhythmCfg || !window.__xjRhythmCfg.audioBeat) return false
+    var ctrl = xjEnsureRhythmController()
+    if (!ctrl) return false
+    ctrl.pushFrame(frame)
+    return true
+  } catch (err) { return false }
+}
+window.__xiaojiangDesktopHit = function (x, y) {
+  try {
+    var el = document.elementFromPoint(x, y)
+    if (!el || !el.closest) return false
+    return Boolean(el.closest('.xj-root, .xj-menu, .xj-dialog, .xj-audiolist, .xj-rolelist, .xj-custmenu, [role="dialog"]'))
+  } catch (err) { return false }
+}
+window.__xjDisposeHooks = window.__xjDisposeHooks || []
+window.__xjDisposeHooks.push(function () {
+  try { if (xjRhythmCtrl) { xjRhythmCtrl.dispose(); xjRhythmCtrl = null } } catch (e) {}
+})
 
 xjEnhanceInit()
 }

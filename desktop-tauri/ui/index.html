@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>小江桌面挂件</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent !important;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .xj-desktop-fallback {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="xj-desktop-stage" class="xj-desktop-fallback"></div>
+<script>
+(function () {
+  'use strict';
+  const tauri = window.__TAURI__;
+  const invoke = (cmd, args) => tauri && tauri.core ? tauri.core.invoke(cmd, args || {}) : Promise.reject(new Error('no tauri'));
+  const listen = (ev, cb) => tauri && tauri.event ? tauri.event.listen(ev, cb) : Promise.resolve(() => {});
+
+  let endpoint = '';
+  let token = '';
+  let lastInteractive = false;
+  let stateVersion = 0;
+  let lastSavedPos = '';
+  let savePosTimer = 0;
+
+  function parseRel(raw) {
+    const s = String(raw || '');
+    const i = s.indexOf('/xiaojiang/');
+    return i >= 0 ? s.slice(i) : null;
+  }
+
+  function withTokenUrl(rel) {
+    const sep = rel.includes('?') ? '&' : '?';
+    return endpoint + rel + sep + 'token=' + encodeURIComponent(token);
+  }
+
+  function installFetchProxy() {
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      const rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
+      const rel = parseRel(rawUrl);
+      if (!rel || !endpoint) return nativeFetch(input, init);
+      const nextInit = Object.assign({}, init || {});
+      const headers = new Headers(nextInit.headers || undefined);
+      if (token) headers.set('Authorization', 'Bearer ' + token);
+      nextInit.headers = headers;
+      return nativeFetch(endpoint + rel, nextInit);
+    };
+
+    const imgDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    if (imgDesc && imgDesc.configurable) {
+      Object.defineProperty(HTMLImageElement.prototype, 'src', {
+        configurable: true,
+        enumerable: true,
+        get() { return imgDesc.get.call(this); },
+        set(val) {
+          const rel = parseRel(val);
+          imgDesc.set.call(this, rel && endpoint ? withTokenUrl(rel) : val);
+        }
+      });
+    }
+    const origSetAttr = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (name, val) {
+      if ((name === 'src' || name === 'href') && typeof val === 'string' && val.includes('/xiaojiang/') && endpoint) {
+        const rel = parseRel(val);
+        if (rel) return origSetAttr.call(this, name, withTokenUrl(rel));
+      }
+      return origSetAttr.call(this, name, val);
+    };
+  }
+
+  function setInteractive(next) {
+    const val = Boolean(next);
+    if (val === lastInteractive) return;
+    lastInteractive = val;
+    invoke('set_interactive', { interactive: val }).catch(() => {});
+  }
+
+  async function syncWindowPosSave() {
+    if (!endpoint || !tauri || !tauri.window) return;
+    try {
+      const win = tauri.window.getCurrentWindow();
+      const pos = await win.outerPosition();
+      const scale = await win.scaleFactor();
+      const key = Math.round(pos.x) + ':' + Math.round(pos.y) + ':' + scale;
+      if (key === lastSavedPos) return;
+      lastSavedPos = key;
+      await fetch('/xiaojiang/desktop-config.json', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ x: Math.round(pos.x), y: Math.round(pos.y), scaleFactor: scale })
+      }).catch(() => {});
+    } catch {}
+  }
+
+  function schedulePosSave() {
+    clearTimeout(savePosTimer);
+    savePosTimer = setTimeout(syncWindowPosSave, 400);
+  }
+
+  async function applyDesktopSnapshot(snap) {
+    if (!snap || typeof snap !== 'object') return;
+    if (typeof snap.version === 'number') stateVersion = snap.version;
+    if (snap.settings && snap.settings.desktopMode === false) {
+      invoke('request_exit').catch(() => {});
+      return;
+    }
+    invoke('set_rhythm_capture', { enabled: Boolean(snap.rhythm && snap.rhythm.audioBeat) }).catch(() => {});
+    invoke('set_typing_hands', { enabled: Boolean(snap.size && snap.size.typingHands && snap.size.typingHands.enabled) }).catch(() => {});
+    if (typeof window.__xiaojiangApplySnapshot === 'function') {
+      try { window.__xiaojiangApplySnapshot(snap); } catch {}
+    }
+    if (typeof window.__xiaojiangApplyRhythmConfig === 'function' && snap.rhythm) {
+      try { window.__xiaojiangApplyRhythmConfig(snap.rhythm); } catch {}
+    }
+  }
+
+  async function stateWaitLoop() {
+    while (true) {
+      try {
+        const res = await fetch('/xiaojiang/state-wait.json?since=' + stateVersion + '&timeoutMs=10000', { cache: 'no-store' });
+        if (!res.ok) {
+          await new Promise(r => setTimeout(r, 1000));
+          continue;
+        }
+        const snap = await res.json();
+        if (snap && snap.changed) await applyDesktopSnapshot(snap);
+        else if (snap && typeof snap.version === 'number') stateVersion = snap.version;
+      } catch {
+        await new Promise(r => setTimeout(r, 1200));
+      }
+    }
+  }
+
+  async function loadScriptFromHost(path) {
+    const res = await fetch(path, { cache: 'no-store' });
+    if (!res.ok) throw new Error('failed loading ' + path + ': ' + res.status);
+    const code = await res.text();
+    const s = document.createElement('script');
+    s.textContent = code;
+    document.head.appendChild(s);
+  }
+
+  async function boot() {
+    const info = await invoke('get_bootstrap');
+    endpoint = String((info && info.endpoint) || '').replace(/\/+$/, '');
+    token = String((info && info.token) || '');
+    if (!endpoint) return;
+
+    installFetchProxy();
+    window.__XJ_DESKTOP_MODE__ = true;
+    window.__XJ_MOUNT_ANYWHERE__ = true;
+    window.__XJ_DESKTOP_INVOKE__ = invoke;
+
+    const initialRes = await fetch('/xiaojiang/state-wait.json?since=0&timeoutMs=100', { cache: 'no-store' });
+    const initialSnap = initialRes.ok ? await initialRes.json() : null;
+    if (initialSnap && initialSnap.settings && initialSnap.settings.desktopMode === false) {
+      invoke('request_exit').catch(() => {});
+      return;
+    }
+
+    if (initialSnap && initialSnap.desktop && typeof initialSnap.desktop.x === 'number' && typeof initialSnap.desktop.y === 'number' && tauri && tauri.window) {
+      try {
+        const win = tauri.window.getCurrentWindow();
+        await win.setPosition({ type: 'Physical', x: Math.round(initialSnap.desktop.x), y: Math.round(initialSnap.desktop.y) });
+      } catch {}
+    }
+
+    await loadScriptFromHost('/xiaojiang/rhythm-engine.js');
+    await loadScriptFromHost('/xiaojiang/widget-core.js');
+
+    if (initialSnap) await applyDesktopSnapshot(initialSnap);
+
+    await listen('xj-cursor', (ev) => {
+      const p = ev && ev.payload;
+      if (!p) return;
+      if (!p.inside) { setInteractive(false); return; }
+      let hit = false;
+      if (typeof window.__xiaojiangDesktopHit === 'function') {
+        try { hit = Boolean(window.__xiaojiangDesktopHit(p.x, p.y)); } catch {}
+      } else {
+        const el = document.elementFromPoint(p.x, p.y);
+        hit = Boolean(el && el.closest && el.closest('.xj-root, .xj-menu, .xj-dialog, [role="dialog"]'));
+      }
+      setInteractive(hit);
+    });
+
+    await listen('xj-desktop-hands', (ev) => {
+      if (typeof window.__xiaojiangDesktopHands === 'function' && Array.isArray(ev && ev.payload)) {
+        try { window.__xiaojiangDesktopHands(ev.payload); } catch {}
+      }
+    });
+
+    await listen('xj-rhythm-frame', (ev) => {
+      if (typeof window.__xiaojiangOnRhythmFrame === 'function' && ev && ev.payload) {
+        try { window.__xiaojiangOnRhythmFrame(ev.payload); } catch {}
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      invoke('set_dragging', { dragging: false }).catch(() => {});
+      schedulePosSave();
+    });
+
+    stateWaitLoop();
+  }
+
+  boot().catch(() => {});
+})();
+</script>
+</body>
+</html>

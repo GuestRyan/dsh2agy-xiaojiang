@@ -68,6 +68,9 @@ test('dist/xiaojiang-app.html 体积 < 64 KB、符合 TCB_Style_S1、设置默�
   assert.equal(yoMatch[1].includes('cat_ride_jiang'), false)
   assert.equal((defMatch[1].match(/key:\s*'/g) || []).length, 13)
   assert.equal((yoMatch[1].match(/key:\s*'/g) || []).length, 5)
+  // Keep preview image above 610/8=76.25px mipmap cliff to prevent per-frame blur mismatch
+  assert.ok(html.includes('.agy-frame-img{width:80px;height:80px;'))
+  assert.equal(html.includes('.agy-frame-img{width:74px;height:74px;'), false)
 })
 
 test('MCP server 暴露 3 个工具与 ui://xiaojiang/app.html 且无记账工具', async () => {

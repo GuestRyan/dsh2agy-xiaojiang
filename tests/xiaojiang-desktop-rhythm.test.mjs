@@ -1,0 +1,288 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import http from 'node:http'
+import os from 'node:os'
+import path from 'node:path'
+import vm from 'node:vm'
+import { fileURLToPath } from 'node:url'
+import { createXiaojiangHost } from '../lib/xiaojiang-host.mjs'
+import { createDesktopManager } from '../lib/xiaojiang-desktop-manager.mjs'
+import { readOverlaySettings, writeOverlaySettings } from '../lib/antigravity-quota.mjs'
+import { buildGlobalOverlayClientScript } from '../lib/xiaojiang-overlay-client.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+
+function loadRhythmEngine() {
+  const code = fs.readFileSync(path.join(ROOT, 'assets', 'xiaojiang-rhythm.js'), 'utf8')
+  const ctx = {
+    Math, Number, Array, Object, Float32Array, Float64Array, Uint16Array, Map, Set,
+    Infinity, NaN, isFinite,
+    performance: { now: () => 0 },
+    setTimeout, clearTimeout,
+  }
+  ctx.globalThis = ctx
+  ctx.window = ctx
+  vm.runInNewContext(code, ctx, { filename: 'xiaojiang-rhythm.js' })
+  return ctx
+}
+
+test('音乐律动引擎：合成 120 BPM 鼓点 PLL 锁定与节拍回调（pickup=0.13）', () => {
+  const rt = loadRhythmEngine()
+  assert.equal(typeof rt.createXiaojiangTempo, 'function')
+  assert.equal(typeof rt.createXiaojiangBeatOutput, 'function')
+  assert.equal(typeof rt.createXiaojiangStreamBeat, 'function')
+  assert.equal(typeof rt.createXiaojiangRhythmController, 'function')
+
+  const clock = rt.createXiaojiangTempo()
+  const beats = []
+  let lockedCount = 0
+  const update = rt.createXiaojiangBeatOutput(clock, {
+    onLock: () => { lockedCount += 1 },
+    onBeat: (b) => { beats.push(b) },
+  })
+
+  const hopMs = 1000 / 30
+  const beatMs = 500 // 120 BPM
+  let lastBpm = 0
+  for (let i = 0; i < 420; i++) {
+    const t = i * hopMs
+    const phase = (t % beatMs) / beatMs
+    const kick = phase < 0.14 ? Math.exp(-phase * 22) * 0.9 : 0.02
+    const hat = Math.abs(phase - 0.5) < 0.08 ? 0.35 : 0.02
+    const bins = new Float32Array(128)
+    for (let k = 0; k < 6; k++) {
+      bins[k] = kick
+      bins[64 + k] = kick
+    }
+    for (let k = 32; k < 56; k++) {
+      bins[k] = hat
+      bins[64 + k] = hat
+    }
+    clock.frame({ time: t, bins })
+    const bpm = update(t, 0, t)
+    if (bpm > 0) lastBpm = bpm
+  }
+  assert.ok(lastBpm >= 116 && lastBpm <= 124, `expected ~120 BPM lock, got ${lastBpm}`)
+  assert.ok(beats.length >= 6, `expected >=6 emitted beat triggers, got ${beats.length}`)
+  assert.ok(lockedCount >= 1, `expected lock edge callback, got ${lockedCount}`)
+  for (const b of beats) {
+    assert.ok(b.duration > 0 && b.strength > 0 && b.span > 0)
+  }
+})
+
+test('桌面与律动配置路由、范围校验、脚本分发与 state-wait 快照', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xj-dt-'))
+  try {
+    const host = await createXiaojiangHost({ dataDir: tmp, appDataDir: tmp })
+    const getJson = async (url) => JSON.parse((await host.invokeRoute({ method: 'GET', url })).bodyText)
+    const putJson = async (url, obj) => host.invokeRoute({ method: 'PUT', url, body: JSON.stringify(obj) })
+
+    // overlaySettings desktopMode default false
+    assert.equal(readOverlaySettings({ dataDir: tmp }).desktopMode, false)
+    assert.equal(writeOverlaySettings({ desktopMode: true }, { dataDir: tmp }).desktopMode, true)
+    assert.equal(writeOverlaySettings({ desktopMode: false }, { dataDir: tmp }).desktopMode, false)
+
+    // desktop-config persistence
+    const dc0 = await getJson('/xiaojiang/desktop-config.json')
+    assert.equal(dc0.desktop.x, null)
+    await putJson('/xiaojiang/desktop-config.json', { x: 123.6, y: 456.2, scaleFactor: 1.5 })
+    const dc1 = await getJson('/xiaojiang/desktop-config.json')
+    assert.deepEqual(dc1.desktop, { x: 124, y: 456, scaleFactor: 1.5 })
+
+    // desktop-action enter / return / reset-pos
+    const enterRes = JSON.parse((await host.invokeRoute({ method: 'POST', url: '/xiaojiang/desktop-action.json', body: JSON.stringify({ action: 'enter' }) })).bodyText)
+    assert.equal(enterRes.settings.desktopMode, true)
+    const retRes = JSON.parse((await host.invokeRoute({ method: 'POST', url: '/xiaojiang/desktop-action.json', body: JSON.stringify({ action: 'return' }) })).bodyText)
+    assert.equal(retRes.settings.desktopMode, false)
+    const rstRes = JSON.parse((await host.invokeRoute({ method: 'POST', url: '/xiaojiang/desktop-action.json', body: JSON.stringify({ action: 'reset-pos' }) })).bodyText)
+    assert.equal(rstRes.desktop.x, null)
+
+    // rhythm-config persistence + leadMs clamp [-100, +150]
+    await putJson('/xiaojiang/rhythm-config.json', { audioBeat: true, typingHandsOnly: true, leadMs: 999 })
+    const rc1 = await getJson('/xiaojiang/rhythm-config.json')
+    assert.deepEqual(rc1.rhythm, { audioBeat: true, typingHandsOnly: true, leadMs: 150 })
+    await putJson('/xiaojiang/rhythm-config.json', { leadMs: -500 })
+    const rc2 = await getJson('/xiaojiang/rhythm-config.json')
+    assert.equal(rc2.rhythm.leadMs, -100)
+
+    // rhythm-frame validation + subscriber delivery
+    const received = []
+    const unsub = host.subscribeRhythm((f) => received.push(f))
+    const bad = await host.invokeRoute({ method: 'POST', url: '/xiaojiang/rhythm-frame', body: JSON.stringify({ time: 1, bins: [1, 2, 3] }) })
+    assert.equal(bad.status, 400)
+    const good = await host.invokeRoute({
+      method: 'POST',
+      url: '/xiaojiang/rhythm-frame',
+      body: JSON.stringify({ time: 1234.5, bins: Array.from({ length: 128 }, (_, i) => i * 0.01) }),
+    })
+    assert.equal(good.status, 204)
+    assert.equal(received.length, 1)
+    assert.equal(received[0].bins.length, 128)
+    unsub()
+
+    // rhythm-status update
+    const rs = JSON.parse((await host.invokeRoute({ method: 'POST', url: '/xiaojiang/rhythm-status.json', body: JSON.stringify({ state: 'active', bpm: 122.4 }) })).bodyText)
+    assert.equal(rs.status.state, 'active')
+    assert.equal(rs.status.bpm, 122.4)
+
+    // widget-core.js & rhythm-engine.js routes
+    const wc = await host.invokeRoute({ method: 'GET', url: '/xiaojiang/widget-core.js' })
+    assert.equal(wc.status, 200)
+    assert.ok(wc.bodyText.includes('__xiaojiangDesktopHands'))
+    assert.ok(wc.bodyText.includes('__xiaojiangRhythmPress'))
+    assert.ok(wc.bodyText.includes('__xiaojiangDesktopHit'))
+    const re = await host.invokeRoute({ method: 'GET', url: '/xiaojiang/rhythm-engine.js' })
+    assert.equal(re.status, 200)
+    assert.ok(re.bodyText.includes('createXiaojiangTempo'))
+
+    // state-wait includes desktop and rhythm slices
+    const snap = await getJson('/xiaojiang/state-wait.json?since=0&timeoutMs=50')
+    assert.equal(snap.rhythm.audioBeat, true)
+    assert.equal(snap.rhythm.typingHandsOnly, true)
+    assert.equal(snap.rhythmStatus.bpm, 122.4)
+    assert.ok(snap.desktop && typeof snap.desktop === 'object')
+
+    host.dispose()
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+})
+
+test('createDesktopManager 模式协调、环境变量传令牌（不走 CLI）与 XIAOJIANG_NO_DESKTOP 守卫', () => {
+  const spawns = []
+  const fakeSpawn = (bin, args, opts) => {
+    const proc = {
+      pid: 4200 + spawns.length,
+      exitCode: null,
+      killed: false,
+      kill() { this.killed = true; this.exitCode = 0 },
+      on() {},
+      unref() {},
+    }
+    spawns.push({ bin, args, opts, proc })
+    return proc
+  }
+  const mgr = createDesktopManager({
+    pluginRoot: ROOT,
+    endpointUrl: 'http://127.0.0.1:45678',
+    token: 'secret-tok-xyz',
+    env: {},
+    spawnImpl: fakeSpawn,
+    resolveBinary: () => 'C:\\fake\\xiaojiang-desktop.exe',
+    parentPid: 9999,
+  })
+  assert.equal(mgr.reconcile({ desktopMode: false, audioBeat: false }).mode, 'stopped')
+  assert.equal(spawns.length, 0)
+
+  assert.equal(mgr.reconcile({ desktopMode: false, audioBeat: true }).mode, 'audio-only')
+  assert.equal(spawns.length, 1)
+  assert.ok(spawns[0].args.includes('audio-only'))
+  assert.equal(spawns[0].args.join(' ').includes('secret-tok-xyz'), false)
+  assert.equal(spawns[0].opts.env.XIAOJIANG_TOKEN, 'secret-tok-xyz')
+  assert.equal(spawns[0].opts.windowsHide, true)
+
+  assert.equal(mgr.reconcile({ desktopMode: true, audioBeat: true }).mode, 'desktop')
+  assert.equal(spawns.length, 2)
+  assert.equal(spawns[0].proc.killed, true)
+  assert.ok(spawns[1].args.includes('desktop'))
+
+  assert.equal(mgr.reconcile({ desktopMode: false, audioBeat: false }).mode, 'stopped')
+  assert.equal(spawns[1].proc.killed, true)
+  mgr.dispose()
+
+  const guarded = createDesktopManager({
+    pluginRoot: ROOT,
+    endpointUrl: 'http://127.0.0.1:45678',
+    token: 'secret-tok-xyz',
+    env: { XIAOJIANG_NO_DESKTOP: '1' },
+    spawnImpl: fakeSpawn,
+    resolveBinary: () => 'C:\\fake\\xiaojiang-desktop.exe',
+  })
+  assert.equal(guarded.reconcile({ desktopMode: true, audioBeat: true }).mode, 'stopped')
+  assert.equal(spawns.length, 2)
+  guarded.dispose()
+})
+
+test('设置页新增桌面模式与律动控件、体积仍 < 64 KB，注入脚本包含律动引擎与清理', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'dist', 'xiaojiang-app.html'), 'utf8')
+  const bytes = Buffer.byteLength(html, 'utf8')
+  assert.ok(bytes < 64000, `xiaojiang-app.html must stay <64000 bytes, got ${bytes}`)
+  for (const id of [
+    'agy-desktop-btn', 'agy-desktop-return-btn',
+    'agy-rhythm-btn', 'agy-rhythm-status',
+    'agy-rhythm-hands-only', 'agy-rhythm-lead', 'agy-rhythm-lead-val',
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `missing new control: ${id}`)
+  }
+  const client = buildGlobalOverlayClientScript({ version: '1.2.0', bridgeToken: 'test-token' })
+  assert.ok(client.includes('createXiaojiangTempo'))
+  assert.ok(client.includes('delete globalThis.__xiaojiangOnRhythmFrame'))
+  assert.ok(client.includes('delete globalThis.createXiaojiangTempo'))
+
+  const hostSrc = fs.readFileSync(path.join(ROOT, 'lib', 'xiaojiang-overlay-host.mjs'), 'utf8')
+  assert.ok(hostSrc.includes('settings.desktopMode === true'))
+  assert.ok(hostSrc.includes('c.rhythmPending'))
+
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'sidecars', 'xiaojiang', 'main.mjs'), 'utf8')
+  assert.ok(mainSrc.includes('/xiaojiang/rhythm-stream'))
+  assert.ok(mainSrc.includes('createDesktopManager'))
+  assert.ok(mainSrc.includes('tauri\\.localhost'))
+  assert.ok(mainSrc.includes('tauri:\\/\\/localhost'))
+})
+
+test('SSE /xiaojiang/rhythm-stream 实时接收 POST /xiaojiang/rhythm-frame 广播帧', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xj-sse-'))
+  let server
+  try {
+    const host = await createXiaojiangHost({ dataDir: tmp, appDataDir: tmp })
+    server = http.createServer(async (req, res) => {
+      const parsed = new URL(req.url || '/', 'http://127.0.0.1')
+      if (parsed.pathname === '/xiaojiang/rhythm-stream' && req.method === 'GET') {
+        res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8' })
+        res.write(': connected\n\n')
+        const unsub = host.subscribeRhythm((frame) => {
+          res.write(`event: frame\ndata: ${JSON.stringify(frame)}\n\n`)
+        })
+        req.on('close', unsub)
+        return
+      }
+      const chunks = []
+      for await (const ch of req) chunks.push(ch)
+      const out = await host.invokeRoute({ method: req.method, url: parsed.pathname + parsed.search, body: Buffer.concat(chunks) })
+      res.writeHead(out.status || 200, out.headers || {})
+      res.end(out.bodyText || '')
+    })
+    await new Promise((r) => server.listen(0, '127.0.0.1', r))
+    const port = server.address().port
+
+    const got = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('SSE timeout')), 3000)
+      const req = http.get(`http://127.0.0.1:${port}/xiaojiang/rhythm-stream`, (res) => {
+        let buf = ''
+        res.on('data', (chunk) => {
+          buf += chunk.toString('utf8')
+          if (buf.includes(': connected')) {
+            const payload = JSON.stringify({ time: 88.5, bins: Array(128).fill(0.25) })
+            const post = http.request({ hostname: '127.0.0.1', port, path: '/xiaojiang/rhythm-frame', method: 'POST', headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) } }, (pRes) => { pRes.resume() })
+            post.on('error', () => {})
+            post.end(payload)
+          }
+          const m = /data:\s*(\{[^\n]+\})/.exec(buf)
+          if (m) {
+            clearTimeout(timer)
+            req.destroy()
+            resolve(JSON.parse(m[1]))
+          }
+        })
+      })
+      req.on('error', () => {})
+    })
+    assert.equal(got.time, 88.5)
+    assert.equal(got.bins.length, 128)
+    host.dispose()
+  } finally {
+    if (server) await new Promise((r) => server.close(r))
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+})

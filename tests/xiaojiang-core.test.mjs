@@ -549,7 +549,7 @@ test('仓库源码零 DSH/whale/DeepSeek/小鲸鱼/音效1 残留（豁免插件
   const hits = []
   const walk = (dir) => {
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (ent.name === '.git' || ent.name === 'node_modules' || ent.name === '.mcp-trash') continue
+      if (ent.name === '.git' || ent.name === 'node_modules' || ent.name === '.mcp-trash' || ent.name === 'target') continue
       const full = path.join(dir, ent.name)
       if (ent.isDirectory()) { walk(full); continue }
       if (!textExts.has(path.extname(ent.name))) continue

@@ -3,10 +3,12 @@ import http from 'node:http'
 import path from 'node:path'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { createXiaojiangHost, PLUGIN_VERSION } from '../../lib/xiaojiang-host.mjs'
+import { createDesktopManager } from '../../lib/xiaojiang-desktop-manager.mjs'
 import { startGlobalXiaojiangOverlay } from '../../lib/xiaojiang-overlay-host.mjs'
 
 let host = null
 let overlay = null
+let desktopManager = null
 let server = null
 let endpointFile = ''
 
@@ -40,10 +42,14 @@ async function main() {
   server = http.createServer(async (req, res) => {
     try {
       const origin = String(req.headers.origin || '')
-      if (/^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/i.test(origin)) {
+      if (/^(?:https?:\/\/(?:127\.0\.0\.1|localhost|tauri\.localhost)(?::\d+)?|tauri:\/\/localhost)$/i.test(origin)) {
         res.setHeader('Access-Control-Allow-Origin', origin)
+        res.setHeader('Vary', 'Origin')
         res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS')
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+        if (String(req.headers['access-control-request-private-network'] || '').toLowerCase() === 'true') {
+          res.setHeader('Access-Control-Allow-Private-Network', 'true')
+        }
       }
       if (req.method === 'OPTIONS') {
         res.writeHead(204)
@@ -58,7 +64,40 @@ async function main() {
       }
       if (parsed.pathname === '/healthz') {
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
-        res.end(JSON.stringify({ ok: true, version: PLUGIN_VERSION, overlay: overlay?.getStatus?.() || null }))
+        res.end(JSON.stringify({
+          ok: true,
+          version: PLUGIN_VERSION,
+          overlay: overlay?.getStatus?.() || null,
+          desktop: desktopManager?.getStatus?.() || null,
+          rhythm: host?.getRhythmStatus?.() || null,
+        }))
+        return
+      }
+      if (parsed.pathname === '/xiaojiang/rhythm-stream' && req.method === 'GET') {
+        res.writeHead(200, {
+          'content-type': 'text/event-stream; charset=utf-8',
+          'cache-control': 'no-cache, no-store',
+          connection: 'keep-alive',
+          'x-accel-buffering': 'no',
+        })
+        res.write(': connected\n\n')
+        const unsub = host.subscribeRhythm((frame) => {
+          try {
+            if (!res.writableEnded) res.write(`event: frame\ndata: ${JSON.stringify(frame)}\n\n`)
+          } catch {}
+        })
+        const ping = setInterval(() => {
+          try {
+            if (!res.writableEnded) res.write(': ping\n\n')
+          } catch {}
+        }, 15000)
+        if (ping.unref) ping.unref()
+        const cleanup = () => {
+          clearInterval(ping)
+          unsub()
+        }
+        req.on('close', cleanup)
+        res.on('close', cleanup)
         return
       }
       if (!parsed.pathname.startsWith('/xiaojiang/')) {
@@ -86,19 +125,27 @@ async function main() {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   const port = server.address().port
   endpointFile = path.join(host.dataDir, 'sidecar-endpoint.json')
+  const endpointUrl = `http://127.0.0.1:${port}`
   writeEndpointDescriptor(endpointFile, {
     pid: process.pid,
     port,
-    url: `http://127.0.0.1:${port}`,
+    url: endpointUrl,
     token,
     version: PLUGIN_VERSION,
     updatedAtMs: Date.now(),
   })
+  desktopManager = createDesktopManager({
+    pluginRoot: host.pluginRoot,
+    endpointUrl,
+    token,
+  })
+  host.setDesktopManager(desktopManager)
   overlay = startGlobalXiaojiangOverlay({ host, version: PLUGIN_VERSION, role: 'sidecar' })
 }
 
 async function shutdown() {
   removeOwnEndpoint(endpointFile)
+  try { desktopManager?.dispose?.() } catch {}
   try { await overlay?.dispose?.({ keepInPage: false }) } catch {}
   try { server?.close?.() } catch {}
   try { host?.dispose?.() } catch {}
