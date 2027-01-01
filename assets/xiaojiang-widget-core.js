@@ -696,7 +696,6 @@ var css = [
   '.xj-root.xj-role-cat .xj-hairpin-layer{height:79.27% !important}',
   '.xj-root.xj-role-cat .xj-menu-btn{top:calc(var(--xj-base) * 0.2073 + 4px) !important}',
   '.xj-root.xj-role-cat .xj-pop{top:calc(var(--xj-base) * -0.14) !important}',
-  '@media (prefers-reduced-motion: reduce){.xj-hairpin{transition:none}}',
   '.xj-menu-btn{position:absolute;top:calc(40.55% + 4px);right:4px;width:26px;height:26px;border:none;border-radius:6px;background:rgba(32,49,112,.85);cursor:pointer;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;z-index:2;opacity:0;transition:opacity .15s ease}',
   '.xj-menu-btn.xj-menu-btn-visible{opacity:1}',
   '.xj-menu-btn span{display:block;width:14px;height:2px;background:#fff;border-radius:1px}',
@@ -13799,19 +13798,33 @@ function xjUpdateAgyPillRaw() {
     var nums = agy.nums
     var h5Pill = nums.h5 !== null ? (nums.h5.toFixed(1).replace(/\.0$/, '') + '%') : '--%'
     var wkPill = nums.wk !== null ? (nums.wk.toFixed(1).replace(/\.0$/, '') + '%') : '--%'
-    v5hEl.textContent = h5Pill
-    v5hEl.className = 'xj-agy-v5h ' + xjQuotaPctClass(nums.h5)
-    vwkEl.textContent = wkPill
-    vwkEl.className = 'xj-agy-vwk ' + xjQuotaPctClass(nums.wk)
-    vtokEl.textContent = nums.tok
+    var h5Cls = 'xj-agy-v5h ' + xjQuotaPctClass(nums.h5)
+    var wkCls = 'xj-agy-vwk ' + xjQuotaPctClass(nums.wk)
+    // 脏值快照：数值与色调未变时跳过 DOM 写入
+    if (v5hEl.textContent !== h5Pill) v5hEl.textContent = h5Pill
+    if (v5hEl.className !== h5Cls) v5hEl.className = h5Cls
+    if (vwkEl.textContent !== wkPill) vwkEl.textContent = wkPill
+    if (vwkEl.className !== wkCls) vwkEl.className = wkCls
+    if (vtokEl.textContent !== nums.tok) vtokEl.textContent = nums.tok
     var c5 = xjQuotaColor(nums.h5), cw = xjQuotaColor(nums.wk)
     var p5 = nums.h5 !== null ? Math.max(0, Math.min(100, nums.h5)) : 0
     var pw = nums.wk !== null ? Math.max(0, Math.min(100, nums.wk)) : 0
     var rf5 = agyPillEl.querySelector('.xj-agy-rf5h'), rt5 = agyPillEl.querySelector('.xj-agy-rt5h')
     var rfw = agyPillEl.querySelector('.xj-agy-rfwk'), rtw = agyPillEl.querySelector('.xj-agy-rtwk')
-    if (rf5 && rt5) { rt5.setAttribute('stroke', c5); rf5.setAttribute('stroke', c5); rf5.setAttribute('stroke-dashoffset', (50.265 * (1 - p5 / 100)).toFixed(2)) }
-    if (rfw && rtw) { rtw.setAttribute('stroke', cw); rfw.setAttribute('stroke', cw); rfw.setAttribute('stroke-dashoffset', (28.903 * (1 - pw / 100)).toFixed(2)) }
-    agyPillEl.setAttribute('data-tone', (q && q.tone) || (nums.h5 !== null ? 'ok' : 'warning'))
+    var off5 = (50.265 * (1 - p5 / 100)).toFixed(2)
+    var offw = (28.903 * (1 - pw / 100)).toFixed(2)
+    if (rf5 && rt5) {
+      if (rt5.getAttribute('stroke') !== c5) rt5.setAttribute('stroke', c5)
+      if (rf5.getAttribute('stroke') !== c5) rf5.setAttribute('stroke', c5)
+      if (rf5.getAttribute('stroke-dashoffset') !== off5) rf5.setAttribute('stroke-dashoffset', off5)
+    }
+    if (rfw && rtw) {
+      if (rtw.getAttribute('stroke') !== cw) rtw.setAttribute('stroke', cw)
+      if (rfw.getAttribute('stroke') !== cw) rfw.setAttribute('stroke', cw)
+      if (rfw.getAttribute('stroke-dashoffset') !== offw) rfw.setAttribute('stroke-dashoffset', offw)
+    }
+    var tone = (q && q.tone) || (nums.h5 !== null ? 'ok' : 'warning')
+    if (xjLastTone !== tone) { xjLastTone = tone; agyPillEl.setAttribute('data-tone', tone) }
     var h5Tip = (q && q.gemini && q.gemini.h5)
       ? (q.gemini.h5.remainingPct + '% (' + q.gemini.h5.countdown + '后重置)')
       : (nums.h5 !== null ? (nums.h5.toFixed(1) + '%') : '--%')
@@ -13831,7 +13844,8 @@ function xjUpdateAgyPillRaw() {
     var subCnt = (typeof xjActiveSubagentCount === 'number' && xjActiveSubagentCount > 0) ? xjActiveSubagentCount : 0
     if (subCnt > 0) tipLines.push('运行中子代理: ' + subCnt)
     xjLastPillSubCount = subCnt
-    agyPillEl.title = tipLines.join('\n')
+    var tipText = tipLines.join('\n')
+    if (xjLastCountdownText !== tipText) { xjLastCountdownText = tipText; agyPillEl.title = tipText }
     xjSyncSpriteCenter()
   } catch (err) {}
 }
@@ -13893,7 +13907,9 @@ try {
             (typeof sz.scrollGapPx === 'number' && Math.round(sz.scrollGapPx) !== scrollGapPx) ||
             (typeof sz.menuBtnHide === 'boolean' && sz.menuBtnHide !== menuBtnHide) ||
             (typeof sz.opacity === 'number' && sz.opacity !== xjOpacityVal) ||
-            (typeof sz.hoverOpaque === 'boolean' && sz.hoverOpaque !== xjHoverOpaqueVal)
+            (typeof sz.hoverOpaque === 'boolean' && sz.hoverOpaque !== xjHoverOpaqueVal) ||
+            (JSON.stringify(sz.snap && typeof sz.snap === 'object' ? sz.snap : null) !== JSON.stringify((typeof xjLastSnapCfg !== 'undefined' ? xjLastSnapCfg : null) || null)) ||
+            (JSON.stringify(sz.typingHands && typeof sz.typingHands === 'object' ? sz.typingHands : null) !== JSON.stringify((typeof xjTypingHandsCfg !== 'undefined' ? xjTypingHandsCfg : null) || null))
           if (sizeChanged || force) sizeCfgApply(sz)
         }
         if (s && typeof state !== 'undefined' && state) {
@@ -23477,6 +23493,7 @@ setInterval(function () { pollLastTurn(); pollWaitState(); try { xjEnhanceTick()
 // 系统通知、按压弹簧/入场动效/动图 WebP、columns 多栏与 AGY 数据模块、打字双手。
 var xjEnhanceActive = true
 var xjSnapAvoidSidebar = false
+var xjLastSnapCfg = null
 var xjSidebarRect = null
 var xjSidebarEl = null
 var xjSidebarManual = false
@@ -23488,6 +23505,10 @@ var xjHoverOpaqueVal = true
 var xjTypingHandsCfg = null
 var xjPillSig = ''
 var xjPillNextAt = 0
+var xjLastHudSig = ''
+var xjLastCountdownText = ''
+var xjLastTone = ''
+var xjHudTimer = 0
 var xjLastH5Reset = 0
 var xjLastH5Pct = null
 var xjNotifiedRecoveryReset = 0
@@ -23500,7 +23521,6 @@ var xjQbRaf = 0
 var xjQbSpring = null
 var xjQbStartSx = 1
 var xjQbStartSy = 1
-var xjCatSwayTimer = 0
 var xjEditorView = { offsetX: 0, offsetY: 0, scale: 1 }
 var xjEditorViewReady = false
 var xjThCanvas = null
@@ -23538,18 +23558,52 @@ function xjSyncRoleExtras(roleObj) {
   } catch (err) {}
 }
 
+// 猫叠层二次跟随：60ms 相位延迟的轻量 rAF 弹簧，结束必须把 transform 还原为空（零漂移）
+var xjCatSwayRaf = 0
+var xjCatSwayStart = 0
+var xjCatSwayLast = 0
+var xjCatSwayAngle = 0
+var xjCatSwayVel = 0
+function xjCatSwayReset() {
+  try { if (typeof catOverlayImg !== 'undefined' && catOverlayImg && catOverlayImg.style) catOverlayImg.style.transform = '' } catch (e) {}
+}
 function xjTriggerCatSway() {
   try {
     if (!root || !root.classList.contains('xj-cat-riding')) return
     if (typeof catOverlayImg === 'undefined' || !catOverlayImg) return
-    catOverlayImg.classList.remove('xj-cat-sway')
-    void catOverlayImg.offsetWidth
-    catOverlayImg.classList.add('xj-cat-sway')
-    if (xjCatSwayTimer) clearTimeout(xjCatSwayTimer)
-    xjCatSwayTimer = setTimeout(function () {
-      xjCatSwayTimer = 0
-      try { if (catOverlayImg) catOverlayImg.classList.remove('xj-cat-sway') } catch (e) {}
-    }, 620)
+    var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()
+    if (xjCatSwayRaf) { try { cancelAnimationFrame(xjCatSwayRaf) } catch (e) {} xjCatSwayRaf = 0 }
+    // 读取主挂件当前压缩量作为激励：身体先压下，猫叠层 60ms 后二次跟随
+    var sy = 1
+    try {
+      var bm = /scaleY\(([-\d.]+)\)/.exec(String((typeof body !== 'undefined' && body && body.style && body.style.transform) || ''))
+      if (bm) { var v = parseFloat(bm[1]); if (isFinite(v) && v > 0 && v < 1) sy = v }
+    } catch (e) {}
+    var kick = (1 - sy) * 9
+    if (kick < 0.45) kick = 0.45
+    xjCatSwayAngle = 0
+    xjCatSwayVel = kick
+    xjCatSwayStart = now + 60
+    xjCatSwayLast = now
+    function frame(t) {
+      xjCatSwayRaf = 0
+      try {
+        if (t < xjCatSwayStart) { xjCatSwayRaf = requestAnimationFrame(frame); return }
+        var dt = Math.min(0.05, Math.max(0.001, (t - xjCatSwayLast) / 1000))
+        xjCatSwayLast = t
+        xjCatSwayVel += (-240 * xjCatSwayAngle - 13 * xjCatSwayVel) * dt
+        xjCatSwayAngle += xjCatSwayVel * dt
+        if (Math.abs(xjCatSwayAngle) < 0.0035 && Math.abs(xjCatSwayVel) < 0.05) {
+          xjCatSwayAngle = 0
+          xjCatSwayVel = 0
+          xjCatSwayReset()
+          return
+        }
+        if (catOverlayImg.style) catOverlayImg.style.transform = 'rotate(' + xjCatSwayAngle.toFixed(3) + 'deg)'
+        xjCatSwayRaf = requestAnimationFrame(frame)
+      } catch (err) { xjCatSwayRaf = 0; xjCatSwayReset() }
+    }
+    xjCatSwayRaf = requestAnimationFrame(frame)
   } catch (err) {}
 }
 
@@ -23649,7 +23703,7 @@ function xjEnhanceAvoidSidebar(left, w, vp) {
     if (!xjEnhanceActive || !xjSnapAvoidSidebar || xjSidebarManual) return left
     var r = xjSidebarRect
     if (!r || !(w > 0) || r.side !== 'right') return left
-    var gap = 8
+    var gap = Math.max(8, (typeof rightGap === 'function' ? (Number(rightGap()) || 0) : 0))
     if (!(left + w > r.left && left < r.right)) return left
     var cand = r.left - gap - w
     return cand >= 0 ? cand : 0
@@ -23672,6 +23726,7 @@ function xjTopProtrusion() {
     var list = []
     try { if (root.children) for (var c = 0; c < root.children.length; c++) list.push(root.children[c]) } catch (e) { }
     try { var cat = root.querySelector('.xj-cat-overlay'); if (cat) list.push(cat) } catch (e) { }
+    try { if (typeof catOverlayImg !== 'undefined' && catOverlayImg) list.push(catOverlayImg) } catch (e) { }
     for (var i = 0; i < list.length; i++) {
       var el = list[i]
       if (!el || el === body) continue
@@ -23705,7 +23760,7 @@ function xjCollisionLimits(w, h, vp) {
       var bPx = h * bPct / 100
       minX = -lPx
       maxX = vp.w - w + rPx
-      minY = topMin - tPx
+      minY = topMin > 0 ? Math.max(topMin, topMin - tPx) : (topMin - tPx)
       maxY = vp.h - h + bPx
     }
   } catch (err) { }
@@ -23953,21 +24008,50 @@ function xjSystemNotify(kind, title, bodyText) {
 }
 
 // ---------- HUD 脏值缓存包装 ----------
+// 自适应倒计时节拍：剩余 >1h 每 30s、1m–1h 每 10s、<1m 每 1s（取代写死的 1s 刷新）；
+// 数值/倒计时文本/色调未变时快速跳过，到点后也仅在快照变化时写 DOM。
+function xjHudFmtLeft(ms) {
+  try {
+    var s = Math.max(0, Math.round(ms / 1000))
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60
+    return (h > 0 ? h + '时' : '') + ((h > 0 || m > 0) ? m + '分' : '') + sec + '秒'
+  } catch (err) { return '' }
+}
+function xjHudCountdown(now, q) {
+  var gem = (q && q.gemini) || {}
+  var h5 = gem.h5 || {}, wk = gem.weekly || {}
+  var h5Reset = Number(h5.resetTimeMs) || 0
+  var wkReset = Number(wk.resetTimeMs) || 0
+  var rem = h5Reset > now ? (h5Reset - now) : Infinity
+  var wkRem = wkReset > now ? (wkReset - now) : Infinity
+  return {
+    rem: rem,
+    h5Text: isFinite(rem) ? xjHudFmtLeft(rem) : ((h5 && h5.countdown) ? String(h5.countdown) : ''),
+    wkText: isFinite(wkRem) ? xjHudFmtLeft(wkRem) : ((wk && wk.countdown) ? String(wk.countdown) : '')
+  }
+}
+function xjHudNextDelay(rem) {
+  return rem > 3600000 ? 30000 : (rem > 60000 ? 10000 : 1000)
+}
 function xjUpdateAgyPill() {
   try {
     var now = Date.now()
     var q = state && state.antigravityQuota
     var h5 = q && q.gemini && q.gemini.h5
     var wk = q && q.gemini && q.gemini.weekly
+    var cd = xjHudCountdown(now, q)
     var sig = [state.tokenUnit, state.todayTokensFormatted, state.balance, state.bonusBalance, state.currency,
       h5 && h5.remainingPct, wk && wk.remainingPct, h5 && h5.countdown, wk && wk.countdown,
-      state.antigravityMode ? 1 : 0, state.isPeak ? 1 : 0].join('|')
-    var reset = Number(h5 && h5.resetTimeMs) || 0
-    var rem = reset > now ? (reset - now) : Infinity
-    var delay = rem > 3600000 ? 30000 : (rem > 60000 ? 10000 : 1000)
-    if (sig === xjPillSig && now < xjPillNextAt) return
-    xjPillSig = sig
+      (q && q.tone) || '', state.antigravityMode ? 1 : 0, state.isPeak ? 1 : 0].join('|')
+    var delay = xjHudNextDelay(cd.rem)
+    if (sig === xjLastHudSig && now < xjPillNextAt) return
+    xjLastHudSig = sig
     xjPillNextAt = now + delay
+    if (xjHudTimer) { try { clearTimeout(xjHudTimer) } catch (e) { } xjHudTimer = 0 }
+    xjHudTimer = setTimeout(function () {
+      xjHudTimer = 0
+      try { xjUpdateAgyPill() } catch (err) { }
+    }, delay)
     return xjUpdateAgyPillRaw()
   } catch (err) { }
 }
@@ -24328,7 +24412,7 @@ function xjTypingHandsSync() {
     var l0 = Math.max(0.1, Math.min(0.9, g.axis - g.spread / 2))
     var r0 = Math.max(0.1, Math.min(0.9, g.axis + g.spread / 2))
     xjTh.tx[0] = l0; xjTh.tx[1] = r0
-    if (!(performance.now() < xjThActiveUntil)) {
+    if (!(performance.now() < xjThActiveUntil) || xjThInTypingFrame()) {
       xjTh.x[0] = l0; xjTh.x[1] = r0
       xjThCanvas.style.display = 'none'
     }
@@ -24348,6 +24432,9 @@ function xjThEditable() {
     if (ae.closest && ae.closest('[data-composer-input],[contenteditable="true"]')) return true
     return false
   } catch (err) { return false }
+}
+function xjThInTypingFrame() {
+  try { return typeof xjExpressionFrame === 'function' && xjExpressionFrame() === 'typing' } catch (err) { return false }
 }
 function xjThPresetCfg() {
   var p = (xjTypingHandsCfg && xjTypingHandsCfg.preset) || 'default'
@@ -24371,7 +24458,8 @@ function xjThOnKeyDown(e) {
     if (e.repeat) return
     if (e.ctrlKey || e.metaKey || e.altKey) return
     xjTypingHandsEnsure()
-    if (xjThCanvas) xjThCanvas.style.display = 'block'
+    var inTypingFrame = xjThInTypingFrame()
+    if (xjThCanvas) xjThCanvas.style.display = inTypingFrame ? 'none' : 'block'
     var code = e.code
     var x = XJ_TH_POS[code]
     if (typeof x !== 'number') x = 0.38
@@ -24382,7 +24470,6 @@ function xjThOnKeyDown(e) {
     xjTh.hit[side] = false
     xjThActiveUntil = performance.now() + 1200
     xjThSound()
-    var inTypingFrame = (typeof xjExpressionFrame === 'function' && xjExpressionFrame() === 'typing')
     if (xjTypingHandsCfg.bodyPress !== false && !inTypingFrame && root) root.classList.add('xj-th-press')
     xjStartThLoop()
   } catch (err) { }
@@ -24390,9 +24477,15 @@ function xjThOnKeyDown(e) {
 function xjThOnKeyUp(e) {
   try {
     if (!xjTypingHandsCfg || xjTypingHandsCfg.enabled !== true) return
-    var code = e.code
+    var code = e && e.code
     var x = XJ_TH_POS[code]
-    if (typeof x !== 'number') return
+    if (typeof x !== 'number') {
+      // 未收录键位不再直接 return：两侧 pressT 归零，防止手部卡在按下态
+      xjTh.pressT[0] = 0
+      xjTh.pressT[1] = 0
+      xjThActiveUntil = performance.now() + 650
+      return
+    }
     var side = x < 0.30 ? 0 : (x > 0.45 ? 1 : (xjTh.lastSide === null ? 0 : xjTh.lastSide))
     xjTh.pressT[side] = 0
     xjThActiveUntil = performance.now() + 650
@@ -24550,7 +24643,13 @@ function xjStartThLoop() {
         xjThAcc = Math.min(0.05, xjThAcc + dt)
         var steps = 0
         while (xjThAcc >= sub && steps < 16) { xjStepTh(sub); xjThAcc -= sub; steps++ }
-        xjDrawTh(now)
+        if (xjThInTypingFrame()) {
+          // typing 帧原画自带手部：隐藏手手画布，避免与原画手部重影
+          if (xjThCanvas && xjThCanvas.style.display !== 'none') xjThCanvas.style.display = 'none'
+        } else {
+          if (xjThCanvas && xjThCanvas.style.display === 'none') xjThCanvas.style.display = 'block'
+          xjDrawTh(now)
+        }
         var needMore = (now < xjThActiveUntil) && xjThEditable()
         if (needMore) {
           xjThRaf = requestAnimationFrame(loop)
@@ -24576,6 +24675,7 @@ function xjEnhanceApplySizeCfg(d) {
   try {
     if (!d || typeof d !== 'object') return
     if (d.snap && typeof d.snap === 'object') {
+      xjLastSnapCfg = d.snap
       xjSnapAvoidSidebar = d.snap.avoidSidebar === true
       xjSidebarManual = false
       xjProbeSidebar()
@@ -24658,7 +24758,6 @@ function xjEnhanceTick() {
         }
       }
     }
-    xjUpdateAgyPill()
     xjEnhanceQuotaTick()
     xjEnhancePilotTick(now)
   } catch (err) { }
@@ -24677,6 +24776,7 @@ function xjEnhanceInit() {
     window.addEventListener('resize', xjEnhanceResizeHandler)
     xjEnhanceApplyOpacity()
     xjTypingHandsSync()
+    try { if (typeof xjUpdateAgyPill === 'function') xjUpdateAgyPill() } catch (err) { }
   } catch (err) { }
 }
 var xjEnhanceSidebarMo = null
