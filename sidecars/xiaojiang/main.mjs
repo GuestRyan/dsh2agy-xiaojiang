@@ -138,6 +138,15 @@ async function main() {
     pluginRoot: host.pluginRoot,
     endpointUrl,
     token,
+    onUnexpectedExit: ({ mode, uptimeMs }) => {
+      if (mode === 'desktop' && uptimeMs < 4000 && host) {
+        host.invokeRoute({
+          method: 'POST',
+          url: '/xiaojiang/desktop-action.json',
+          body: Buffer.from(JSON.stringify({ action: 'return' }), 'utf8'),
+        }).catch(() => {})
+      }
+    },
   })
   host.setDesktopManager(desktopManager)
   overlay = startGlobalXiaojiangOverlay({ host, version: PLUGIN_VERSION, role: 'sidecar' })

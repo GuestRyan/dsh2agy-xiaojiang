@@ -703,9 +703,35 @@ var css = [
   '.xj-menu-btn span{display:block;width:14px;height:2px;background:#fff;border-radius:1px}',
   '.xj-menu-btn:hover{background:#203170}',
   '.xj-menu-btn-hidden{visibility:hidden;pointer-events:none}',
-  '.xj-menu{position:fixed;min-width:196px;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;background:rgba(255,255,255,.92);border:1px solid rgba(32,49,112,.35);border-radius:10px;padding:10px 12px 0;opacity:0;transform:scale(.96) translateY(10px);transform-origin:top right;transition:opacity .22s ease,transform .22s cubic-bezier(.34,1.3,.6,1);pointer-events:none;z-index:10000;box-shadow:0 6px 18px rgba(0,0,0,.18);color-scheme:light}',
+  '.xj-menu{position:fixed;width:240px;min-width:240px;max-width:min(264px,calc(100vw - 16px));box-sizing:border-box;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(15,23,42,.12);border-radius:12px;padding:8px 10px;opacity:0;transform:scale(.96) translateY(8px);transform-origin:top right;transition:opacity .18s cubic-bezier(.23,1,.32,1),transform .18s cubic-bezier(.23,1,.32,1);pointer-events:none;z-index:10000;box-shadow:0 10px 28px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.8);color-scheme:light;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}',
+  'html[data-xj-theme="dark"] .xj-menu{background:rgba(24,24,29,.90);border-color:rgba(255,255,255,.12);box-shadow:0 12px 32px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08);color-scheme:dark;color:#e6edf3}',
   '.xj-menu.xj-menu-open{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}',
-  '.xj-menu-row{display:flex;align-items:center;gap:8px;margin:5px 0;color:#203170;font-size:12px;white-space:nowrap}',
+  '.xj-menu-row{display:flex;align-items:center;gap:6px;margin:0 0 6px;color:inherit;font-size:12px;line-height:1.2;white-space:nowrap}',
+  '.xj-menu-row:last-child{margin-bottom:0}',
+  '.xj-menu-row>span:first-child{flex:0 0 52px;font-size:11.5px;font-weight:500;opacity:.78}',
+  '.xj-menu-val{flex:0 0 36px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;opacity:.82}',
+  '.xj-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}',
+  '.xj-menu-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 8px;border-radius:8px;border:1px solid rgba(15,23,42,.12);background:rgba(15,23,42,.04);color:#334155;font-size:11.5px;font-weight:500;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.xj-menu-pill:hover{background:rgba(15,23,42,.08)}',
+  '.xj-menu-pill.is-on{background:rgba(47,113,227,.14);border-color:rgba(47,113,227,.42);color:#1d4ed8}',
+  '.xj-menu-dot{width:6px;height:6px;border-radius:50%;background:rgba(100,116,139,.45);flex:0 0 auto;transition:background .15s ease,box-shadow .15s ease}',
+  '.xj-menu-pill.is-on .xj-menu-dot{background:#2f71e3;box-shadow:0 0 6px rgba(47,113,227,.6)}',
+  'html[data-xj-theme="dark"] .xj-menu-pill{border-color:rgba(255,255,255,.10);background:rgba(255,255,255,.05);color:#cbd5e1}',
+  'html[data-xj-theme="dark"] .xj-menu-pill:hover{background:rgba(255,255,255,.10)}',
+  'html[data-xj-theme="dark"] .xj-menu-pill.is-on{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.48);color:#93c5fd}',
+  'html[data-xj-theme="dark"] .xj-menu-pill.is-on .xj-menu-dot{background:#60a5fa;box-shadow:0 0 6px rgba(96,165,250,.7)}',
+  '.xj-menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0;padding-top:6px;border-top:1px solid rgba(15,23,42,.10)}',
+  'html[data-xj-theme="dark"] .xj-menu-actions{border-top-color:rgba(255,255,255,.10)}',
+  '.xj-menu .xj-range{flex:1;min-width:0;height:4px;margin:0;accent-color:#2f71e3;cursor:pointer}',
+  'html[data-xj-theme="dark"] .xj-menu .xj-range{accent-color:#60a5fa}',
+  '.xj-menu .xj-rolebtn,.xj-menu .xj-sound,.xj-menu .xj-roleimport{height:27px;padding:0 8px;border-radius:8px;font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;transition:background .15s ease,border-color .15s ease}',
+  '.xj-menu .xj-rolebtn{justify-content:space-between;background:rgba(15,23,42,.04);border:1px solid rgba(15,23,42,.12);color:#1e293b}',
+  '.xj-menu .xj-sound{background:rgba(15,23,42,.04);border:1px solid rgba(15,23,42,.12);color:#1e293b}',
+  '.xj-menu .xj-roleimport{background:#2f71e3;border:1px solid #2f71e3;color:#ffffff}',
+  '.xj-menu .xj-roleimport.xj-btn-ghost{background:rgba(15,23,42,.05);border:1px solid rgba(15,23,42,.12);color:#1e293b}',
+  'html[data-xj-theme="dark"] .xj-menu .xj-rolebtn,html[data-xj-theme="dark"] .xj-menu .xj-sound,html[data-xj-theme="dark"] .xj-menu .xj-roleimport.xj-btn-ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#e6edf3}',
+  'html[data-xj-theme="dark"] .xj-menu .xj-rolebtn:hover,html[data-xj-theme="dark"] .xj-menu .xj-sound:hover,html[data-xj-theme="dark"] .xj-menu .xj-roleimport.xj-btn-ghost:hover{background:rgba(255,255,255,.12)}',
+  '.xj-menu .xj-ver{display:none !important}',
   '.xj-range{flex:1;min-width:0;accent-color:#203170}',
   'html[data-xj-theme="dark"] .xj-usage-more{color:#93c5fd;border-color:rgba(147,197,253,.45)}',
   'html[data-xj-theme="dark"] .xj-usage-more:hover{background:rgba(147,197,253,.12)}',
@@ -2077,11 +2103,50 @@ scrollGapInput.disabled = true // 默认避让关 → 宽度不可修改，勾�
 scrollGapInput.title = '避让滚动条的像素宽度，填 0 表示贴边'
 scrollGapInput.addEventListener('input', function () { setScrollGapPx(scrollGapInput.value) })
 scrollGapInput.addEventListener('change', function () { setScrollGapPx(scrollGapInput.value) })
+var scaleValEl = document.createElement('span')
+scaleValEl.className = 'xj-menu-val'
+scaleValEl.textContent = '100%'
 var row1 = menuRow()
-row1.appendChild(menuLabel('大小'))
+row1.appendChild(menuLabel('挂件大小'))
 row1.appendChild(scaleInput)
-row1.appendChild(scaleNumber)
-row1.appendChild(menuLabel('%'))
+row1.appendChild(scaleValEl)
+// 不透明度（设置面板子集：20%–100%，与 size.json opacity 双向同步）
+var opacityInput = document.createElement('input')
+opacityInput.type = 'range'
+opacityInput.min = '0.2'
+opacityInput.max = '1'
+opacityInput.step = '0.05'
+opacityInput.className = 'xj-range'
+opacityInput.value = '1'
+var opacityValEl = document.createElement('span')
+opacityValEl.className = 'xj-menu-val'
+opacityValEl.textContent = '100%'
+var xjOpacitySaveTimer = 0
+function xjSyncOpacityMenuUI() {
+  try {
+    var v = (typeof xjOpacityVal === 'number' && isFinite(xjOpacityVal)) ? Math.max(0.2, Math.min(1, xjOpacityVal)) : 1
+    opacityInput.value = String(Math.round(v * 20) / 20)
+    opacityValEl.textContent = Math.round(v * 100) + '%'
+  } catch (err) {}
+}
+opacityInput.addEventListener('input', function () {
+  var next = Math.round(Math.max(0.2, Math.min(1, Number(opacityInput.value) || 1)) * 20) / 20
+  xjOpacityVal = next
+  opacityValEl.textContent = Math.round(next * 100) + '%'
+  try { if (typeof xjEnhanceApplyOpacity === 'function') xjEnhanceApplyOpacity() } catch (err) {}
+  clearTimeout(xjOpacitySaveTimer)
+  xjOpacitySaveTimer = setTimeout(function () {
+    fetch('/xiaojiang/size.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ opacity: next }),
+    }).catch(function () {})
+  }, 160)
+})
+var rowOpacity = menuRow()
+rowOpacity.appendChild(menuLabel('不透明度'))
+rowOpacity.appendChild(opacityInput)
+rowOpacity.appendChild(opacityValEl)
 var volInput = document.createElement('input')
 volInput.type = 'range'
 volInput.min = '0'
@@ -2171,8 +2236,62 @@ roleImportBtn.addEventListener('click', function (e) { e.stopPropagation(); role
 roleFileInput.addEventListener('change', function () { onRoleFileChosen(roleFileInput) })
 menuBox.appendChild(rowRole)
 menuBox.appendChild(row1)
-menuBox.appendChild(row2)
-menuBox.appendChild(row6)
+menuBox.appendChild(rowOpacity)
+// 2x2 紧凑状态药丸网格（严格为设置面板子集：音效、思考气泡、隐藏按钮、音乐律动）
+var rowTogglesGrid = document.createElement('div')
+rowTogglesGrid.className = 'xj-menu-grid'
+function xjMakeMenuPill(text, onClick) {
+  var btn = document.createElement('button')
+  btn.type = 'button'
+  btn.className = 'xj-menu-pill'
+  var dot = document.createElement('span')
+  dot.className = 'xj-menu-dot'
+  var lbl = document.createElement('span')
+  lbl.textContent = text
+  btn.appendChild(dot)
+  btn.appendChild(lbl)
+  btn._lbl = lbl
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation()
+    onClick(btn)
+  })
+  return btn
+}
+var pillSound = xjMakeMenuPill('音效', function () { setSoundOn(!(soundOn !== false)); xjSyncMenuPills() })
+var pillBubble = xjMakeMenuPill('思考气泡', function () { setBubbleOn(!bubbleOn); xjSyncMenuPills() })
+var pillHideBtn = xjMakeMenuPill('隐藏按钮', function () { setMenuBtnHide(!menuBtnHide); xjSyncMenuPills() })
+var pillRhythm = xjMakeMenuPill('音乐律动', function () {
+  var curOn = Boolean(window.__xjRhythmCfg && window.__xjRhythmCfg.audioBeat)
+  fetch('/xiaojiang/rhythm-config.json', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ audioBeat: !curOn }),
+  }).then(function (r) { return r.json() }).then(function (d) {
+    if (d && d.rhythm && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
+      window.__xiaojiangApplyRhythmConfig(d.rhythm)
+    }
+    xjSyncMenuPills()
+  }).catch(function () {})
+})
+function xjSyncMenuPills() {
+  try {
+    pillSound.classList.toggle('is-on', soundOn !== false)
+    pillBubble.classList.toggle('is-on', bubbleOn !== false)
+    pillHideBtn.classList.toggle('is-on', !!menuBtnHide)
+    var rc = window.__xjRhythmCfg || {}
+    var rs = window.__xjRhythmLastStatus || {}
+    var rOn = Boolean(rc.audioBeat)
+    pillRhythm.classList.toggle('is-on', rOn)
+    pillRhythm._lbl.textContent = rOn && rs.bpm > 0 ? ('律动 ' + Math.round(rs.bpm)) : '音乐律动'
+    scaleValEl.textContent = String(scaleToDisplay(state.scale || 1)) + '%'
+    xjSyncOpacityMenuUI()
+  } catch (err) {}
+}
+rowTogglesGrid.appendChild(pillSound)
+rowTogglesGrid.appendChild(pillBubble)
+rowTogglesGrid.appendChild(pillHideBtn)
+rowTogglesGrid.appendChild(pillRhythm)
+menuBox.appendChild(rowTogglesGrid)
 // ⚠️ row7 及其内部控件（turnCostToggle / turnCostCustomBtn）的创建**必须原样保留**：
 //    turnCostToggle 仍被 OPEN 时的状态同步与 setTurnCostOn() 引用，**取消挂载 ≠ 删除创建**。
 //      表现就是挂件整个不出现。）
@@ -2218,7 +2337,6 @@ menuHideToggle.addEventListener('change', function () { setMenuBtnHide(menuHideT
 var rowHide = menuRow()
 rowHide.appendChild(menuLabel('隐藏菜单'))
 rowHide.appendChild(menuHideToggle)
-menuBox.appendChild(rowHide)
 var rowUnit = menuRow()
 var unitToggleBtn = document.createElement('button')
 unitToggleBtn.type = 'button'
@@ -2490,14 +2608,12 @@ resOpenBtn.title = '集中管理当前导入插件的图片与音频资源'
 resOpenBtn.addEventListener('click', function (e) { e.stopPropagation(); openResManager() })
 rowRes.appendChild(menuLabel('资源管理'))
 rowRes.appendChild(resOpenBtn)
-// —— 面板设置入口：点击直接打开 Antigravity 侧边栏「小江挂件」原生面板 ——
-menuBox.appendChild(menuSep1)
+// —— 底部紧凑双按钮行（独立桌面 + 打开完整设置面板）——
 var rowPanelEntry = menuRow()
 var panelEntryBtn = document.createElement('button')
 panelEntryBtn.type = 'button'
-panelEntryBtn.className = 'xj-roleimport'
-panelEntryBtn.style.flex = '1'
-panelEntryBtn.textContent = '更多设置（打开面板）'
+panelEntryBtn.className = 'xj-roleimport xj-btn-ghost'
+panelEntryBtn.textContent = '完整设置'
 panelEntryBtn.title = '打开小江挂件原生设置面板（完整设置与动画展示）'
 panelEntryBtn.addEventListener('click', function (e) {
   e.stopPropagation()
@@ -2518,7 +2634,6 @@ rowDesktopMode.appendChild(menuLabel('独立桌面'))
 var desktopModeBtn = document.createElement('button')
 desktopModeBtn.type = 'button'
 desktopModeBtn.className = 'xj-roleimport'
-desktopModeBtn.style.flex = '1'
 desktopModeBtn.textContent = window.__XJ_DESKTOP_MODE__ ? '回到窗口' : '进入桌面'
 desktopModeBtn.addEventListener('click', function (e) {
   e.stopPropagation()
@@ -2534,42 +2649,25 @@ desktopModeBtn.addEventListener('click', function (e) {
   }).catch(function () {})
   try { closeMenu() } catch (err) {}
 })
-rowDesktopMode.appendChild(desktopModeBtn)
 var rowRhythm = menuRow()
 rowRhythm.appendChild(menuLabel('音乐律动'))
 var rhythmMenuBtn = document.createElement('button')
 rhythmMenuBtn.type = 'button'
 rhythmMenuBtn.className = 'xj-roleimport'
-rhythmMenuBtn.style.flex = '1'
 rhythmMenuBtn.textContent = '关'
-rhythmMenuBtn.addEventListener('click', function (e) {
-  e.stopPropagation()
-  var curOn = Boolean(window.__xjRhythmCfg && window.__xjRhythmCfg.audioBeat)
-  fetch('/xiaojiang/rhythm-config.json', {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ audioBeat: !curOn }),
-  }).then(function (r) { return r.json() }).then(function (d) {
-    if (d && d.rhythm && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
-      window.__xiaojiangApplyRhythmConfig(d.rhythm)
-    }
-  }).catch(function () {})
-})
 rowRhythm.appendChild(rhythmMenuBtn)
 window.__xjSyncDesktopMenuUI = function () {
   try {
     var dm = Boolean(window.__XJ_DESKTOP_MODE__ || (typeof state !== 'undefined' && state && state.desktopMode === true))
     desktopModeBtn.textContent = dm ? '回到窗口' : '进入桌面'
-    var rc = window.__xjRhythmCfg || {}
-    var rs = window.__xjRhythmLastStatus || {}
-    if (!rc.audioBeat) rhythmMenuBtn.textContent = '关'
-    else if (rs.bpm > 0) rhythmMenuBtn.textContent = '开 · ' + Math.round(rs.bpm) + ' BPM'
-    else rhythmMenuBtn.textContent = '开 · 等待节拍'
+    xjSyncMenuPills()
   } catch (err) {}
 }
-menuBox.appendChild(rowDesktopMode)
-menuBox.appendChild(rowRhythm)
-menuBox.appendChild(rowPanelEntry)
+var rowActions = document.createElement('div')
+rowActions.className = 'xj-menu-actions'
+rowActions.appendChild(desktopModeBtn)
+rowActions.appendChild(panelEntryBtn)
+menuBox.appendChild(rowActions)
 // —— 用量记录:底部固定动作行由「用量记录 / ‹ 返回」共用(见下方 nav 行) ——
 
 // ===== 用量记录(主菜单内的子界面,不跳新页面)+ “更多消费记录”窗口 =====
@@ -19806,6 +19904,7 @@ function setScale(v) {
   try { if (typeof xjSyncSpriteCenter === 'function') xjSyncSpriteCenter() } catch (err) {}
   scaleInput.value = String(next)
   scaleNumber.value = String(scaleToDisplay(next))
+  try { if (typeof scaleValEl !== 'undefined' && scaleValEl) scaleValEl.textContent = String(scaleToDisplay(next)) + '%' } catch (err) {}
   saveConfig()
   // keep the corner fixed while resizing; the position correction applies
   // instantly because the caller disables the transition for the whole drag
@@ -20120,7 +20219,11 @@ function toggleMenu() {
     else resyncSizeCfg()
   } catch (err) {}
   menuOpen = !menuOpen
-  if (menuOpen) positionMenu()
+  if (menuOpen) {
+    try { if (typeof xjSyncMenuPills === 'function') xjSyncMenuPills() } catch (err) {}
+    try { if (typeof window.__xjSyncDesktopMenuUI === 'function') window.__xjSyncDesktopMenuUI() } catch (err) {}
+    positionMenu()
+  }
   menuBox.classList.toggle('xj-menu-open', menuOpen)
   if (menuOpen && !menuBtnHide) menuBtn.classList.add('xj-menu-btn-visible')
   // 汉堡按钮关闭菜单时同样复位用量子界面(用量态时滑回主菜单态,
@@ -23208,7 +23311,15 @@ function onDocPointerMove(e) {
   if (!drag || !drag.active) return
   var dx = e.clientX - drag.startX
   var dy = e.clientY - drag.startY
-  if (dx * dx + dy * dy >= CLICK_SQ) drag.moved = true
+  if (dx * dx + dy * dy >= CLICK_SQ) {
+    drag.moved = true
+    if (window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_START_DRAG__ === 'function' && !drag.nativeStarted) {
+      drag.nativeStarted = true
+      endDrag(e, false, true)
+      window.__XJ_DESKTOP_START_DRAG__()
+      return
+    }
+  }
   // Keep the pre-drag flip orientation while dragging (state.h/v stay as they
   // were); on release endDrag() recomputes the anchors and settle() flips the
   // class with a smooth transition instead of reverting instantly.
@@ -24832,6 +24943,7 @@ function xjEnhanceApplySizeCfg(d) {
     if (typeof d.opacity === 'number' && isFinite(d.opacity)) xjOpacityVal = Math.max(0.2, Math.min(1, d.opacity))
     if (typeof d.hoverOpaque === 'boolean') xjHoverOpaqueVal = d.hoverOpaque !== false
     xjEnhanceApplyOpacity()
+    try { if (typeof xjSyncMenuPills === 'function') xjSyncMenuPills() } catch (err) {}
     if (d.typingHands && typeof d.typingHands === 'object') {
       xjTypingHandsCfg = d.typingHands
       xjTypingHandsSync()

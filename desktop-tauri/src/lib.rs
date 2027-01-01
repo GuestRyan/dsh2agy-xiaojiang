@@ -209,6 +209,25 @@ fn move_to_monitor(window: tauri::WebviewWindow, index: usize) -> Result<bool, S
 }
 
 #[tauri::command]
+fn place_bottom_right(window: tauri::WebviewWindow) -> Result<bool, String> {
+    let monitors = monitor::list_monitors();
+    let primary = monitors
+        .iter()
+        .find(|m| m.primary)
+        .or_else(|| monitors.first());
+    let Some(m) = primary else {
+        return Ok(false);
+    };
+    let size = window.outer_size().unwrap_or(PhysicalSize { width: 440, height: 460 });
+    let x = (m.work_right - size.width as i32 - 12).max(m.work_left);
+    let y = (m.work_bottom - size.height as i32 - 12).max(m.work_top);
+    window
+        .set_position(PhysicalPosition::new(x, y))
+        .map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+#[tauri::command]
 fn request_exit(app: tauri::AppHandle, state: State<'_, DesktopState>) {
     state.stop.store(true, Ordering::Relaxed);
     app.exit(0);
@@ -257,6 +276,7 @@ fn run_desktop(cfg: CliConfig) {
             set_dragging,
             get_monitors,
             move_to_monitor,
+            place_bottom_right,
             request_exit,
         ])
         .setup(move |app| {
@@ -269,11 +289,12 @@ fn run_desktop(cfg: CliConfig) {
                     .find(|m| m.primary)
                     .or_else(|| monitors.first());
                 if let Some(m) = primary {
-                    let size = win.outer_size().unwrap_or(PhysicalSize { width: 360, height: 360 });
-                    let x = (m.work_right - size.width as i32 - 24).max(m.work_left);
-                    let y = (m.work_bottom - size.height as i32 - 24).max(m.work_top);
+                    let size = win.outer_size().unwrap_or(PhysicalSize { width: 440, height: 460 });
+                    let x = (m.work_right - size.width as i32 - 12).max(m.work_left);
+                    let y = (m.work_bottom - size.height as i32 - 12).max(m.work_top);
                     let _ = win.set_position(PhysicalPosition::new(x, y));
                 }
+                let _ = win.set_always_on_top(true);
                 let _ = win.set_ignore_cursor_events(true);
                 let _ = win.show();
             }

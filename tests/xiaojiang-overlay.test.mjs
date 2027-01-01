@@ -15,7 +15,9 @@ test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回�
   assert.doesNotThrow(() => new Function(script))
 
   // Restored full menu & editors
-  assert.ok(script.includes("menuLabel('大小')"))
+  assert.ok(script.includes("menuLabel('挂件大小')"))
+  assert.ok(script.includes("menuLabel('不透明度')"))
+  assert.ok(script.includes('xj-menu-grid'))
   assert.ok(script.includes('音效/提示泡泡设置'))
   assert.ok(script.includes('按压泡泡设置'))
   assert.ok(script.includes('避让滚动条'))
@@ -38,7 +40,7 @@ test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回�
   assert.ok(script.includes('.xj-root.xj-left .xj-hairpin-text,.xj-root.xj-left .xj-hairpin-signal'))
   assert.ok(script.includes("isOrchestrator ? '#ffd700' : el.fg"))
   assert.ok(script.includes('min-width:max-content'))
-  assert.ok(script.includes('更多设置（打开面板）'))
+  assert.ok(script.includes('完整设置'))
   assert.equal(script.includes('menuBox.appendChild(row9)'), false)
   assert.equal(script.includes('menuBox.appendChild(rowSnap)'), false)
   assert.equal(script.includes('menuBox.appendChild(rowLinkedSkin)'), false)
