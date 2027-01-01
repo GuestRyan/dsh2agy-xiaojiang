@@ -20759,19 +20759,28 @@ function xjExpressionActionButtonsVisible() {
 }
 function xjDomIsCompacting() {
   try {
-    var rootEl = document.querySelector('#conversation, [data-testid*="conversation" i], main') || document.body
-    if (!rootEl) return false
-    var nodes = rootEl.querySelectorAll('span, div, p')
-    var start = Math.max(0, nodes.length - 80)
-    for (var i = nodes.length - 1; i >= start; i--) {
-      var el = nodes[i]
-      if (!el || el.childElementCount > 0) continue
-      var t = String(el.textContent || '').trim()
+    var rootEl =
+      document.querySelector('#conversation, [data-testid*="conversation" i], [class*="conversation" i], main') ||
+      document.body
+    if (!rootEl || !document.createTreeWalker) return false
+    var walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null)
+    var node
+    var hits = []
+    while ((node = walker.nextNode())) {
+      var raw = node.nodeValue
+      if (!raw || raw.length > 48) continue
+      var t = raw.trim()
       if (!t || t.length > 32) continue
       if (/^compacting(?:\.\.\.|…)?$/i.test(t) || /^正在压缩(?:上下文)?(?:\.\.\.|…)?$/.test(t)) {
-        var r = el.getBoundingClientRect()
-        if (r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight + 120) return true
+        hits.push(node)
       }
+    }
+    for (var i = hits.length - 1; i >= 0; i--) {
+      var el = hits[i].parentElement
+      if (!el) continue
+      if (el.closest && el.closest('.xj-root, .xj-menu, .xj-pop, [contenteditable="true"], textarea, input, aside')) continue
+      var r = el.getBoundingClientRect()
+      if (r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight + 120) return true
     }
   } catch (err) {}
   return false

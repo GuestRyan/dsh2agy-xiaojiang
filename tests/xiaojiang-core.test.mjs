@@ -150,6 +150,14 @@ test('quota 冷却边界、词元格式化、Orchestrator 活动模型与无定�
     fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'DONE', created_at: nowIso }) + '\n', 'utf8')
     assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).hasError, false)
 
+    // GENERIC|ERROR (normal tool error like file not found) must not trigger terminal hasError; GENERIC|DONE clears prior retry error
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'GENERIC', status: 'ERROR', content: 'file does not exist', created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).hasError, false)
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'ERROR_MESSAGE', status: 'DONE', content: 'API error (attempt 1): HTTP 503', created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).isRetrying, true)
+    fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'GENERIC', status: 'DONE', created_at: nowIso }) + '\n', 'utf8')
+    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).hasError, false)
+
     // swarm non-add actions (status/models) must not trigger hasBackgroundWork; swarm add does, and Task finished clears it
     fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'USER_INPUT', created_at: nowIso }) + '\n', 'utf8')
     fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'DONE', tool_calls: [{ name: 'swarm', args: { action: 'status' } }], created_at: nowIso }) + '\n', 'utf8')
