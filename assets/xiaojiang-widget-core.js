@@ -552,10 +552,12 @@ var css = [
   
   // 代价是 img 的**矩形**（含透明边距）会吞掉点击 → 由 setupHitTest() 用命中图的**凸包**做 clip-path
   // 裁掉透明区（凸包包含全部不透明像素，不会裁到角色本身），"点到透明处穿透到下层"的行为得以保留。
-  '.xj-img{position:absolute;right:var(--xj-sprite-right,0px);bottom:0;width:59.45%;height:59.45%;display:block;pointer-events:auto;-webkit-user-drag:none;user-select:none;object-fit:contain;object-position:center bottom}',
+  '.xj-img{position:absolute;right:var(--xj-sprite-right,0px);bottom:0;width:59.45%;height:59.45%;display:block;pointer-events:auto;-webkit-user-drag:none;user-select:none;object-fit:contain;object-position:center bottom;z-index:1}',
   '.xj-cat-overlay{position:absolute;right:calc(var(--xj-sprite-right,0px) - 9.34%);bottom:0;width:78.86%;height:105.14%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;object-fit:contain;object-position:center bottom;z-index:2;opacity:0;transition:opacity .18s cubic-bezier(.23,1,.32,1)}',
-  '.xj-root.xj-cat-riding .xj-cat-overlay{opacity:1}',
-  '.xj-root.xj-cat-riding .xj-pop{top:calc(var(--xj-base) * -0.14) !important}',
+  '.xj-cat-back{z-index:0}',
+  '.xj-cat-front{z-index:2}',
+  '.xj-root.xj-cat-riding .xj-cat-overlay{opacity:1;pointer-events:auto}',
+  '.xj-root.xj-cat-riding .xj-pop{top:calc(var(--xj-base) * -0.50) !important;left:calc(var(--xj-base) * -0.06) !important}',
   '.xj-swarm-layer{position:absolute;right:var(--xj-sprite-right,0px);bottom:0;width:59.45%;height:59.45%;pointer-events:none;z-index:3;overflow:visible}',
   '.xj-swarm-count{position:absolute;left:70.3%;top:88.27%;transform:translate(-50%,-50%) rotate(8.1deg);display:none;align-items:center;justify-content:center;pointer-events:none;font-family:"Google Sans Flex","Noto Sans SC",system-ui,sans-serif;font-weight:900;font-variant-numeric:tabular-nums;font-size:clamp(11px,calc(var(--xj-base) * 0.088),26px);line-height:1;color:#0f172a;letter-spacing:-0.02em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.65)}',
   '.xj-swarm-count.is-visible{display:flex}',
@@ -568,11 +570,11 @@ var css = [
   
   
   
-  '.xj-root.xj-cursor-grab .xj-img{pointer-events:auto;cursor:grab}',
-  '.xj-root.xj-cursor-grabbing .xj-img{pointer-events:auto;cursor:grabbing}',
+  '.xj-root.xj-cursor-grab .xj-img,.xj-root.xj-cat-riding.xj-cursor-grab .xj-cat-overlay{pointer-events:auto;cursor:grab}',
+  '.xj-root.xj-cursor-grabbing .xj-img,.xj-root.xj-cat-riding.xj-cursor-grabbing .xj-cat-overlay{pointer-events:auto;cursor:grabbing}',
   // 拖动期间握点相对挂件固定，让整个盒接过指针以保持 grabbing（类由按下时加、endDrag 摘）
   '.xj-root.xj-dragging .xj-body{pointer-events:auto;cursor:grabbing}',
-  '.xj-pop{position:absolute;left:0;top:0;width:100%;aspect-ratio:1026/700;pointer-events:none;z-index:1;--xj-u:calc(var(--xj-base) / 1026)}',
+  '.xj-pop{position:absolute;left:0;top:0;width:100%;aspect-ratio:1026/700;pointer-events:none;z-index:6;--xj-u:calc(var(--xj-base) / 1026)}',
   '.xj-shapewrap{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}',
   // 纵深防御：泡泡容器必须透明，形状由内部 SVG 绘制；用 !important 压掉外部
   // 插件“类名子串匹配”选择器（如 aqua 的 [class*=bubble]）注入的玻璃/边框样式
@@ -695,8 +697,8 @@ var css = [
   '.xj-root.xj-role-cat .xj-img{height:79.27% !important}',
   '.xj-root.xj-role-cat .xj-hairpin-layer{height:79.27% !important}',
   '.xj-root.xj-role-cat .xj-menu-btn{top:calc(var(--xj-base) * 0.2073 + 4px) !important}',
-  '.xj-root.xj-role-cat .xj-pop{top:calc(var(--xj-base) * -0.14) !important}',
-  '.xj-menu-btn{position:absolute;top:calc(40.55% + 4px);right:4px;width:26px;height:26px;border:none;border-radius:6px;background:rgba(32,49,112,.85);cursor:pointer;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;z-index:2;opacity:0;transition:opacity .15s ease}',
+  '.xj-root.xj-role-cat .xj-pop{top:calc(var(--xj-base) * -0.50) !important;left:calc(var(--xj-base) * -0.06) !important}',
+  '.xj-menu-btn{position:absolute;top:calc(40.55% + 4px);right:4px;width:26px;height:26px;border:none;border-radius:6px;background:rgba(32,49,112,.85);cursor:pointer;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;z-index:7;opacity:0;transition:opacity .15s ease}',
   '.xj-menu-btn.xj-menu-btn-visible{opacity:1}',
   '.xj-menu-btn span{display:block;width:14px;height:2px;background:#fff;border-radius:1px}',
   '.xj-menu-btn:hover{background:#203170}',
@@ -755,7 +757,7 @@ var css = [
   '.xj-about-refresh{margin-left:0;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:0;border-radius:5px;background:transparent;color:#203170;opacity:.6;cursor:pointer;transition:opacity .15s ease,background .15s ease,transform .25s ease}',
   '.xj-about-refresh:hover{opacity:1;background:rgba(32,49,112,.12)}',
   '.xj-about-refresh:active{transform:rotate(180deg)}',
-  '.xj-about-flash{position:absolute;left:50%;bottom:9px;transform:translateX(-50%) translateY(6px);z-index:6;max-width:88%;box-sizing:border-box;padding:4px 10px;border-radius:8px;background:#fff;border:1px solid rgba(32,49,112,.35);box-shadow:0 6px 16px rgba(15,25,60,.18);color:#203170;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease}',
+  '.xj-about-flash{position:absolute;left:50%;bottom:9px;transform:translateX(-50%) translateY(6px);z-index:8;max-width:88%;box-sizing:border-box;padding:4px 10px;border-radius:8px;background:#fff;border:1px solid rgba(32,49,112,.35);box-shadow:0 6px 16px rgba(15,25,60,.18);color:#203170;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease}',
   '.xj-about-flash-on{opacity:1;transform:translateX(-50%) translateY(0)}',
   '.xj-about-body{display:block}',
   '.xj-about-row{display:flex;gap:8px;justify-content:space-between;align-items:baseline;padding:2.5px 4px;min-width:0;border-radius:5px}',
@@ -13749,13 +13751,20 @@ function clampWidgetTop(v, maxT) {
 }
 var body = document.createElement('div')
 body.className = 'xj-body'
+var catBackImg = document.createElement('img')
+catBackImg.className = 'xj-cat-overlay xj-cat-back'
+catBackImg.alt = ''
+catBackImg.draggable = false
+catBackImg.setAttribute('aria-hidden', 'true')
+body.appendChild(catBackImg)
 body.appendChild(img)
-var catOverlayImg = document.createElement('img')
-catOverlayImg.className = 'xj-cat-overlay'
-catOverlayImg.alt = ''
-catOverlayImg.draggable = false
-catOverlayImg.setAttribute('aria-hidden', 'true')
-body.appendChild(catOverlayImg)
+var catFrontImg = document.createElement('img')
+catFrontImg.className = 'xj-cat-overlay xj-cat-front'
+catFrontImg.alt = ''
+catFrontImg.draggable = false
+catFrontImg.setAttribute('aria-hidden', 'true')
+body.appendChild(catFrontImg)
+var catOverlayImg = catFrontImg
 var swarmLayer = document.createElement('div')
 swarmLayer.className = 'xj-swarm-layer'
 swarmLayer.setAttribute('aria-hidden', 'true')
@@ -21329,6 +21338,8 @@ function xjHairpinInit() {
 // ===== AntigravityW_HAIRPIN_ENGINE END =====
 var AntigravityW_CAT_RIDE_URL = '/xiaojiang/role-image.png?id=cat_ride_jiang'
 var AntigravityW_CAT_OVERLAY_URL = '/xiaojiang/cat-overlay.webp'
+var AntigravityW_CAT_BACK_URL = '/xiaojiang/cat-back.webp'
+var AntigravityW_CAT_FRONT_URL = '/xiaojiang/cat-front.webp'
 var xjPilotCatActive = false
 var xjPilotPollSeq = 0
 var xjLogicalSpriteUrl = (typeof initRoleUrl === 'string' && initRoleUrl) ? initRoleUrl : IMG_URL
@@ -21386,8 +21397,16 @@ function xjSyncSpriteLayout(url) {
       root.classList.toggle('xj-role-cat', isCat)
       root.classList.toggle('xj-cat-riding', riding)
     }
-    if (riding && typeof catOverlayImg !== 'undefined' && catOverlayImg && !catOverlayImg.getAttribute('src')) {
-      catOverlayImg.src = AntigravityW_CAT_OVERLAY_URL
+    if (riding) {
+      if (typeof catBackImg !== 'undefined' && catBackImg && !catBackImg.getAttribute('src')) {
+        catBackImg.src = AntigravityW_CAT_BACK_URL
+      }
+      if (typeof catFrontImg !== 'undefined' && catFrontImg && !catFrontImg.getAttribute('src')) {
+        catFrontImg.src = AntigravityW_CAT_FRONT_URL
+      } else if (typeof catOverlayImg !== 'undefined' && catOverlayImg && !catOverlayImg.getAttribute('src')) {
+        catOverlayImg.src = AntigravityW_CAT_FRONT_URL
+      }
+      if (typeof setupCatHitTests === 'function') setupCatHitTests()
     }
   } catch (err) {}
   try { if (typeof xjSyncSpriteCenter === 'function') xjSyncSpriteCenter() } catch (err) {}
@@ -22955,11 +22974,15 @@ function xjRectHit(e) {
 // `img` 现在常驻 `pointer-events:auto`（压在任何 iframe 上都能接事件），所以要靠 clip-path
 // 把透明边距裁掉，保住"点到透明处穿透到下层"。用**凸包**而不是逐像素轮廓：凸包天然包含全部
 // 不透明像素（不会裁到角色本身），点数少（几十个），且左右镜像由外层的 scaleX(-1) 一起变换。
-function applyHitClip(clip) {
+function applyElementClip(el, clip) {
   try {
-    img.style.clipPath = clip || ''
-    img.style.webkitClipPath = clip || ''
+    if (!el || !el.style) return
+    el.style.clipPath = clip || ''
+    el.style.webkitClipPath = clip || ''
   } catch (err) {}
+}
+function applyHitClip(clip) {
+  applyElementClip(img, clip)
 }
 function convexHull(pts) {
   try {
@@ -22979,16 +23002,16 @@ function convexHull(pts) {
     return lower.concat(upper)
   } catch (err) { return null }
 }
-function buildHitClipPath() {
+function buildHitClipPathForCanvas(canvas, w, h) {
   try {
-    var c = hitCanvas && hitCanvas.getContext ? hitCanvas.getContext('2d') : null
-    if (!c) return ''
-    var data = c.getImageData(0, 0, 610, 610).data // 只读一次（1.5MB），别逐行读
+    var c = canvas && canvas.getContext ? canvas.getContext('2d') : null
+    if (!c || !(w > 0) || !(h > 0)) return ''
+    var data = c.getImageData(0, 0, w, h).data
     var pts = []
-    for (var y = 0; y < 610; y++) {
+    for (var y = 0; y < h; y++) {
       var l = -1, r = -1
-      var base = y * 610 * 4
-      for (var x = 0; x < 610; x++) {
+      var base = y * w * 4
+      for (var x = 0; x < w; x++) {
         if (data[base + x * 4 + 3] > 10) { if (l < 0) l = x; r = x }
       }
       if (l >= 0) { pts.push([l, y]); pts.push([r, y]) }
@@ -22998,14 +23021,114 @@ function buildHitClipPath() {
     if (!hull || hull.length < 3) return ''
     var parts = []
     for (var k = 0; k < hull.length; k++) {
-      parts.push((hull[k][0] / 610 * 100).toFixed(2) + '% ' + (hull[k][1] / 610 * 100).toFixed(2) + '%')
+      parts.push((hull[k][0] / w * 100).toFixed(2) + '% ' + (hull[k][1] / h * 100).toFixed(2) + '%')
     }
     return 'polygon(' + parts.join(', ') + ')'
   } catch (err) {
-    return '' // 读不出来 → 不裁（退回矩形行为，与旧版一致）
+    return ''
   }
 }
-function isXjHit(e) {
+function buildHitClipPath() {
+  return buildHitClipPathForCanvas(hitCanvas, 610, 610)
+}
+var catBackHit = { canvas: null, w: 384, h: 512, ready: false, failed: false, url: '' }
+var catFrontHit = { canvas: null, w: 384, h: 512, ready: false, failed: false, url: '' }
+function xjElRectHit(el, e) {
+  try {
+    if (!el || !el.getBoundingClientRect) return false
+    var fr = el.getBoundingClientRect()
+    if (!fr || fr.width <= 0 || fr.height <= 0) return false
+    return e.clientX >= fr.left && e.clientX <= fr.right && e.clientY >= fr.top && e.clientY <= fr.bottom
+  } catch (err) { return false }
+}
+function setupCatLayerHit(layerObj, targetImg, url) {
+  try {
+    if (!layerObj || !targetImg || !url) return
+    if (layerObj.url === url && (layerObj.ready || layerObj.failed || layerObj.canvas)) return
+    layerObj.url = url
+    layerObj.ready = false
+    layerObj.failed = false
+    var canvas = document.createElement('canvas')
+    canvas.width = layerObj.w
+    canvas.height = layerObj.h
+    layerObj.canvas = canvas
+    var probe = new Image()
+    probe.onload = function () {
+      try {
+        var ctx = canvas.getContext('2d')
+        var iw = probe.width || layerObj.w
+        var ih = probe.height || layerObj.h
+        var scale = Math.min(layerObj.w / iw, layerObj.h / ih)
+        var dw = iw * scale
+        var dh = ih * scale
+        var dx = (layerObj.w - dw) / 2
+        var dy = layerObj.h - dh
+        ctx.drawImage(probe, dx, dy, dw, dh)
+        var opaque = 0
+        for (var gy = 0; gy < 6; gy++) {
+          for (var gx = 0; gx < 6; gx++) {
+            var px = Math.min(layerObj.w - 1, Math.floor(dx + dw * (gx + 0.5) / 6))
+            var py = Math.min(layerObj.h - 1, Math.floor(dy + dh * (gy + 0.5) / 6))
+            if (ctx.getImageData(px, py, 1, 1).data[3] > 10) opaque++
+          }
+        }
+        if (!opaque) { layerObj.ready = false; layerObj.failed = true; applyElementClip(targetImg, ''); return }
+        layerObj.ready = true
+        applyElementClip(targetImg, buildHitClipPathForCanvas(canvas, layerObj.w, layerObj.h))
+      } catch (err) {
+        layerObj.ready = false
+        layerObj.failed = true
+        applyElementClip(targetImg, '')
+      }
+    }
+    probe.onerror = function () {
+      layerObj.ready = false
+      layerObj.failed = true
+      applyElementClip(targetImg, '')
+    }
+    probe.src = url
+  } catch (err) {}
+}
+function setupCatHitTests() {
+  try {
+    if (typeof catBackImg !== 'undefined' && catBackImg) setupCatLayerHit(catBackHit, catBackImg, AntigravityW_CAT_BACK_URL)
+    if (typeof catFrontImg !== 'undefined' && catFrontImg) setupCatLayerHit(catFrontHit, catFrontImg, AntigravityW_CAT_FRONT_URL)
+  } catch (err) {}
+}
+function isCatLayerHit(layerObj, targetImg, e) {
+  if (!layerObj || !targetImg) return false
+  if (!layerObj.canvas || !layerObj.ready) {
+    if (!layerObj.failed) return false
+    return xjElRectHit(targetImg, e)
+  }
+  try {
+    var r = targetImg.getBoundingClientRect()
+    if (!r || r.width <= 0 || r.height <= 0) return false
+    var lx = (e.clientX - r.left) / r.width * layerObj.w
+    var ly = (e.clientY - r.top) / r.height * layerObj.h
+    if (lx < 0 || ly < 0 || lx >= layerObj.w || ly >= layerObj.h) return false
+    if (state && state.flip) lx = layerObj.w - lx
+    var data
+    try {
+      data = layerObj.canvas.getContext('2d').getImageData(Math.floor(lx), Math.floor(ly), 1, 1).data
+    } catch (err) {
+      layerObj.ready = false
+      layerObj.failed = true
+      return xjElRectHit(targetImg, e)
+    }
+    return data[3] > 10
+  } catch (err) {
+    return false
+  }
+}
+function xjCatRidingHitActive() {
+  try {
+    if (typeof xjIsCatOverlayActive === 'function' && xjIsCatOverlayActive()) return true
+    if (typeof root !== 'undefined' && root && root.classList && root.classList.contains('xj-cat-riding')) return true
+  } catch (err) {}
+  return false
+}
+function isSpriteHit(e) {
   // 加载中 → 返回 false（不拦截页面）；加载失败 → 退回图像矩形区域，仅挂件区域可拖。
   if (!hitCanvas || !hitReady) {
     if (!hitFailed) return false
@@ -23032,6 +23155,14 @@ function isXjHit(e) {
   } catch (err) {
     return false
   }
+}
+function isXjHit(e) {
+  if (isSpriteHit(e)) return true
+  if (xjCatRidingHitActive()) {
+    if (typeof catFrontImg !== 'undefined' && isCatLayerHit(catFrontHit, catFrontImg, e)) return true
+    if (typeof catBackImg !== 'undefined' && isCatLayerHit(catBackHit, catBackImg, e)) return true
+  }
+  return false
 }
 function onDocPointerDown(e) {
   if (e.target && e.target.closest) {
@@ -23242,14 +23373,23 @@ function onXjWheel(e) {
     // 这个监听挂在 root 上，只有挂件自己的子元素接住了事件才会触发；命中就转交。
     if (!e || !e.target) return
     var hit = e.target
-    if (hit !== img && !(root && root.contains && root.contains(hit))) return
-    var prev = hit.style ? hit.style.pointerEvents : ''
+    var isSpriteTarget = (hit === img || (typeof catBackImg !== 'undefined' && hit === catBackImg) || (typeof catFrontImg !== 'undefined' && hit === catFrontImg))
+    if (!isSpriteTarget && !(root && root.contains && root.contains(hit))) return
+    var passEls = isSpriteTarget
+      ? [typeof catBackImg !== 'undefined' ? catBackImg : null, img, typeof catFrontImg !== 'undefined' ? catFrontImg : null]
+      : [hit]
+    var savedPe = []
     var under = null
     try {
-      if (hit.style) hit.style.pointerEvents = 'none' // 临时让开，取出指针下方真正的页面元素
+      for (var pi = 0; pi < passEls.length; pi++) {
+        var pel = passEls[pi]
+        if (pel && pel.style) { savedPe.push([pel, pel.style.pointerEvents]); pel.style.pointerEvents = 'none' }
+      }
       under = document.elementFromPoint(e.clientX, e.clientY)
     } catch (err) {}
-    try { if (hit.style) hit.style.pointerEvents = prev } catch (err) {}
+    try {
+      for (var ri = 0; ri < savedPe.length; ri++) savedPe[ri][0].style.pointerEvents = savedPe[ri][1]
+    } catch (err) {}
     var sc = under
     for (var hop = 0; sc && sc !== document.body && sc !== document.documentElement && hop < 12; hop++) {
       var st = null
@@ -23733,13 +23873,26 @@ var xjCatSwayStart = 0
 var xjCatSwayLast = 0
 var xjCatSwayAngle = 0
 var xjCatSwayVel = 0
+function xjCatLayers() {
+  var out = []
+  try { if (typeof catBackImg !== 'undefined' && catBackImg) out.push(catBackImg) } catch (e) {}
+  try { if (typeof catFrontImg !== 'undefined' && catFrontImg && out.indexOf(catFrontImg) < 0) out.push(catFrontImg) } catch (e) {}
+  try { if (typeof catOverlayImg !== 'undefined' && catOverlayImg && out.indexOf(catOverlayImg) < 0) out.push(catOverlayImg) } catch (e) {}
+  return out
+}
 function xjCatSwayReset() {
-  try { if (typeof catOverlayImg !== 'undefined' && catOverlayImg && catOverlayImg.style) catOverlayImg.style.transform = '' } catch (e) {}
+  try {
+    var layers = xjCatLayers()
+    for (var i = 0; i < layers.length; i++) {
+      if (layers[i] && layers[i].style) layers[i].style.transform = ''
+    }
+  } catch (e) {}
 }
 function xjTriggerCatSway() {
   try {
     if (!root || !root.classList.contains('xj-cat-riding')) return
-    if (typeof catOverlayImg === 'undefined' || !catOverlayImg) return
+    var layers = xjCatLayers()
+    if (!layers.length) return
     var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()
     if (xjCatSwayRaf) { try { cancelAnimationFrame(xjCatSwayRaf) } catch (e) {} xjCatSwayRaf = 0 }
     // 读取主挂件当前压缩量作为激励：身体先压下，猫叠层 60ms 后二次跟随
@@ -23768,7 +23921,11 @@ function xjTriggerCatSway() {
           xjCatSwayReset()
           return
         }
-        if (catOverlayImg.style) catOverlayImg.style.transform = 'rotate(' + xjCatSwayAngle.toFixed(3) + 'deg)'
+        var tr = 'rotate(' + xjCatSwayAngle.toFixed(3) + 'deg)'
+        var cur = xjCatLayers()
+        for (var i = 0; i < cur.length; i++) {
+          if (cur[i] && cur[i].style) cur[i].style.transform = tr
+        }
         xjCatSwayRaf = requestAnimationFrame(frame)
       } catch (err) { xjCatSwayRaf = 0; xjCatSwayReset() }
     }
@@ -23895,8 +24052,10 @@ function xjTopProtrusion() {
     var maxOut = 0
     var list = []
     try { if (root.children) for (var c = 0; c < root.children.length; c++) list.push(root.children[c]) } catch (e) { }
-    try { var cat = root.querySelector('.xj-cat-overlay'); if (cat) list.push(cat) } catch (e) { }
-    try { if (typeof catOverlayImg !== 'undefined' && catOverlayImg) list.push(catOverlayImg) } catch (e) { }
+    try { var cats = root.querySelectorAll ? root.querySelectorAll('.xj-cat-overlay') : null; if (cats && cats.length) { for (var ci = 0; ci < cats.length; ci++) list.push(cats[ci]) } else if (root.querySelector) { var cat = root.querySelector('.xj-cat-overlay'); if (cat) list.push(cat) } } catch (e) { }
+    try { if (typeof catBackImg !== 'undefined' && catBackImg && list.indexOf(catBackImg) < 0) list.push(catBackImg) } catch (e) { }
+    try { if (typeof catFrontImg !== 'undefined' && catFrontImg && list.indexOf(catFrontImg) < 0) list.push(catFrontImg) } catch (e) { }
+    try { if (typeof catOverlayImg !== 'undefined' && catOverlayImg && list.indexOf(catOverlayImg) < 0) list.push(catOverlayImg) } catch (e) { }
     for (var i = 0; i < list.length; i++) {
       var el = list[i]
       if (!el || el === body) continue
@@ -24882,6 +25041,11 @@ window.__xiaojiangDesktopHit = function (x, y) {
   try {
     var el = document.elementFromPoint(x, y)
     if (!el || !el.closest) return false
+    var isSpriteEl = (el === img ||
+      (typeof catBackImg !== 'undefined' && el === catBackImg) ||
+      (typeof catFrontImg !== 'undefined' && el === catFrontImg) ||
+      (el.classList && (el.classList.contains('xj-img') || el.classList.contains('xj-cat-overlay'))))
+    if (isSpriteEl) return Boolean(isXjHit({ clientX: x, clientY: y }))
     return Boolean(el.closest('.xj-root, .xj-menu, .xj-dialog, .xj-audiolist, .xj-rolelist, .xj-custmenu, [role="dialog"]'))
   } catch (err) { return false }
 }

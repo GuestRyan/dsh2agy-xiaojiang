@@ -166,11 +166,15 @@ test('项4 xjCollisionLimits：topMin>0（猫叠层/发夹上凸）时 minY 以 
   lim = ctx.xjCollisionLimits(200, 200, vp)
   assert.equal(lim.minY, 12)
 
-  // 猫叠层 catOverlayImg 挂在 root 之外（body），也要纳入上凸测量
+  // 猫叠层 catOverlayImg / catBackImg / catFrontImg 挂在 root 之外（body），也要纳入上凸测量
   root.children = []
   ctx.catOverlayImg = { _cs: { display: 'block', visibility: 'visible' }, getBoundingClientRect: () => mkRect(385) }
   lim = ctx.xjCollisionLimits(200, 200, vp)
   assert.equal(lim.minY, 17)
+  ctx.catBackImg = { _cs: { display: 'block', visibility: 'visible' }, getBoundingClientRect: () => mkRect(380) }
+  ctx.catFrontImg = { _cs: { display: 'block', visibility: 'visible' }, getBoundingClientRect: () => mkRect(378) }
+  lim = ctx.xjCollisionLimits(200, 200, vp)
+  assert.equal(lim.minY, 24)
 })
 
 function makeHudSandbox() {
@@ -396,6 +400,25 @@ test('项6 移除 prefers-reduced-motion 静态门控；xjTriggerCatSway 改为 
   ctx.root = ctx2Root
   ctx.xjTriggerCatSway()
   assert.equal(rafCount(), 0)
+
+  // 三明治双层 catBackImg + catFrontImg 同频二次跟随并在结算后双双清零
+  const catBack = { style: { transform: '' } }
+  const catFront = { style: { transform: '' } }
+  ctx.root = root
+  ctx.catBackImg = catBack
+  ctx.catFrontImg = catFront
+  ctx.catOverlayImg = catFront
+  ctx.xjTriggerCatSway()
+  step(16)
+  assert.equal(catBack.style.transform, '')
+  assert.equal(catFront.style.transform, '')
+  step(64)
+  assert.equal(catBack.style.transform, catFront.style.transform)
+  assert.ok(/^rotate\(-?\d/.test(catFront.style.transform))
+  guard = 0
+  while (rafCount() > 0 && guard++ < 600) step(16.67)
+  assert.equal(catBack.style.transform, '')
+  assert.equal(catFront.style.transform, '')
 })
 
 test('项7 角色打字多帧动画：无独立 Canvas 叠加，bodyPress=false 时不加 xj-th-press，且停手 900ms 结束', () => {

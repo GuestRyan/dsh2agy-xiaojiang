@@ -12,15 +12,17 @@ import { createSnapshotCoordinator } from '../lib/snapshot-coordinator.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-test('23 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧冗余文件已移除', () => {
+test('25 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧冗余文件已移除', () => {
   const skinDir = path.join(ROOT, 'assets', 'skins')
   const files = fs.readdirSync(skinDir).sort()
   const webps = files.filter((f) => f.endsWith('.webp'))
   const pngs = files.filter((f) => f.endsWith('.png'))
-  assert.equal(webps.length, 23)
+  assert.equal(webps.length, 25)
   assert.equal(pngs.length, 0)
   for (const f of [
     'gemini_cat_overlay.webp',
+    'gemini_cat_back.webp',
+    'gemini_cat_front.webp',
     'default_think.webp',
     'default_chin.webp',
     'default_sad.webp',
@@ -293,6 +295,8 @@ test('xiaojiang-host 提供 /xiaojiang/* 全路由、00–04 音效库、设置�
     assert.equal(ps.overrideUrl, '/xiaojiang/role-image.webp?id=cat_ride_jiang')
     assert.equal(ps.catOverlayActive, true)
     assert.equal(ps.catOverlayUrl, '/xiaojiang/cat-overlay.webp')
+    assert.equal(ps.catBackUrl, '/xiaojiang/cat-back.webp')
+    assert.equal(ps.catFrontUrl, '/xiaojiang/cat-front.webp')
 
     // Built-in 00–04 audio library: 5 preset groups & 10 preset press/release MP3 fragments
     const audio = JSON.parse((await host.invokeRoute({ method: 'GET', url: '/xiaojiang/audio.json' })).bodyText)
@@ -331,6 +335,12 @@ test('xiaojiang-host 提供 /xiaojiang/* 全路由、00–04 音效库、设置�
     assert.equal(catOv.status, 200)
     assert.equal(catOv.headers['content-type'], 'image/webp')
     assert.ok(catOv.bodyBase64.length > 1000)
+    for (const ep of ['/xiaojiang/cat-back.webp', '/xiaojiang/cat-back.png', '/xiaojiang/cat-front.webp', '/xiaojiang/cat-front.png']) {
+      const r = await host.invokeRoute({ method: 'GET', url: ep })
+      assert.equal(r.status, 200, ep)
+      assert.equal(r.headers['content-type'], 'image/webp', ep)
+      assert.ok(r.bodyBase64.length > 1000, ep)
+    }
     for (const frame of ['', 'eat', 'grin', 'wait', 'xd']) {
       const qs = frame ? `?id=yo&frame=${frame}` : '?id=yo'
       const fr = await host.invokeRoute({ method: 'GET', url: `/xiaojiang/role-image.webp${qs}` })
