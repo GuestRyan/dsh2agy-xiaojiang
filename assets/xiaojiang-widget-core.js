@@ -20757,6 +20757,25 @@ function xjExpressionActionButtonsVisible() {
   }
   return false
 }
+function xjDomIsCompacting() {
+  try {
+    var rootEl = document.querySelector('#conversation, [data-testid*="conversation" i], main') || document.body
+    if (!rootEl) return false
+    var nodes = rootEl.querySelectorAll('span, div, p')
+    var start = Math.max(0, nodes.length - 80)
+    for (var i = nodes.length - 1; i >= start; i--) {
+      var el = nodes[i]
+      if (!el || el.childElementCount > 0) continue
+      var t = String(el.textContent || '').trim()
+      if (!t || t.length > 32) continue
+      if (/^compacting(?:\.\.\.|…)?$/i.test(t) || /^正在压缩(?:上下文)?(?:\.\.\.|…)?$/.test(t)) {
+        var r = el.getBoundingClientRect()
+        if (r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight + 120) return true
+      }
+    }
+  } catch (err) {}
+  return false
+}
 function xjExpressionDetect() {
   if (!xjExpressionActive()) {
     xjActiveSubagentCount = 0
@@ -20777,13 +20796,13 @@ function xjExpressionDetect() {
   var isExhausted = Boolean((live && live.quotaExhausted) || (txFresh && xjTranscriptQuotaExhausted))
   var isWaiting = Boolean((live && live.waiting) || (txFresh && xjTranscriptActivity === 'waiting') || xjExpressionMatches(AntigravityW_EXPRESSION_WAIT_SELECTORS) || xjExpressionActionButtonsVisible())
   var isRetrying = Boolean((live && live.hasRetryError) || (txFresh && xjTranscriptIsRetrying))
-  var isFatalErr = Boolean((live && live.hasTerminalError) || (txFresh && xjTranscriptHasError && !xjTranscriptIsRetrying && !xjTranscriptQuotaExhausted))
-  var isCompacting = Boolean((live && live.isCompacting) || (txFresh && xjTranscriptIsCompacting))
+  var isCompacting = Boolean((live && live.isCompacting) || (txFresh && xjTranscriptIsCompacting) || xjDomIsCompacting())
   var isCanceled = Boolean((live && live.isCanceled) || (txFresh && xjTranscriptIsCanceled))
   xjLastTurnCanceled = isCanceled
   var isStreaming = Boolean((live && live.hasResponse && !live.hasActiveTool && !live.hasThinking) || (txFresh && xjTranscriptIsTyping))
   var domStopVisible = xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true })
   var rawRunning = Boolean(xjIsLiveRunning(live) || (txFresh && xjTranscriptActivity === 'running') || domStopVisible)
+  var isFatalErr = Boolean(!rawRunning && !isCompacting && ((live && live.hasTerminalError) || (txFresh && xjTranscriptHasError && !xjTranscriptIsRetrying && !xjTranscriptQuotaExhausted)))
   var shieldRunning = Boolean(
     !rawRunning &&
     !isExhausted &&
@@ -20806,11 +20825,10 @@ function xjExpressionDetect() {
   var hasGenericBg = Boolean(txFresh && (xjTranscriptHasGenericBg || xjTranscriptHasBgWork))
 
   if (isDef) {
-    // 优先级：exhausted > wait > retry > sad > compact > swarm > think > chin(流式) > eat > chin(后台) > idle
+    // 优先级：exhausted > wait > retry > compact > swarm > running(think/chin/eat) > sad(仅终态) > chin(后台) > idle
     if (isExhausted) return 'exhausted'
     if (isWaiting) return 'wait'
     if (isRetrying) return 'retry'
-    if (isFatalErr) return 'sad'
     if (isCompacting) return 'compact'
     if (subCount > 0) return 'swarm'
     if (isRunning) {
@@ -20827,6 +20845,7 @@ function xjExpressionDetect() {
       xjExpression.lastRunningBase = runBase
       return runBase
     }
+    if (isFatalErr) return 'sad'
     if (hasGenericBg) return 'chin'
     return 'idle'
   }
