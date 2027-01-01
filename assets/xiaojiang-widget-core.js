@@ -703,34 +703,56 @@ var css = [
   '.xj-menu-btn span{display:block;width:14px;height:2px;background:#fff;border-radius:1px}',
   '.xj-menu-btn:hover{background:#203170}',
   '.xj-menu-btn-hidden{visibility:hidden;pointer-events:none}',
-  '.xj-menu{position:fixed;width:240px;min-width:240px;max-width:min(264px,calc(100vw - 16px));box-sizing:border-box;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(15,23,42,.12);border-radius:12px;padding:8px 10px;opacity:0;transform:scale(.96) translateY(8px);transform-origin:top right;transition:opacity .18s cubic-bezier(.23,1,.32,1),transform .18s cubic-bezier(.23,1,.32,1);pointer-events:none;z-index:10000;box-shadow:0 10px 28px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.8);color-scheme:light;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}',
-  'html[data-xj-theme="dark"] .xj-menu{background:rgba(24,24,29,.90);border-color:rgba(255,255,255,.12);box-shadow:0 12px 32px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08);color-scheme:dark;color:#e6edf3}',
+  '.xj-menu{position:fixed;width:248px;min-width:248px;max-width:min(272px,calc(100vw - 16px));box-sizing:border-box;background:rgba(241,245,251,.92);-webkit-backdrop-filter:blur(22px) saturate(1.45);backdrop-filter:blur(22px) saturate(1.45);border:1px solid rgba(15,23,42,.12);border-radius:14px;padding:10px;opacity:0;transform:scale(.95) translateY(8px);transform-origin:top right;transition:opacity 180ms cubic-bezier(.23,1,.32,1),transform 220ms cubic-bezier(.23,1,.32,1);pointer-events:none;z-index:10000;box-shadow:0 12px 32px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.85);color-scheme:light;color:#0f172a;font-family:"Google Sans Flex","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}',
+  'html[data-xj-theme="dark"] .xj-menu{background:rgba(14,18,27,.90);border-color:rgba(255,255,255,.12);box-shadow:0 16px 38px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.10);color-scheme:dark;color:#e6edf3}',
   '.xj-menu.xj-menu-open{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}',
-  '.xj-menu-row{display:flex;align-items:center;gap:6px;margin:0 0 6px;color:inherit;font-size:12px;line-height:1.2;white-space:nowrap}',
+  '.xj-menu-row{display:flex;align-items:center;gap:8px;margin:0 0 7px;color:inherit;font-size:12px;line-height:1.25;white-space:nowrap}',
   '.xj-menu-row:last-child{margin-bottom:0}',
-  '.xj-menu-row>span:first-child{flex:0 0 52px;font-size:11.5px;font-weight:500;opacity:.78}',
-  '.xj-menu-val{flex:0 0 36px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;opacity:.82}',
-  '.xj-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}',
-  '.xj-menu-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 8px;border-radius:8px;border:1px solid rgba(15,23,42,.12);background:rgba(15,23,42,.04);color:#334155;font-size:11.5px;font-weight:500;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-  '.xj-menu-pill:hover{background:rgba(15,23,42,.08)}',
-  '.xj-menu-pill.is-on{background:rgba(47,113,227,.14);border-color:rgba(47,113,227,.42);color:#1d4ed8}',
-  '.xj-menu-dot{width:6px;height:6px;border-radius:50%;background:rgba(100,116,139,.45);flex:0 0 auto;transition:background .15s ease,box-shadow .15s ease}',
-  '.xj-menu-pill.is-on .xj-menu-dot{background:#2f71e3;box-shadow:0 0 6px rgba(47,113,227,.6)}',
-  'html[data-xj-theme="dark"] .xj-menu-pill{border-color:rgba(255,255,255,.10);background:rgba(255,255,255,.05);color:#cbd5e1}',
-  'html[data-xj-theme="dark"] .xj-menu-pill:hover{background:rgba(255,255,255,.10)}',
-  'html[data-xj-theme="dark"] .xj-menu-pill.is-on{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.48);color:#93c5fd}',
-  'html[data-xj-theme="dark"] .xj-menu-pill.is-on .xj-menu-dot{background:#60a5fa;box-shadow:0 0 6px rgba(96,165,250,.7)}',
-  '.xj-menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0;padding-top:6px;border-top:1px solid rgba(15,23,42,.10)}',
+  '.xj-menu-row>span:first-child{flex:0 0 52px;font-size:12px;font-weight:550;opacity:.82}',
+  '.xj-menu-val{flex:0 0 36px;text-align:right;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.86}',
+  '.xj-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}',
+  '.xj-menu-pill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(15,23,42,.12);background:rgba(255,255,255,.65);color:#334155;font-size:12px;font-weight:550;cursor:pointer;user-select:none;transition:transform 180ms cubic-bezier(.23,1,.32,1),background-color 180ms ease,border-color 180ms ease,color 180ms ease,box-shadow 180ms ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.xj-menu-pill:hover{transform:translateY(-1px);background:rgba(255,255,255,.92);border-color:rgba(47,113,227,.32);box-shadow:0 4px 12px rgba(15,23,42,.08)}',
+  '.xj-menu-pill:active{transform:scale(.96)}',
+  '.xj-menu-pill:focus-visible{outline:2px solid #2f71e3;outline-offset:2px}',
+  '.xj-menu-pill.is-on{background:rgba(47,113,227,.14);border-color:rgba(47,113,227,.52);color:#1d4ed8;box-shadow:0 0 0 1px rgba(47,113,227,.12) inset,0 4px 12px rgba(47,113,227,.14)}',
+  '.xj-menu-pill.is-on:hover{background:rgba(47,113,227,.20);border-color:rgba(47,113,227,.68)}',
+  '.xj-menu-ico{width:13px;height:13px;flex:0 0 auto;opacity:.7;transition:transform 200ms cubic-bezier(.23,1,.32,1),opacity 180ms ease}',
+  '.xj-menu-pill.is-on .xj-menu-ico{opacity:1;transform:scale(1.06)}',
+  'html[data-xj-theme="dark"] .xj-menu-pill{border-color:rgba(255,255,255,.11);background:rgba(255,255,255,.05);color:#cbd5e1}',
+  'html[data-xj-theme="dark"] .xj-menu-pill:hover{background:rgba(255,255,255,.10);border-color:rgba(147,197,253,.34);box-shadow:0 4px 14px rgba(0,0,0,.28)}',
+  'html[data-xj-theme="dark"] .xj-menu-pill.is-on{background:rgba(96,165,250,.20);border-color:rgba(96,165,250,.56);color:#93c5fd;box-shadow:0 0 0 1px rgba(96,165,250,.18) inset,0 4px 14px rgba(59,130,246,.22)}',
+  'html[data-xj-theme="dark"] .xj-menu-pill.is-on:hover{background:rgba(96,165,250,.26);border-color:rgba(147,197,253,.72)}',
+  'html[data-xj-theme="dark"] .xj-menu-pill:focus-visible{outline-color:#60a5fa}',
+  '.xj-menu-seg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:9px;background:rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.09)}',
+  'html[data-xj-theme="dark"] .xj-menu-seg{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.09)}',
+  '.xj-menu-seg-btn{height:24px;border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;opacity:.72;font-size:11.5px;font-weight:550;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 180ms ease,border-color 180ms ease,color 180ms ease,opacity 180ms ease,box-shadow 180ms ease}',
+  '.xj-menu-seg-btn:hover{opacity:1;background:rgba(15,23,42,.05)}',
+  'html[data-xj-theme="dark"] .xj-menu-seg-btn:hover{background:rgba(255,255,255,.07)}',
+  '.xj-menu-seg-btn:active{transform:scale(.96)}',
+  '.xj-menu-seg-btn.is-on{opacity:1;background:#ffffff;border-color:rgba(47,113,227,.35);color:#1d4ed8;box-shadow:0 2px 6px rgba(15,23,42,.08)}',
+  'html[data-xj-theme="dark"] .xj-menu-seg-btn.is-on{background:rgba(96,165,250,.22);border-color:rgba(96,165,250,.50);color:#dbeafe;box-shadow:0 2px 8px rgba(0,0,0,.28)}',
+  '.xj-menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(15,23,42,.10)}',
   'html[data-xj-theme="dark"] .xj-menu-actions{border-top-color:rgba(255,255,255,.10)}',
-  '.xj-menu .xj-range{flex:1;min-width:0;height:4px;margin:0;accent-color:#2f71e3;cursor:pointer}',
-  'html[data-xj-theme="dark"] .xj-menu .xj-range{accent-color:#60a5fa}',
-  '.xj-menu .xj-rolebtn,.xj-menu .xj-sound,.xj-menu .xj-roleimport{height:27px;padding:0 8px;border-radius:8px;font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;transition:background .15s ease,border-color .15s ease}',
-  '.xj-menu .xj-rolebtn{justify-content:space-between;background:rgba(15,23,42,.04);border:1px solid rgba(15,23,42,.12);color:#1e293b}',
-  '.xj-menu .xj-sound{background:rgba(15,23,42,.04);border:1px solid rgba(15,23,42,.12);color:#1e293b}',
-  '.xj-menu .xj-roleimport{background:#2f71e3;border:1px solid #2f71e3;color:#ffffff}',
-  '.xj-menu .xj-roleimport.xj-btn-ghost{background:rgba(15,23,42,.05);border:1px solid rgba(15,23,42,.12);color:#1e293b}',
+  '.xj-menu .xj-range{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:5px;margin:0;border-radius:999px;background:linear-gradient(to right,#2f71e3 var(--xj-pct,100%),rgba(15,23,42,.14) var(--xj-pct,100%));outline:none;cursor:pointer;transition:filter 160ms ease}',
+  'html[data-xj-theme="dark"] .xj-menu .xj-range{background:linear-gradient(to right,#60a5fa var(--xj-pct,100%),rgba(255,255,255,.16) var(--xj-pct,100%))}',
+  '.xj-menu .xj-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:50%;background:#ffffff;border:2px solid #2f71e3;box-shadow:0 1px 5px rgba(15,23,42,.28);cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 160ms ease}',
+  'html[data-xj-theme="dark"] .xj-menu .xj-range::-webkit-slider-thumb{border-color:#60a5fa;box-shadow:0 0 8px rgba(96,165,250,.45)}',
+  '.xj-menu .xj-range:hover::-webkit-slider-thumb{transform:scale(1.15)}',
+  '.xj-menu .xj-range:active::-webkit-slider-thumb{transform:scale(.95)}',
+  '.xj-menu .xj-rolebtn,.xj-menu .xj-sound,.xj-menu .xj-roleimport{height:30px;padding:0 10px;border-radius:9px;font-size:12px;font-weight:550;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;cursor:pointer;transition:transform 180ms cubic-bezier(.23,1,.32,1),background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,color 180ms ease}',
+  '.xj-menu .xj-rolebtn:hover,.xj-menu .xj-sound:hover,.xj-menu .xj-roleimport:hover{transform:translateY(-1px)}',
+  '.xj-menu .xj-rolebtn:active,.xj-menu .xj-sound:active,.xj-menu .xj-roleimport:active{transform:scale(.96)}',
+  '.xj-menu .xj-rolebtn:focus-visible,.xj-menu .xj-roleimport:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}',
+  '.xj-menu .xj-rolebtn{justify-content:space-between;background:rgba(255,255,255,.72);border:1px solid rgba(15,23,42,.12);color:#0f172a}',
+  '.xj-menu .xj-rolebtn:hover{background:#ffffff;border-color:rgba(47,113,227,.35);box-shadow:0 4px 12px rgba(15,23,42,.08)}',
+  '.xj-menu .xj-sound{background:rgba(255,255,255,.72);border:1px solid rgba(15,23,42,.12);color:#0f172a}',
+  '.xj-menu .xj-roleimport{background:linear-gradient(135deg,#3b82f6,#2563eb);border:1px solid rgba(59,130,246,.85);color:#ffffff;box-shadow:0 4px 12px rgba(37,99,235,.28)}',
+  '.xj-menu .xj-roleimport:hover{box-shadow:0 6px 16px rgba(37,99,235,.40);filter:brightness(1.06)}',
+  '.xj-menu .xj-roleimport.xj-btn-ghost{background:rgba(255,255,255,.68);border:1px solid rgba(15,23,42,.12);color:#0f172a;box-shadow:none}',
+  '.xj-menu .xj-roleimport.xj-btn-ghost:hover{background:#ffffff;border-color:rgba(47,113,227,.35);box-shadow:0 4px 12px rgba(15,23,42,.08);filter:none}',
   'html[data-xj-theme="dark"] .xj-menu .xj-rolebtn,html[data-xj-theme="dark"] .xj-menu .xj-sound,html[data-xj-theme="dark"] .xj-menu .xj-roleimport.xj-btn-ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#e6edf3}',
-  'html[data-xj-theme="dark"] .xj-menu .xj-rolebtn:hover,html[data-xj-theme="dark"] .xj-menu .xj-sound:hover,html[data-xj-theme="dark"] .xj-menu .xj-roleimport.xj-btn-ghost:hover{background:rgba(255,255,255,.12)}',
+  'html[data-xj-theme="dark"] .xj-menu .xj-rolebtn:hover,html[data-xj-theme="dark"] .xj-menu .xj-sound:hover,html[data-xj-theme="dark"] .xj-menu .xj-roleimport.xj-btn-ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(147,197,253,.36);box-shadow:0 4px 14px rgba(0,0,0,.32)}',
   '.xj-menu .xj-ver{display:none !important}',
   '.xj-range{flex:1;min-width:0;accent-color:#203170}',
   'html[data-xj-theme="dark"] .xj-usage-more{color:#93c5fd;border-color:rgba(147,197,253,.45)}',
@@ -2122,26 +2144,45 @@ var opacityValEl = document.createElement('span')
 opacityValEl.className = 'xj-menu-val'
 opacityValEl.textContent = '100%'
 var xjOpacitySaveTimer = 0
+function xjSetRangeTrack(el) {
+  try {
+    if (!el) return
+    var mn = Number(el.min) || 0
+    var mx = Number(el.max) || 1
+    var cur = Number(el.value)
+    var pct = mx > mn ? Math.max(0, Math.min(100, ((cur - mn) / (mx - mn)) * 100)) : 100
+    el.style.setProperty('--xj-pct', pct.toFixed(1) + '%')
+  } catch (err) {}
+}
 function xjSyncOpacityMenuUI() {
   try {
     var v = (typeof xjOpacityVal === 'number' && isFinite(xjOpacityVal)) ? Math.max(0.2, Math.min(1, xjOpacityVal)) : 1
     opacityInput.value = String(Math.round(v * 20) / 20)
     opacityValEl.textContent = Math.round(v * 100) + '%'
+    xjSetRangeTrack(opacityInput)
+    xjSetRangeTrack(scaleInput)
   } catch (err) {}
+}
+function xjCommitOpacity(next) {
+  fetch('/xiaojiang/size.json', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ opacity: next }),
+  }).catch(function () {})
 }
 opacityInput.addEventListener('input', function () {
   var next = Math.round(Math.max(0.2, Math.min(1, Number(opacityInput.value) || 1)) * 20) / 20
   xjOpacityVal = next
   opacityValEl.textContent = Math.round(next * 100) + '%'
+  xjSetRangeTrack(opacityInput)
   try { if (typeof xjEnhanceApplyOpacity === 'function') xjEnhanceApplyOpacity() } catch (err) {}
   clearTimeout(xjOpacitySaveTimer)
-  xjOpacitySaveTimer = setTimeout(function () {
-    fetch('/xiaojiang/size.json', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ opacity: next }),
-    }).catch(function () {})
-  }, 160)
+  xjOpacitySaveTimer = setTimeout(function () { xjCommitOpacity(next) }, 120)
+})
+opacityInput.addEventListener('change', function () {
+  clearTimeout(xjOpacitySaveTimer)
+  var next = Math.round(Math.max(0.2, Math.min(1, Number(opacityInput.value) || 1)) * 20) / 20
+  xjCommitOpacity(next)
 })
 var rowOpacity = menuRow()
 rowOpacity.appendChild(menuLabel('不透明度'))
@@ -2240,15 +2281,13 @@ menuBox.appendChild(rowOpacity)
 // 2x2 紧凑状态药丸网格（严格为设置面板子集：音效、思考气泡、隐藏按钮、音乐律动）
 var rowTogglesGrid = document.createElement('div')
 rowTogglesGrid.className = 'xj-menu-grid'
-function xjMakeMenuPill(text, onClick) {
+function xjMakeMenuPill(text, svgInner, onClick) {
   var btn = document.createElement('button')
   btn.type = 'button'
   btn.className = 'xj-menu-pill'
-  var dot = document.createElement('span')
-  dot.className = 'xj-menu-dot'
+  btn.innerHTML = '<svg class="xj-menu-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + svgInner + '</svg>'
   var lbl = document.createElement('span')
   lbl.textContent = text
-  btn.appendChild(dot)
   btn.appendChild(lbl)
   btn._lbl = lbl
   btn.addEventListener('click', function (e) {
@@ -2257,10 +2296,10 @@ function xjMakeMenuPill(text, onClick) {
   })
   return btn
 }
-var pillSound = xjMakeMenuPill('音效', function () { setSoundOn(!(soundOn !== false)); xjSyncMenuPills() })
-var pillBubble = xjMakeMenuPill('思考气泡', function () { setBubbleOn(!bubbleOn); xjSyncMenuPills() })
-var pillHideBtn = xjMakeMenuPill('隐藏按钮', function () { setMenuBtnHide(!menuBtnHide); xjSyncMenuPills() })
-var pillRhythm = xjMakeMenuPill('音乐律动', function () {
+var pillSound = xjMakeMenuPill('音效', '<path d="M2.5 6.2h2.4l3.1-2.7v9L4.9 9.8H2.5z"/><path d="M10.8 5.6a3.4 3.4 0 0 1 0 4.8"/><path d="M12.7 3.8a6 6 0 0 1 0 8.4"/>', function () { setSoundOn(!(soundOn !== false)); xjSyncMenuPills() })
+var pillBubble = xjMakeMenuPill('思考气泡', '<path d="M3 4.2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-2.8 2.2V11.2H5a2 2 0 0 1-2-2z"/>', function () { setBubbleOn(!bubbleOn); xjSyncMenuPills() })
+var pillHideBtn = xjMakeMenuPill('隐藏按钮', '<path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4z"/><circle cx="8" cy="8" r="1.8"/>', function () { setMenuBtnHide(!menuBtnHide); xjSyncMenuPills() })
+var pillRhythm = xjMakeMenuPill('音乐律动', '<path d="M6.5 11.8V4.2l6-1.2v7.6"/><circle cx="4.8" cy="11.8" r="1.7"/><circle cx="10.8" cy="10.6" r="1.7"/>', function () {
   var curOn = Boolean(window.__xjRhythmCfg && window.__xjRhythmCfg.audioBeat)
   fetch('/xiaojiang/rhythm-config.json', {
     method: 'PUT',
@@ -2341,20 +2380,30 @@ var rowUnit = menuRow()
 var unitToggleBtn = document.createElement('button')
 unitToggleBtn.type = 'button'
 unitToggleBtn.className = 'xj-sound'
-unitToggleBtn.style.padding = '3px 8px'
 unitToggleBtn.textContent = '词元（默认）'
-unitToggleBtn.title = '切换词元单位：词元（默认） / K/M/B toks'
+var unitSeg = document.createElement('div')
+unitSeg.className = 'xj-menu-seg'
+var unitBtnZh = document.createElement('button')
+unitBtnZh.type = 'button'
+unitBtnZh.className = 'xj-menu-seg-btn'
+unitBtnZh.textContent = '词元'
+var unitBtnEn = document.createElement('button')
+unitBtnEn.type = 'button'
+unitBtnEn.className = 'xj-menu-seg-btn'
+unitBtnEn.textContent = 'K/M/B'
+unitSeg.appendChild(unitBtnZh)
+unitSeg.appendChild(unitBtnEn)
 function xjSyncUnitBtn() {
   try {
     var u = (typeof state !== 'undefined' && state && state.tokenUnit === 'en') ? 'en' : 'zh'
     unitToggleBtn.textContent = u === 'en' ? 'K/M/B toks' : '词元（默认）'
+    unitBtnZh.classList.toggle('is-on', u !== 'en')
+    unitBtnEn.classList.toggle('is-on', u === 'en')
   } catch (err) {}
 }
-unitToggleBtn.addEventListener('click', function (e) {
-  e.stopPropagation()
-  var cur = (typeof state !== 'undefined' && state && state.tokenUnit === 'en') ? 'en' : 'zh'
-  var next = cur === 'en' ? 'zh' : 'en'
-  unitToggleBtn.disabled = true
+function xjSelectTokenUnit(next) {
+  unitBtnZh.disabled = true
+  unitBtnEn.disabled = true
   fetch('/xiaojiang/agy-config.json', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -2369,10 +2418,12 @@ unitToggleBtn.addEventListener('click', function (e) {
       else setTimeout(function () { refresh(true) }, 350)
     })
     .catch(function () {})
-    .finally(function () { unitToggleBtn.disabled = false })
-})
+    .finally(function () { unitBtnZh.disabled = false; unitBtnEn.disabled = false })
+}
+unitBtnZh.addEventListener('click', function (e) { e.stopPropagation(); xjSelectTokenUnit('zh') })
+unitBtnEn.addEventListener('click', function (e) { e.stopPropagation(); xjSelectTokenUnit('en') })
 rowUnit.appendChild(menuLabel('词元单位'))
-rowUnit.appendChild(unitToggleBtn)
+rowUnit.appendChild(unitSeg)
 menuBox.appendChild(rowUnit)
 var rowLinkedSkin = menuRow()
 var linkedSkinToggleBtn = document.createElement('button')
@@ -19905,6 +19956,7 @@ function setScale(v) {
   scaleInput.value = String(next)
   scaleNumber.value = String(scaleToDisplay(next))
   try { if (typeof scaleValEl !== 'undefined' && scaleValEl) scaleValEl.textContent = String(scaleToDisplay(next)) + '%' } catch (err) {}
+  try { if (typeof xjSetRangeTrack === 'function') xjSetRangeTrack(scaleInput) } catch (err) {}
   saveConfig()
   // keep the corner fixed while resizing; the position correction applies
   // instantly because the caller disables the transition for the whole drag
