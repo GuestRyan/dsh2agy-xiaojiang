@@ -285,9 +285,21 @@
     const guideOkBtn = document.getElementById('xj-desktop-guide-ok');
     let hostAnchor = null;
     let lastAnchorAt = 0;
+    let isDraggingDesktop = false;
     let returnNear = false;
     let returnHoldTimer = 0;
     let returningHome = false;
+
+    function renderReturnDot() {
+      if (!returnDot) return;
+      if (!isDraggingDesktop || returningHome || !hostAnchor || typeof hostAnchor.x !== 'number' || typeof hostAnchor.y !== 'number') {
+        returnDot.hidden = true;
+        return;
+      }
+      returnDot.style.left = hostAnchor.x + 'px';
+      returnDot.style.top = hostAnchor.y + 'px';
+      returnDot.hidden = false;
+    }
 
     function clearReturnHold() {
       returnNear = false;
@@ -299,6 +311,7 @@
     async function triggerReturnHome() {
       if (returningHome) return;
       returningHome = true;
+      isDraggingDesktop = false;
       clearReturnHold();
       if (returnDot) returnDot.hidden = true;
       if (guideEl) guideEl.hidden = true;
@@ -326,33 +339,32 @@
       } catch {
         hostAnchor = null;
       }
+      renderReturnDot();
     }
 
     window.__XJ_DESKTOP_SET_DRAGGING__ = function (on) {
-      try { invoke('set_dragging', { dragging: Boolean(on) }).catch(() => {}); } catch {}
-      if (on) {
+      isDraggingDesktop = Boolean(on);
+      try { invoke('set_dragging', { dragging: isDraggingDesktop }).catch(() => {}); } catch {}
+      if (isDraggingDesktop) {
         refreshHostAnchor(true);
       } else {
         clearReturnHold();
-        if (returnDot) returnDot.hidden = true;
+        renderReturnDot();
       }
     };
 
     window.__XJ_DESKTOP_DRAG_MOVE__ = function (rect) {
       if (returningHome || !rect) return;
+      isDraggingDesktop = true;
       refreshHostAnchor(false);
       if (!hostAnchor || typeof hostAnchor.x !== 'number' || typeof hostAnchor.y !== 'number') {
         clearReturnHold();
-        if (returnDot) returnDot.hidden = true;
+        renderReturnDot();
         return;
       }
       const ax = hostAnchor.x;
       const ay = hostAnchor.y;
-      if (returnDot) {
-        returnDot.style.left = ax + 'px';
-        returnDot.style.top = ay + 'px';
-        returnDot.hidden = false;
-      }
+      renderReturnDot();
       const cx = rect.left + rect.width / 2;
       const cy = rect.bottom;
       const inside = Math.hypot(cx - ax, cy - ay) <= 90;
@@ -423,7 +435,7 @@
     await listen('xj-monitor-crossed', (ev) => {
       const p = ev && ev.payload;
       if (p && typeof window.__xiaojiangDesktopCrossMonitor === 'function') {
-        try { window.__xiaojiangDesktopCrossMonitor(p.x, p.y); } catch {}
+        try { window.__xiaojiangDesktopCrossMonitor(p.x, p.y, p.width, p.height); } catch {}
       }
       refreshHostAnchor(true);
     });

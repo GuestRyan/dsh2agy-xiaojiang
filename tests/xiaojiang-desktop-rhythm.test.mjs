@@ -5,6 +5,7 @@ import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import vm from 'node:vm'
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createXiaojiangHost } from '../lib/xiaojiang-host.mjs'
 import { createDesktopManager } from '../lib/xiaojiang-desktop-manager.mjs'
@@ -286,5 +287,75 @@ test('SSE /xiaojiang/rhythm-stream 实时接收 POST /xiaojiang/rhythm-frame 广
   } finally {
     if (server) await new Promise((r) => server.close(r))
     fs.rmSync(tmp, { recursive: true, force: true })
+  }
+})
+
+test('跨屏异形 DPI 防瞬移：Rust 使用目标屏真实 scale_factor 并下发逻辑视口，前端拖拽态屏蔽 resize 与旧屏指针回弹', () => {
+  const monSrc = fs.readFileSync(path.join(ROOT, 'desktop-tauri', 'src', 'monitor.rs'), 'utf8')
+  assert.ok(monSrc.includes('GetDpiForMonitor'), 'monitor.rs must query per-monitor DPI via GetDpiForMonitor')
+  assert.ok(monSrc.includes('pub scale_factor: f64'), 'MonitorRect must expose per-monitor scale_factor')
+
+  const libSrc = fs.readFileSync(path.join(ROOT, 'desktop-tauri', 'src', 'lib.rs'), 'utf8')
+  assert.ok(libSrc.includes('struct CrossMonitorPayload'), 'lib.rs must emit CrossMonitorPayload with target viewport')
+  assert.ok(libSrc.includes('target_m.scale_factor'), 'cross-monitor math must use target_m.scale_factor instead of stale window scale')
+  assert.ok(libSrc.includes('WM_DPICHANGED'), 'apply_monitor_workarea must re-assert physical rect after cross-DPI move')
+
+  const uiSrc = fs.readFileSync(path.join(ROOT, 'desktop-tauri', 'ui', 'index.html'), 'utf8')
+  assert.ok(uiSrc.includes('__xiaojiangDesktopCrossMonitor(p.x, p.y, p.width, p.height)'), 'index.html must forward target viewport dimensions')
+
+  const coreSrc = fs.readFileSync(path.join(ROOT, 'assets', 'xiaojiang-widget-core.js'), 'utf8')
+  assert.ok(coreSrc.includes('window.__xiaojiangDesktopCrossMonitor = function (nx, ny, vw, vh)'), 'widget-core must accept target monitor viewport')
+  assert.ok(coreSrc.includes('drag.crossGuardUntil'), 'widget-core must guard stale old-monitor pointermove jumps after cross')
+  assert.ok(
+    /window\.addEventListener\('resize',\s*function\s*\(\)\s*\{\s*if\s*\(drag\s*&&\s*drag\.active\)/.test(coreSrc),
+    'resize handler must not call settle()/applyAnchorPos() while dragging'
+  )
+})
+
+test('拖回 Antigravity 锚点：按进程名 antigravity.exe 识别宿主窗口（兼容截断标题）并在拖动开始即显示蓝点', () => {
+  const monSrc = fs.readFileSync(path.join(ROOT, 'desktop-tauri', 'src', 'monitor.rs'), 'utf8')
+  assert.ok(monSrc.includes('QueryFullProcessImageNameW'), 'monitor.rs must resolve process executable name')
+  assert.ok(monSrc.includes('exe == "antigravity.exe"'), 'monitor.rs must match antigravity.exe directly')
+  assert.ok(monSrc.includes('antigr...'), 'monitor.rs must also tolerate truncated Antigr... title')
+  assert.ok(monSrc.includes('xiaojiang'), 'monitor.rs must exclude Xiaojiang window itself')
+
+  const libSrc = fs.readFileSync(path.join(ROOT, 'desktop-tauri', 'src', 'lib.rs'), 'utf8')
+  assert.ok(libSrc.includes('fn get_host_anchor'), 'lib.rs must expose get_host_anchor')
+  assert.ok(libSrc.includes('mon_scale'), 'get_host_anchor must project using current monitor scale_factor')
+
+  const uiSrc = fs.readFileSync(path.join(ROOT, 'desktop-tauri', 'ui', 'index.html'), 'utf8')
+  assert.ok(uiSrc.includes('function renderReturnDot()'), 'index.html must render return dot immediately after anchor resolves')
+  assert.ok(uiSrc.includes("action: 'return'"), 'index.html must trigger return action after 500ms hold')
+})
+
+test('打字动画 4 帧透明背景一致性校验（无白毛半透明杂边、四角全透明、尺寸一致）', () => {
+  const pyCheck = `
+from PIL import Image
+import json, os, sys
+base = sys.argv[1]
+frames = ['default_typing.webp', 'default_typing_1.webp', 'default_typing_2.webp', 'default_typing_3.webp']
+out = {}
+for fn in frames:
+    im = Image.open(os.path.join(base, fn)).convert('RGBA')
+    w, h = im.size
+    px = im.load()
+    corners = [px[0,0][3], px[w-1,0][3], px[0,h-1][3], px[w-1,h-1][3]]
+    semi_white = 0
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if 0 < a < 180 and r > 200 and g > 200 and b > 200:
+                semi_white += 1
+    out[fn] = {'w': w, 'h': h, 'corners': corners, 'semi_white': semi_white}
+print(json.dumps(out))
+`
+  const skinDir = path.join(ROOT, 'assets', 'skins')
+  const raw = execFileSync('python', ['-c', pyCheck, skinDir], { encoding: 'utf8', windowsHide: true })
+  const report = JSON.parse(raw.trim())
+  for (const [fn, info] of Object.entries(report)) {
+    assert.equal(info.w, 610, `${fn} width must be 610`)
+    assert.equal(info.h, 610, `${fn} height must be 610`)
+    assert.deepEqual(info.corners, [0, 0, 0, 0], `${fn} corners must be fully transparent`)
+    assert.ok(info.semi_white <= 120, `${fn} has white fringe regression: semi_white=${info.semi_white}`)
   }
 })

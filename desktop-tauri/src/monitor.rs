@@ -11,6 +11,7 @@ pub struct MonitorRect {
     pub work_top: i32,
     pub work_right: i32,
     pub work_bottom: i32,
+    pub scale_factor: f64,
     pub primary: bool,
 }
 
@@ -23,13 +24,18 @@ pub struct HostAnchor {
 #[cfg(windows)]
 mod imp {
     use super::*;
-    use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
+    use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, POINT, RECT};
     use windows::Win32::Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO};
-    use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetCursorPos, GetWindowRect, GetWindowTextLengthW, GetWindowTextW, IsIconic,
-        IsWindowVisible,
+    use windows::Win32::System::Threading::{
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_FORMAT,
+        PROCESS_QUERY_LIMITED_INFORMATION,
     };
-    use windows::core::BOOL;
+    use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        EnumWindows, GetCursorPos, GetWindowRect, GetWindowTextLengthW, GetWindowTextW,
+        GetWindowThreadProcessId, IsIconic, IsWindowVisible,
+    };
+    use windows::core::{BOOL, PWSTR};
 
     unsafe extern "system" fn enum_proc(
         monitor: HMONITOR,
@@ -46,6 +52,15 @@ mod imp {
             let r = info.rcMonitor;
             let w = info.rcWork;
             let primary = (info.dwFlags & 1) != 0;
+            let mut dpi_x: u32 = 96;
+            let mut dpi_y: u32 = 96;
+            let scale_factor = if GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut dpi_x, &mut dpi_y).is_ok()
+                && dpi_x >= 48
+            {
+                (dpi_x as f64) / 96.0
+            } else {
+                1.0
+            };
             out.push(MonitorRect {
                 index: out.len(),
                 left: r.left,
@@ -56,6 +71,7 @@ mod imp {
                 work_top: w.top,
                 work_right: w.right,
                 work_bottom: w.bottom,
+                scale_factor,
                 primary,
             });
         }
@@ -87,21 +103,56 @@ mod imp {
         anchor: Option<HostAnchor>,
     }
 
+    unsafe fn process_exe_basename(hwnd: HWND) -> Option<String> {
+        let mut pid: u32 = 0;
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        if pid == 0 {
+            return None;
+        }
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+        let mut buf = vec![0u16; 512];
+        let mut len = buf.len() as u32;
+        let ok = QueryFullProcessImageNameW(
+            handle,
+            PROCESS_NAME_FORMAT(0),
+            PWSTR(buf.as_mut_ptr()),
+            &mut len,
+        )
+        .is_ok();
+        let _ = CloseHandle(handle);
+        if !ok || len == 0 {
+            return None;
+        }
+        let full = String::from_utf16_lossy(&buf[..len as usize]);
+        let base = full.rsplit(['\\', '/']).next().unwrap_or(&full);
+        Some(base.to_ascii_lowercase())
+    }
+
     unsafe extern "system" fn enum_host_proc(hwnd: HWND, data: LPARAM) -> BOOL {
         if !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() {
             return BOOL(1);
         }
+        let exe = process_exe_basename(hwnd).unwrap_or_default();
+        if exe.contains("xiaojiang") {
+            return BOOL(1);
+        }
+        let mut title = String::new();
         let len = GetWindowTextLengthW(hwnd);
-        if len <= 0 || len > 512 {
+        if len > 0 && len <= 512 {
+            let mut buf = vec![0u16; (len as usize) + 1];
+            let n = GetWindowTextW(hwnd, &mut buf);
+            if n > 0 {
+                title = String::from_utf16_lossy(&buf[..n as usize]);
+            }
+        }
+        let title_lower = title.to_ascii_lowercase();
+        if title_lower.contains("xiaojiang") {
             return BOOL(1);
         }
-        let mut buf = vec![0u16; (len as usize) + 1];
-        let n = GetWindowTextW(hwnd, &mut buf);
-        if n <= 0 {
-            return BOOL(1);
-        }
-        let title = String::from_utf16_lossy(&buf[..n as usize]);
-        if !title.contains("Antigravity") || title.contains("Xiaojiang") {
+        let is_antigravity = exe == "antigravity.exe"
+            || title_lower.contains("antigravity")
+            || title_lower.ends_with("antigr...");
+        if !is_antigravity {
             return BOOL(1);
         }
         let mut r = RECT::default();

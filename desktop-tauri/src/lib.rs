@@ -157,6 +157,15 @@ struct CursorPayload {
     inside: bool,
 }
 
+#[derive(Serialize, Clone)]
+struct CrossMonitorPayload {
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+    scale_factor: f64,
+}
+
 #[tauri::command]
 fn get_bootstrap(state: State<'_, DesktopState>) -> BootstrapInfo {
     BootstrapInfo {
@@ -201,6 +210,13 @@ fn apply_monitor_workarea(window: &tauri::WebviewWindow, m: &MonitorRect) -> Res
     window
         .set_size(PhysicalSize::new(w, h))
         .map_err(|e| e.to_string())?;
+    // Cross-DPI move triggers WM_DPICHANGED which may rescale the first size; re-assert exact physical rect.
+    if let (Ok(pos), Ok(sz)) = (window.outer_position(), window.outer_size()) {
+        if pos.x != m.work_left || pos.y != m.work_top || sz.width != w || sz.height != h {
+            let _ = window.set_position(PhysicalPosition::new(m.work_left, m.work_top));
+            let _ = window.set_size(PhysicalSize::new(w, h));
+        }
+    }
     Ok(())
 }
 
@@ -240,8 +256,15 @@ fn get_host_anchor(window: tauri::WebviewWindow) -> Option<LogicalAnchor> {
     let raw = monitor::find_host_anchor()?;
     let pos = window.outer_position().ok()?;
     let size = window.outer_size().ok()?;
-    let scale = window.scale_factor().ok().unwrap_or(1.0);
-    let safe_scale = if scale > 0.1 { scale } else { 1.0 };
+    let monitors = monitor::list_monitors();
+    let cx = pos.x + (size.width as i32) / 2;
+    let cy = pos.y + (size.height as i32) / 2;
+    let mon_scale = monitors
+        .iter()
+        .find(|m| cx >= m.left && cx < m.right && cy >= m.top && cy < m.bottom)
+        .map(|m| m.scale_factor)
+        .unwrap_or_else(|| window.scale_factor().ok().unwrap_or(1.0));
+    let safe_scale = if mon_scale > 0.1 { mon_scale } else { 1.0 };
     let dx = raw.x - pos.x;
     let dy = raw.y - pos.y;
     if dx < 0 || dy < 0 || dx > size.width as i32 || dy > size.height as i32 {
@@ -360,16 +383,23 @@ fn run_desktop(cfg: CliConfig) {
                                         cx >= m.left && cx < m.right && cy >= m.top && cy < m.bottom
                                     }) {
                                         if apply_monitor_workarea(&win, target_m).is_ok() {
-                                            let new_scale = win.scale_factor().ok().unwrap_or(scale);
-                                            let safe_new_scale = if new_scale > 0.1 { new_scale } else { 1.0 };
+                                            let safe_new_scale = if target_m.scale_factor > 0.1 {
+                                                target_m.scale_factor
+                                            } else {
+                                                1.0
+                                            };
                                             let nx = ((cx - target_m.work_left) as f64) / safe_new_scale;
                                             let ny = ((cy - target_m.work_top) as f64) / safe_new_scale;
+                                            let work_w = ((target_m.work_right - target_m.work_left).max(440) as f64) / safe_new_scale;
+                                            let work_h = ((target_m.work_bottom - target_m.work_top).max(460) as f64) / safe_new_scale;
                                             let _ = h_cursor.emit(
                                                 "xj-monitor-crossed",
-                                                CursorPayload {
+                                                CrossMonitorPayload {
                                                     x: nx,
                                                     y: ny,
-                                                    inside: true,
+                                                    width: work_w,
+                                                    height: work_h,
+                                                    scale_factor: safe_new_scale,
                                                 },
                                             );
                                             last_x = cx;

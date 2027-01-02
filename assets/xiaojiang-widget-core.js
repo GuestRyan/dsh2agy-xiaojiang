@@ -23599,12 +23599,16 @@ function xjCheckCornerDesktopDrag(e, vp) {
     }).catch(function () {})
   }, 500)
 }
-window.__xiaojiangDesktopCrossMonitor = function (nx, ny) {
+window.__xiaojiangDesktopCrossMonitor = function (nx, ny, vw, vh) {
   try {
     if (!drag || !drag.active || !isFinite(Number(nx)) || !isFinite(Number(ny))) return
     var gripX = drag.startX - drag.origLeft
     var gripY = drag.startY - drag.origTop
-    var vp = viewport()
+    var curVp = viewport()
+    var vp = {
+      w: (isFinite(Number(vw)) && Number(vw) >= 320) ? Number(vw) : curVp.w,
+      h: (isFinite(Number(vh)) && Number(vh) >= 320) ? Number(vh) : curVp.h,
+    }
     drag.vp = vp
     var r = root.getBoundingClientRect()
     if (r && r.width > 0) { drag.w = r.width; drag.h = r.height }
@@ -23614,11 +23618,17 @@ window.__xiaojiangDesktopCrossMonitor = function (nx, ny) {
     drag.startY = Number(ny)
     drag.origLeft = state.left
     drag.origTop = state.top
+    drag.crossGuardUntil = Date.now() + 140
     express()
   } catch (err) {}
 }
 function onDocPointerMove(e) {
   if (!drag || !drag.active) return
+  if (drag.crossGuardUntil && Date.now() < drag.crossGuardUntil) {
+    if (Math.abs(e.clientX - drag.startX) > 260 || Math.abs(e.clientY - drag.startY) > 260) {
+      return
+    }
+  }
   var dx = e.clientX - drag.startX
   var dy = e.clientY - drag.startY
   if (dx * dx + dy * dy >= CLICK_SQ) {
@@ -23969,6 +23979,14 @@ function applyAnchorPos() {
   } catch (err) { return false }
 }
 window.addEventListener('resize', function () {
+  if (drag && drag.active) {
+    try {
+      if (!(drag.crossGuardUntil && Date.now() < drag.crossGuardUntil)) {
+        drag.vp = viewport()
+      }
+    } catch (err) {}
+    return
+  }
   try { if (typeof xjSyncSpriteCenter === 'function') xjSyncSpriteCenter() } catch (err) {}
   if (state.h === null && state.v === null && applyAnchorPos()) return
   settle()
