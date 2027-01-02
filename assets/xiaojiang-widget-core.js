@@ -23541,6 +23541,48 @@ function onDocPointerDown(e) {
   document.addEventListener('pointermove', onDocPointerMove, true)
   document.addEventListener('pointerup', onDocPointerUp, true)
   document.addEventListener('pointercancel', onDocPointerCancel, true)
+  if (!window.__XJ_DESKTOP_MODE__) xjStartDesktopLongPress(e, rect, vp)
+}
+var xjLongPressRevealTimer = 0
+var xjLongPressTimer = 0
+var xjLongPressAnim = null
+function xjCancelDesktopLongPress() {
+  if (xjLongPressRevealTimer) { clearTimeout(xjLongPressRevealTimer); xjLongPressRevealTimer = 0 }
+  if (xjLongPressTimer) { clearTimeout(xjLongPressTimer); xjLongPressTimer = 0 }
+  if (xjLongPressAnim) { try { xjLongPressAnim.cancel() } catch (err) {} xjLongPressAnim = null }
+  if (!xjCornerHoldZone && xjCornerHintEl) xjCornerHintEl.style.display = 'none'
+}
+function xjStartDesktopLongPress(e, rect, vp) {
+  xjCancelDesktopLongPress()
+  if (window.__XJ_DESKTOP_MODE__ || !rect || !vp) return
+  xjLongPressRevealTimer = setTimeout(function () {
+    xjLongPressRevealTimer = 0
+    if (!drag || !drag.active || drag.moved || window.__XJ_DESKTOP_MODE__) return
+    var el = xjEnsureCornerHint()
+    if (el) {
+      el.firstChild && (el.firstChild.nodeValue = '继续按住进入桌面')
+      var cx = rect.left + rect.width / 2
+      el.style.left = Math.max(90, Math.min(vp.w - 90, cx)) + 'px'
+      el.style.top = Math.max(52, rect.top - 10) + 'px'
+      el.style.display = 'block'
+      try {
+        if (xjCornerBarEl && xjCornerBarEl.animate) {
+          xjLongPressAnim = xjCornerBarEl.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 380, fill: 'forwards' })
+        }
+      } catch (err) {}
+    }
+  }, 120)
+  xjLongPressTimer = setTimeout(function () {
+    xjLongPressTimer = 0
+    if (!drag || !drag.active || drag.moved || window.__XJ_DESKTOP_MODE__) { xjCancelDesktopLongPress(); return }
+    xjCancelDesktopLongPress()
+    try { endDrag(e, false, true) } catch (err) {}
+    fetch('/xiaojiang/desktop-action.json', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'enter', handoff: true, trigger: 'longpress' }),
+    }).catch(function () {})
+  }, 500)
 }
 var xjCornerHoldTimer = 0
 var xjCornerHoldZone = ''
@@ -23579,6 +23621,7 @@ function xjCheckCornerDesktopDrag(e, vp) {
   if (!zone) return
   var el = xjEnsureCornerHint()
   if (el) {
+    el.firstChild && (el.firstChild.nodeValue = '保持 0.5 秒进入桌面')
     el.style.left = Math.max(90, Math.min(vp.w - 90, e.clientX)) + 'px'
     el.style.top = Math.max(56, e.clientY - 18) + 'px'
     el.style.display = 'block'
@@ -23632,6 +23675,7 @@ function onDocPointerMove(e) {
   var dx = e.clientX - drag.startX
   var dy = e.clientY - drag.startY
   if (dx * dx + dy * dy >= CLICK_SQ) {
+    xjCancelDesktopLongPress()
     if (!drag.moved && window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_SET_DRAGGING__ === 'function') {
       window.__XJ_DESKTOP_SET_DRAGGING__(true)
     }
@@ -23873,6 +23917,7 @@ try { applyMenuBtnHideUI() } catch (err) {}
 function endDrag(e, clickAllowed, cancelled) {
   if (!drag || !drag.active) return
   drag.active = false
+  xjCancelDesktopLongPress()
   xjResetCornerHold()
   if (window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_SET_DRAGGING__ === 'function') {
     window.__XJ_DESKTOP_SET_DRAGGING__(false)
