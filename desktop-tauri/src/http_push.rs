@@ -16,7 +16,10 @@ impl LoopbackEndpoint {
         let rest = trimmed
             .strip_prefix("http://")
             .ok_or_else(|| "endpoint must start with http://".to_string())?;
-        let authority = rest.split('/').next().unwrap_or("");
+        let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+        if authority.contains('@') {
+            return Err("userinfo is not allowed in endpoint".to_string());
+        }
         let (host_raw, port_str) = authority
             .rsplit_once(':')
             .ok_or_else(|| "endpoint missing port".to_string())?;
@@ -41,8 +44,11 @@ impl LoopbackEndpoint {
     }
 
     pub fn post_json(&self, path: &str, token: &str, json_body: &str) -> Result<u16, String> {
-        if !path.starts_with('/') {
-            return Err("path must start with '/'".to_string());
+        if !path.starts_with('/') || path.contains('\r') || path.contains('\n') {
+            return Err("invalid path".to_string());
+        }
+        if token.contains('\r') || token.contains('\n') {
+            return Err("invalid token".to_string());
         }
         let mut stream = TcpStream::connect_timeout(&self.addr, Duration::from_millis(600))
             .map_err(|e| format!("connect failed: {e}"))?;
@@ -76,11 +82,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn rejects_non_loopback_endpoints() {
+    fn rejects_non_loopback_and_malformed_endpoints() {
         assert!(LoopbackEndpoint::parse("http://127.0.0.1:4321").is_ok());
         assert!(LoopbackEndpoint::parse("http://localhost:4321/").is_ok());
+        assert!(LoopbackEndpoint::parse("http://127.0.0.1:4321?x=1").is_ok());
         assert!(LoopbackEndpoint::parse("http://example.com:80").is_err());
         assert!(LoopbackEndpoint::parse("https://127.0.0.1:4321").is_err());
         assert!(LoopbackEndpoint::parse("http://127.0.0.1:0").is_err());
+        assert!(LoopbackEndpoint::parse("http://user@127.0.0.1:4321").is_err());
+        assert!(LoopbackEndpoint::parse("http://127.0.0.1:4321@evil.com:80").is_err());
+    }
+
+    #[test]
+    fn rejects_crlf_in_path_or_token() {
+        let ep = LoopbackEndpoint::parse("http://127.0.0.1:4321").unwrap();
+        assert!(ep.post_json("no-slash", "tok", "{}").is_err());
+        assert!(ep.post_json("/ok\r\nX-Bad: 1", "tok", "{}").is_err());
+        assert!(ep.post_json("/ok", "tok\r\nX-Bad: 1", "{}").is_err());
     }
 }

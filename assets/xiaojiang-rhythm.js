@@ -12,7 +12,7 @@
   function createXiaojiangTempo() {
     const Score = (() => {
       function pace(period) {
-        return period > 60000 / 54 ? 0.5 : period <= 60000 / 176 ? 2 : 1;
+        return period > 60000 / 52 ? 0.5 : period <= 60000 / 176 ? 2 : 1;
       }
       function grid(b) {
         const multiple = pace(b.firstPeriod ?? b.period);
@@ -169,7 +169,7 @@
         if (p && lowWeights > 0.25) {
           const bestBpm = 1800 / p;
           const halfLag = 2 * p;
-          if (bestBpm >= 116 && bestBpm / 2 >= 54 && size >= halfLag * 5.2 && 4 * halfLag < corr.length - 1) {
+          if (bestBpm >= 108 && bestBpm / 2 >= 54 && size >= halfLag * 5.2 && 4 * halfLag < corr.length - 1) {
             const ha = sample(halfLag), hb = sample(2 * halfLag), hc = sample(3 * halfLag), hd = sample(4 * halfLag);
             const halfRec = ha * 0.31 + hb * 0.27 + hc * 0.17 + hd * 0.25;
             const low1 = sampleFrom(lowCorr, p);
@@ -569,7 +569,7 @@
         if (!locked || now - start < 900 || n < 5) return;
         const a = events[n - 4], b = events[n - 3], c = events[n - 2], d = events[n - 1];
         const p = (d.t - a.t) / 3, ratio = p / period;
-        if (p < 317 || p > 920 || Math.abs(ratio - 1) < 0.068) return;
+        if (p < 317 || p > 1150 || Math.abs(ratio - 1) < 0.068) return;
         if (Math.abs(b.t - a.t - p) > 38 || Math.abs(c.t - a.t - 2 * p) > 38) return;
         if (Math.min(a.power, b.power, c.power, d.power) < 0.25 * Math.max(a.power, b.power, c.power, d.power)) return;
         const distance = t => Math.abs((t - zero) / period - Math.round((t - zero) / period));
@@ -605,7 +605,7 @@
         if (locked) anchors.push({ t: zero });
         let best = 0, rootTime = 0, p = 0;
         const span = a[n - 1].t - a[0].t;
-        for (let bpm = 66; bpm <= 186; bpm++) {
+        for (let bpm = 54; bpm <= 186; bpm++) {
           const step = 60000 / bpm, slots = 1 + span / step;
           if (slots < 3.7) continue;
           const prior = 1 - 0.075 * Math.abs(Math.log2(bpm / 118));
@@ -621,7 +621,7 @@
             if (matched < 4) continue;
             const delta = (anchor.t - zero) / step;
             const phaseFit = keep > 1 && Math.abs(delta - Math.round(delta)) > 0.20 ? 0.67 : 1;
-            const pair = step < 460 && Math.min(odd, sum - odd) < sum * 0.38 ? 0.62 : 1;
+            const pair = step < 600 && Math.min(odd, sum - odd) < sum * 0.38 ? 0.62 : 1;
             const score = pair * (sum + side * 0.15) / Math.pow(slots, 0.61) * prior * keep * phaseFit;
             if (score > best) { best = score; rootTime = anchor.t; p = step; }
           }
@@ -652,7 +652,7 @@
         if (!locked && p < 455 && count < 7) return null;
         if (rms > 24 && precision < 0.56 && density < 0.88) return null;
         if (!locked && rms > 18 && density < 0.90) return null;
-        if (p < 315 || p > 925 || now - rootTime - latest * p > 1.7 * p || rms > Math.min(34, p * 0.072)) return null;
+        if (p < 315 || p > 1150 || now - rootTime - latest * p > 1.7 * p || rms > Math.min(34, p * 0.072)) return null;
         return { p, root: rootTime + latest * p, q: Math.min(1, (density * 0.56 + precision * 0.66) * (1 - rms / p)) };
       }
       function confirm(rootTime, now) {
@@ -1127,7 +1127,7 @@
         const n = events.length;
         if (n >= 3) {
           const a = events[n - 3].t, b = events[n - 2].t, c = events[n - 1].t, p = (c - a) * 0.5;
-          if (p >= 315 && p <= 925 && now - c < 1.35 * p && Math.abs(b - a - p) < Math.min(44, p * 0.09))
+          if (p >= 315 && p <= 1150 && now - c < 1.35 * p && Math.abs(b - a - p) < Math.min(44, p * 0.09))
             return { events, p, root: c, certainty: 0.28 };
           if (n >= 5 && p >= 158 && p < 315 && now - c < 1.6 * p) {
             const startT = events[n - 5].t, half = (c - startT) * 0.25;
@@ -1230,6 +1230,7 @@
           opts.onBeat({
             bpm: effBpm,
             rawBpm: grid.rawBpm,
+            period: effPeriod,
             beat,
             duration: until,
             span: pickup * effPeriod,

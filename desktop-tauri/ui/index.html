@@ -15,6 +15,10 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  input, textarea, [contenteditable="true"] {
+    user-select: text;
+    -webkit-user-select: text;
+  }
   .xj-desktop-fallback {
     position: fixed;
     inset: 0;
@@ -144,25 +148,105 @@
   const invoke = (cmd, args) => tauri && tauri.core ? tauri.core.invoke(cmd, args || {}) : Promise.reject(new Error('no tauri'));
   const listen = (ev, cb) => tauri && tauri.event ? tauri.event.listen(ev, cb) : Promise.resolve(() => {});
 
+  // Non-sprite interactive overlays/dialogs/guides that must always accept pointer events.
+  // Intentionally excludes `.xj-root` so transparent sprite corners stay 100% click-through.
+  const DESKTOP_OVERLAY_SELECTOR = [
+    '#xj-desktop-guide:not([hidden])',
+    '.xj-menu',
+    '.xj-dialog',
+    '.xj-audiolist',
+    '.xj-rolelist',
+    '.xj-audiomask',
+    '.xj-slotlist',
+    '.xj-cropmask',
+    '.xj-gifmask',
+    '.xj-confirmmask',
+    '.xj-snapmask',
+    '.xj-bubmask',
+    '.xj-framemask',
+    '.xj-qedit',
+    '.xj-usagepanel',
+    '.xj-usage-mask',
+    '.xj-resmask',
+    '.xj-tplhelp',
+    '.xj-rgbmenu',
+    '.xj-custmenu',
+    '.xj-fontmenu',
+    '.xj-qcolmenu',
+    '.xj-colpop',
+    '.xj-minipop',
+    '.xj-about',
+    '[role="dialog"]',
+    '[data-xj-hit="1"]',
+  ].join(', ');
+
   let endpoint = '';
   let token = '';
   let lastInteractive = false;
   let stateVersion = 0;
   let lastSavedPos = '';
   let savePosTimer = 0;
+  let proxyInstalled = false;
+  let listenersInstalled = false;
+  let guideWired = false;
+  let stateLoopRunning = false;
+  let returningHome = false;
+  let hadSavedDeskPos = false;
+  let initialWidgetPosApplied = false;
+  let bootAttempts = 0;
+  const MAX_BOOT_ATTEMPTS = 6;
+  const CSS_XJ_URL_RE = /url\(\s*(['"]?)(\/xiaojiang\/[^'")\s]+)\1\s*\)/g;
+
+  function sanitizeErr(err) {
+    let msg = String((err && err.message) || err || 'unknown error');
+    if (token) msg = msg.split(token).join('[REDACTED]');
+    msg = msg.replace(/Bearer\s+[A-Za-z0-9._\-~+/=]+/gi, 'Bearer [REDACTED]');
+    msg = msg.replace(/([?&]token=)[^&#\s]+/gi, '$1[REDACTED]');
+    return msg.slice(0, 240);
+  }
 
   function parseRel(raw) {
-    const s = String(raw || '');
-    const i = s.indexOf('/xiaojiang/');
-    return i >= 0 ? s.slice(i) : null;
+    const s = String(raw || '').trim();
+    if (!s || /^data:/i.test(s) || /^blob:/i.test(s)) return null;
+    if (s.startsWith('/xiaojiang/')) return s;
+    try {
+      const base = window.location && window.location.href ? window.location.href : 'http://tauri.localhost/';
+      const u = new URL(s, base);
+      const isAllowedOrigin = (endpoint && u.origin === endpoint)
+        || u.hostname === 'tauri.localhost'
+        || (window.location && u.origin === window.location.origin);
+      if (!isAllowedOrigin || !u.pathname.startsWith('/xiaojiang/')) return null;
+      return u.pathname + u.search + u.hash;
+    } catch {
+      return null;
+    }
   }
 
   function withTokenUrl(rel) {
-    const sep = rel.includes('?') ? '&' : '?';
-    return endpoint + rel + sep + 'token=' + encodeURIComponent(token);
+    if (!endpoint || !rel) return rel;
+    const hashIdx = rel.indexOf('#');
+    const core = hashIdx >= 0 ? rel.slice(0, hashIdx) : rel;
+    const hash = hashIdx >= 0 ? rel.slice(hashIdx) : '';
+    if (/[?&]token=/.test(core)) return endpoint + core + hash;
+    const sep = core.includes('?') ? '&' : '?';
+    return endpoint + core + sep + 'token=' + encodeURIComponent(token) + hash;
+  }
+
+  function rewriteCssUrls(cssText) {
+    if (typeof cssText !== 'string' || !cssText.includes('/xiaojiang/') || !endpoint) return cssText;
+    return cssText.replace(CSS_XJ_URL_RE, (_m, quote, rel) => `url(${quote}${withTokenUrl(rel)}${quote})`);
+  }
+
+  function resolveAssetUrl(raw) {
+    const rel = parseRel(raw);
+    return rel && endpoint ? withTokenUrl(rel) : raw;
   }
 
   function installFetchProxy() {
+    if (proxyInstalled) return;
+    proxyInstalled = true;
+    window.__xiaojiangResolveAssetUrl = resolveAssetUrl;
+
     const nativeFetch = window.fetch.bind(window);
     window.fetch = function (input, init) {
       const rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
@@ -182,19 +266,105 @@
         enumerable: true,
         get() { return imgDesc.get.call(this); },
         set(val) {
-          const rel = parseRel(val);
-          imgDesc.set.call(this, rel && endpoint ? withTokenUrl(rel) : val);
+          imgDesc.set.call(this, resolveAssetUrl(val));
         }
       });
     }
+
+    if (typeof HTMLMediaElement !== 'undefined') {
+      const mediaDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+      if (mediaDesc && mediaDesc.configurable) {
+        Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+          configurable: true,
+          enumerable: true,
+          get() { return mediaDesc.get.call(this); },
+          set(val) {
+            mediaDesc.set.call(this, resolveAssetUrl(val));
+          }
+        });
+      }
+    }
+
+    if (typeof window.Audio === 'function') {
+      const NativeAudio = window.Audio;
+      const WrappedAudio = function (src) {
+        return arguments.length > 0 ? new NativeAudio(resolveAssetUrl(src)) : new NativeAudio();
+      };
+      WrappedAudio.prototype = NativeAudio.prototype;
+      window.Audio = WrappedAudio;
+    }
+
+    if (typeof window.EventSource === 'function') {
+      const NativeEventSource = window.EventSource;
+      const WrappedEventSource = function (url, init) {
+        const nextUrl = resolveAssetUrl(url);
+        return init !== undefined ? new NativeEventSource(nextUrl, init) : new NativeEventSource(nextUrl);
+      };
+      WrappedEventSource.prototype = NativeEventSource.prototype;
+      WrappedEventSource.CONNECTING = NativeEventSource.CONNECTING;
+      WrappedEventSource.OPEN = NativeEventSource.OPEN;
+      WrappedEventSource.CLOSED = NativeEventSource.CLOSED;
+      window.EventSource = WrappedEventSource;
+    }
+
+    if (typeof window.FontFace === 'function') {
+      const NativeFontFace = window.FontFace;
+      const WrappedFontFace = function (family, source, descriptors) {
+        const nextSource = typeof source === 'string' ? rewriteCssUrls(source) : source;
+        return new NativeFontFace(family, nextSource, descriptors);
+      };
+      WrappedFontFace.prototype = NativeFontFace.prototype;
+      window.FontFace = WrappedFontFace;
+    }
+
     const origSetAttr = Element.prototype.setAttribute;
     Element.prototype.setAttribute = function (name, val) {
-      if ((name === 'src' || name === 'href') && typeof val === 'string' && val.includes('/xiaojiang/') && endpoint) {
-        const rel = parseRel(val);
-        if (rel) return origSetAttr.call(this, name, withTokenUrl(rel));
+      if (typeof val === 'string' && endpoint) {
+        const low = String(name || '').toLowerCase();
+        if ((low === 'src' || low === 'href') && val.includes('/xiaojiang/')) {
+          const rel = parseRel(val);
+          if (rel) return origSetAttr.call(this, name, withTokenUrl(rel));
+        } else if (low === 'style' && val.includes('/xiaojiang/')) {
+          return origSetAttr.call(this, name, rewriteCssUrls(val));
+        }
       }
       return origSetAttr.call(this, name, val);
     };
+
+    const styleTextDesc = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+    if (styleTextDesc && styleTextDesc.configurable) {
+      Object.defineProperty(HTMLStyleElement.prototype, 'textContent', {
+        configurable: true,
+        enumerable: true,
+        get() { return styleTextDesc.get.call(this); },
+        set(val) {
+          styleTextDesc.set.call(this, rewriteCssUrls(val));
+        }
+      });
+    }
+  }
+
+  function isTextEditable(el) {
+    if (!el || !el.tagName) return false;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'textarea' || tag === 'select') return true;
+    if (el.isContentEditable) return true;
+    if (tag === 'input') {
+      const t = String(el.type || 'text').toLowerCase();
+      return !['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'hidden', 'color'].includes(t);
+    }
+    return false;
+  }
+
+  function isOverlayHit(el) {
+    if (!el || !el.closest) return false;
+    if (el.closest(DESKTOP_OVERLAY_SELECTOR)) return true;
+    const pop = el.closest('.xj-pop.xj-pop-open');
+    if (pop && el !== pop) {
+      const tag = String(el.tagName || '').toLowerCase();
+      if (tag !== 'svg' && tag !== 'image') return true;
+    }
+    return false;
   }
 
   function setInteractive(next) {
@@ -204,20 +374,37 @@
     invoke('set_interactive', { interactive: val }).catch(() => {});
   }
 
+  function focusForInput() {
+    setInteractive(true);
+    invoke('set_window_focus', { focus: true }).catch(() => {});
+  }
+
   async function syncWindowPosSave() {
     if (!endpoint || !tauri || !tauri.window) return;
     try {
       const win = tauri.window.getCurrentWindow();
       const pos = await win.outerPosition();
       const scale = await win.scaleFactor();
-      const key = Math.round(pos.x) + ':' + Math.round(pos.y) + ':' + scale;
+      let wp = null;
+      if (typeof window.__xiaojiangGetDesktopWidgetPos === 'function') {
+        try {
+          const got = window.__xiaojiangGetDesktopWidgetPos();
+          if (got && typeof got === 'object') wp = got;
+        } catch {}
+      }
+      const key = Math.round(pos.x) + ':' + Math.round(pos.y) + ':' + scale + ':' + (wp ? JSON.stringify(wp) : '');
       if (key === lastSavedPos) return;
       lastSavedPos = key;
+      const body = { x: Math.round(pos.x), y: Math.round(pos.y), scaleFactor: scale };
+      if (wp) body.widgetPos = wp;
+      hadSavedDeskPos = true;
       await fetch('/xiaojiang/desktop-config.json', {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ x: Math.round(pos.x), y: Math.round(pos.y), scaleFactor: scale })
-      }).catch(() => {});
+        body: JSON.stringify(body)
+      }).catch((err) => {
+        console.warn('[xiaojiang-desktop] desktop-config save failed:', sanitizeErr(err));
+      });
     } catch {}
   }
 
@@ -241,30 +428,66 @@
     if (typeof window.__xiaojiangApplyRhythmConfig === 'function' && snap.rhythm) {
       try { window.__xiaojiangApplyRhythmConfig(snap.rhythm); } catch {}
     }
-  }
-
-  async function stateWaitLoop() {
-    while (true) {
-      try {
-        const res = await fetch('/xiaojiang/state-wait.json?since=' + stateVersion + '&timeoutMs=10000', { cache: 'no-store' });
-        if (!res.ok) {
-          await new Promise(r => setTimeout(r, 1000));
-          continue;
+    if (snap.desktop && typeof snap.desktop === 'object') {
+      const hasPos = typeof snap.desktop.x === 'number' || typeof snap.desktop.y === 'number' || Boolean(snap.desktop.widgetPos);
+      if (hasPos) {
+        hadSavedDeskPos = true;
+      } else if (hadSavedDeskPos && snap.desktop.x === null && snap.desktop.y === null && !snap.desktop.widgetPos) {
+        hadSavedDeskPos = false;
+        lastSavedPos = '';
+        invoke('place_bottom_right').catch(() => {});
+        if (typeof window.__xiaojiangApplyDesktopWidgetPos === 'function') {
+          try { window.__xiaojiangApplyDesktopWidgetPos(null); } catch {}
         }
-        const snap = await res.json();
-        if (snap && snap.changed) await applyDesktopSnapshot(snap);
-        else if (snap && typeof snap.version === 'number') stateVersion = snap.version;
-      } catch {
-        await new Promise(r => setTimeout(r, 1200));
       }
     }
   }
 
+  async function stateWaitLoop() {
+    if (stateLoopRunning) return;
+    stateLoopRunning = true;
+    let failCount = 0;
+    let authFailCount = 0;
+    while (!returningHome) {
+      try {
+        const res = await fetch('/xiaojiang/state-wait.json?since=' + stateVersion + '&timeoutMs=10000', { cache: 'no-store' });
+        if (!res.ok) {
+          failCount += 1;
+          if (res.status === 401 || res.status === 403) {
+            authFailCount += 1;
+            console.warn('[xiaojiang-desktop] state-wait unauthorized (' + res.status + ') #' + authFailCount);
+            if (authFailCount >= 3) break;
+          } else if (failCount === 1 || failCount % 5 === 0) {
+            console.warn('[xiaojiang-desktop] state-wait HTTP ' + res.status + ' #' + failCount);
+          }
+          const delay = Math.min(10000, 500 * Math.pow(2, Math.min(failCount - 1, 5)));
+          await new Promise(r => setTimeout(r, delay));
+          continue;
+        }
+        failCount = 0;
+        authFailCount = 0;
+        const snap = await res.json();
+        if (snap && snap.changed) await applyDesktopSnapshot(snap);
+        else if (snap && typeof snap.version === 'number') stateVersion = snap.version;
+      } catch (err) {
+        failCount += 1;
+        if (failCount === 1 || failCount % 5 === 0) {
+          console.warn('[xiaojiang-desktop] state-wait error #' + failCount + ':', sanitizeErr(err));
+        }
+        const delay = Math.min(10000, 500 * Math.pow(2, Math.min(failCount - 1, 5)));
+        await new Promise(r => setTimeout(r, delay));
+      }
+    }
+    stateLoopRunning = false;
+  }
+
   async function loadScriptFromHost(path) {
+    if (document.querySelector('script[data-xj-src="' + path + '"]')) return;
     const res = await fetch(path, { cache: 'no-store' });
     if (!res.ok) throw new Error('failed loading ' + path + ': ' + res.status);
     const code = await res.text();
     const s = document.createElement('script');
+    s.setAttribute('data-xj-src', path);
     s.textContent = code;
     document.head.appendChild(s);
   }
@@ -273,12 +496,13 @@
     const info = await invoke('get_bootstrap');
     endpoint = String((info && info.endpoint) || '').replace(/\/+$/, '');
     token = String((info && info.token) || '');
-    if (!endpoint) return;
+    if (!endpoint) throw new Error('empty bootstrap endpoint');
 
     installFetchProxy();
     window.__XJ_DESKTOP_MODE__ = true;
     window.__XJ_MOUNT_ANYWHERE__ = true;
     window.__XJ_DESKTOP_INVOKE__ = invoke;
+
     const returnZone = document.getElementById('xj-return-zone');
     const returnLabel = document.getElementById('xj-return-label');
     const returnBar = document.getElementById('xj-return-bar');
@@ -291,7 +515,6 @@
     let returnHoldTimer = 0;
     let returnBarAnim = null;
     let returnBodyAnim = null;
-    let returningHome = false;
 
     function renderReturnZone() {
       if (!returnZone) return;
@@ -335,7 +558,9 @@
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ action: 'return' }),
         });
-      } catch {}
+      } catch (err) {
+        console.warn('[xiaojiang-desktop] return action failed:', sanitizeErr(err));
+      }
       setTimeout(() => { invoke('request_exit').catch(() => {}); }, 170);
     }
 
@@ -350,11 +575,7 @@
       lastAnchorAt = now;
       try {
         const nextAnchor = await invoke('get_host_anchor');
-        if (!isDraggingDesktop || returningHome) {
-          hostAnchor = null;
-        } else {
-          hostAnchor = nextAnchor;
-        }
+        hostAnchor = (!isDraggingDesktop || returningHome) ? null : nextAnchor;
       } catch {
         hostAnchor = null;
       }
@@ -426,9 +647,12 @@
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ guideSeen: true }),
-      }).catch(() => {});
+      }).catch((err) => {
+        console.warn('[xiaojiang-desktop] guideSeen save failed:', sanitizeErr(err));
+      });
     }
-    if (guideOkBtn) {
+    if (!guideWired && guideOkBtn) {
+      guideWired = true;
       guideOkBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         dismissGuide();
@@ -436,13 +660,20 @@
     }
 
     const initialRes = await fetch('/xiaojiang/state-wait.json?since=0&timeoutMs=100', { cache: 'no-store' });
-    const initialSnap = initialRes.ok ? await initialRes.json() : null;
+    if (!initialRes.ok) {
+      throw new Error('initial state-wait HTTP ' + initialRes.status);
+    }
+    const initialSnap = await initialRes.json();
     if (initialSnap && initialSnap.settings && initialSnap.settings.desktopMode === false) {
       invoke('request_exit').catch(() => {});
       return;
     }
 
     const savedDesk = initialSnap && initialSnap.desktop;
+    if (savedDesk && (typeof savedDesk.x === 'number' || typeof savedDesk.y === 'number' || Boolean(savedDesk.widgetPos))) {
+      hadSavedDeskPos = true;
+    }
+    window.__XJ_DESKTOP_INITIAL_POS__ = (savedDesk && savedDesk.widgetPos) ? savedDesk.widgetPos : null;
     if (savedDesk && typeof savedDesk.x === 'number' && typeof savedDesk.y === 'number') {
       await invoke('restore_monitor_for_point', { x: Math.round(savedDesk.x) + 10, y: Math.round(savedDesk.y) + 10 }).catch(() => invoke('place_bottom_right').catch(() => {}));
     } else {
@@ -453,6 +684,10 @@
     await loadScriptFromHost('/xiaojiang/widget-core.js');
 
     if (initialSnap) await applyDesktopSnapshot(initialSnap);
+    if (!initialWidgetPosApplied && savedDesk && savedDesk.widgetPos && typeof window.__xiaojiangApplyDesktopWidgetPos === 'function') {
+      initialWidgetPosApplied = true;
+      try { window.__xiaojiangApplyDesktopWidgetPos(savedDesk.widgetPos); } catch {}
+    }
     if (typeof window.__xiaojiangRunDesktopLanding === 'function') {
       try { window.__xiaojiangRunDesktopLanding(); } catch {}
     }
@@ -465,70 +700,104 @@
       }
     } catch {}
 
-    await listen('xj-monitor-crossed', (ev) => {
-      const p = ev && ev.payload;
-      if (p && typeof window.__xiaojiangDesktopCrossMonitor === 'function') {
-        try { window.__xiaojiangDesktopCrossMonitor(p.x, p.y, p.width, p.height); } catch {}
-      }
-      requestAnimationFrame(() => {
+    if (!listenersInstalled) {
+      listenersInstalled = true;
+
+      await listen('xj-monitor-crossed', (ev) => {
+        const p = ev && ev.payload;
+        if (p && typeof window.__xiaojiangDesktopCrossMonitor === 'function') {
+          try { window.__xiaojiangDesktopCrossMonitor(p.x, p.y, p.width, p.height); } catch {}
+        }
+        const cloakGen = p && typeof p.cloak_gen === 'number' ? p.cloak_gen : null;
         requestAnimationFrame(() => {
-          invoke('uncloak_window').catch(() => {});
+          requestAnimationFrame(() => {
+            invoke('uncloak_window', { cloakGen }).catch(() => {});
+          });
         });
+        refreshHostAnchor(true);
+        schedulePosSave();
       });
-      refreshHostAnchor(true);
-    });
 
-    await listen('xj-cursor', (ev) => {
-      const p = ev && ev.payload;
-      if (!p) return;
-      if (!p.inside) { setInteractive(false); return; }
-      let hit = false;
-      if (typeof window.__xiaojiangDesktopHit === 'function') {
-        try { hit = Boolean(window.__xiaojiangDesktopHit(p.x, p.y)); } catch {}
-      } else {
-        const el = document.elementFromPoint(p.x, p.y);
-        hit = Boolean(el && el.closest && el.closest('.xj-root, .xj-menu, .xj-dialog, [role="dialog"]'));
-      }
-      setInteractive(hit);
-    });
+      await listen('xj-cursor', (ev) => {
+        const p = ev && ev.payload;
+        if (!p) return;
+        if (!p.inside) { setInteractive(false); return; }
+        let hit = false;
+        if (typeof window.__xiaojiangDesktopHit === 'function') {
+          try { hit = Boolean(window.__xiaojiangDesktopHit(p.x, p.y)); } catch {}
+        }
+        if (!hit) {
+          const el = document.elementFromPoint(p.x, p.y);
+          hit = isOverlayHit(el);
+        }
+        setInteractive(hit);
+      });
 
-    await listen('xj-desktop-hands', (ev) => {
-      if (typeof window.__xiaojiangDesktopHands === 'function' && Array.isArray(ev && ev.payload)) {
-        try { window.__xiaojiangDesktopHands(ev.payload); } catch {}
-      }
-    });
+      await listen('xj-desktop-hands', (ev) => {
+        if (typeof window.__xiaojiangDesktopHands === 'function' && Array.isArray(ev && ev.payload)) {
+          try { window.__xiaojiangDesktopHands(ev.payload); } catch {}
+        }
+      });
 
-    await listen('xj-rhythm-frame', (ev) => {
-      if (typeof window.__xiaojiangOnRhythmFrame === 'function' && ev && ev.payload) {
-        try { window.__xiaojiangOnRhythmFrame(ev.payload); } catch {}
-      }
-    });
+      await listen('xj-rhythm-frame', (ev) => {
+        if (typeof window.__xiaojiangOnRhythmFrame === 'function' && ev && ev.payload) {
+          try { window.__xiaojiangOnRhythmFrame(ev.payload); } catch {}
+        }
+      });
 
-    await listen('xj-drag-force-end', () => {
-      try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
-      try { if (typeof window.__XJ_FORCE_DRAG_END__ === 'function') window.__XJ_FORCE_DRAG_END__(); } catch {}
-    });
+      await listen('xj-drag-force-end', () => {
+        try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
+        try { if (typeof window.__XJ_FORCE_DRAG_END__ === 'function') window.__XJ_FORCE_DRAG_END__(); } catch {}
+      });
 
-    window.addEventListener('pointerup', () => {
-      try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
-      invoke('set_dragging', { dragging: false }).catch(() => {});
-      schedulePosSave();
-    }, true);
-    window.addEventListener('pointercancel', () => {
-      try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
-      try { if (typeof window.__XJ_FORCE_DRAG_END__ === 'function') window.__XJ_FORCE_DRAG_END__(); } catch {}
-      invoke('set_dragging', { dragging: false }).catch(() => {});
-    }, true);
-    window.addEventListener('blur', () => {
-      try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
-      try { if (typeof window.__XJ_FORCE_DRAG_END__ === 'function') window.__XJ_FORCE_DRAG_END__(); } catch {}
-      invoke('set_dragging', { dragging: false }).catch(() => {});
-    });
+      // Ensure editable controls inside desktop popups/dialogs can receive keyboard focus
+      // even though tauri.conf.json launches with `"focus": false`.
+      window.addEventListener('pointerdown', (e) => {
+        if (isTextEditable(e.target)) focusForInput();
+      }, true);
+      window.addEventListener('focusin', (e) => {
+        if (isTextEditable(e.target)) focusForInput();
+      }, true);
+      window.addEventListener('click', (e) => {
+        const t = e.target;
+        if (t && t.tagName && t.tagName.toLowerCase() === 'input' && String(t.type || '').toLowerCase() === 'file') {
+          focusForInput();
+        }
+      }, true);
 
+      window.addEventListener('pointerup', () => {
+        try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
+        invoke('set_dragging', { dragging: false }).catch(() => {});
+        schedulePosSave();
+      }, true);
+      window.addEventListener('pointercancel', () => {
+        try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
+        try { if (typeof window.__XJ_FORCE_DRAG_END__ === 'function') window.__XJ_FORCE_DRAG_END__(); } catch {}
+        invoke('set_dragging', { dragging: false }).catch(() => {});
+      }, true);
+      window.addEventListener('blur', () => {
+        try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
+        try { if (typeof window.__XJ_FORCE_DRAG_END__ === 'function') window.__XJ_FORCE_DRAG_END__(); } catch {}
+        invoke('set_dragging', { dragging: false }).catch(() => {});
+      });
+    }
+
+    bootAttempts = 0;
     stateWaitLoop();
   }
 
-  boot().catch(() => {});
+  function startBoot() {
+    boot().catch((err) => {
+      bootAttempts += 1;
+      console.error('[xiaojiang-desktop] boot failed (attempt ' + bootAttempts + '/' + MAX_BOOT_ATTEMPTS + '):', sanitizeErr(err));
+      if (bootAttempts < MAX_BOOT_ATTEMPTS && !returningHome) {
+        const delay = Math.min(8000, 500 * Math.pow(2, bootAttempts - 1));
+        setTimeout(startBoot, delay);
+      }
+    });
+  }
+
+  startBoot();
 })();
 </script>
 </body>

@@ -11,6 +11,35 @@ let overlay = null
 let desktopManager = null
 let server = null
 let endpointFile = ''
+let shuttingDown = false
+let crashFallbackInFlight = false
+
+const ALLOWED_ORIGIN_RE = /^(?:https?:\/\/(?:127\.0\.0\.1|localhost|tauri\.localhost)(?::\d+)?|tauri:\/\/localhost)$/i
+
+function redactRuntimeText(text, token) {
+  let out = String(text ?? '')
+  if (token && token.length >= 6 && out.includes(token)) {
+    out = out.split(token).join('[REDACTED]')
+  }
+  out = out.replace(/([?&](?:token|access_token|api_key)=)[A-Za-z0-9._~%-]{6,}/gi, '$1[REDACTED]')
+  return host?.redactSecrets ? host.redactSecrets(out) : out
+}
+
+function applyCorsHeaders(req, res, origin) {
+  res.setHeader('Vary', 'Origin')
+  if (!origin) return true
+  if (!ALLOWED_ORIGIN_RE.test(origin)) return false
+  res.setHeader('Access-Control-Allow-Origin', origin)
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS,HEAD')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,Cache-Control,Pragma,X-Requested-With')
+  res.setHeader('Access-Control-Expose-Headers', 'Content-Type,Content-Length,Cache-Control')
+  res.setHeader('Access-Control-Max-Age', '600')
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+  if (String(req.headers['access-control-request-private-network'] || '').toLowerCase() === 'true') {
+    res.setHeader('Access-Control-Allow-Private-Network', 'true')
+  }
+  return true
+}
 
 function writeEndpointDescriptor(file, info) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -31,27 +60,28 @@ function authorized(req, url, token) {
   const q = url.searchParams.get('token') || ''
   const h = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')
   const candidate = q || h
-  if (!candidate || candidate.length !== token.length) return false
-  return timingSafeEqual(Buffer.from(candidate, 'utf8'), Buffer.from(token, 'utf8'))
+  if (!candidate) return false
+  const left = Buffer.from(candidate, 'utf8')
+  const right = Buffer.from(token, 'utf8')
+  if (left.length !== right.length) return false
+  return timingSafeEqual(left, right)
 }
 
 async function main() {
   const token = randomBytes(24).toString('base64url')
   host = await createXiaojiangHost()
+  host.registerSecret?.(token)
 
   server = http.createServer(async (req, res) => {
     try {
-      const origin = String(req.headers.origin || '')
-      if (/^(?:https?:\/\/(?:127\.0\.0\.1|localhost|tauri\.localhost)(?::\d+)?|tauri:\/\/localhost)$/i.test(origin)) {
-        res.setHeader('Access-Control-Allow-Origin', origin)
-        res.setHeader('Vary', 'Origin')
-        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS')
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization')
-        if (String(req.headers['access-control-request-private-network'] || '').toLowerCase() === 'true') {
-          res.setHeader('Access-Control-Allow-Private-Network', 'true')
-        }
-      }
+      const origin = String(req.headers.origin || '').trim()
+      const originAllowed = applyCorsHeaders(req, res, origin)
       if (req.method === 'OPTIONS') {
+        if (origin && !originAllowed) {
+          res.writeHead(403, { 'content-type': 'application/json; charset=utf-8' })
+          res.end('{"ok":false,"error":"Origin not allowed"}')
+          return
+        }
         res.writeHead(204)
         res.end()
         return
@@ -62,15 +92,19 @@ async function main() {
         res.end('{"ok":false,"error":"Unauthorized"}')
         return
       }
+      if (originAllowed) {
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+      }
       if (parsed.pathname === '/healthz') {
-        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
-        res.end(JSON.stringify({
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+        const body = JSON.stringify({
           ok: true,
           version: PLUGIN_VERSION,
           overlay: overlay?.getStatus?.() || null,
           desktop: desktopManager?.getStatus?.() || null,
           rhythm: host?.getRhythmStatus?.() || null,
-        }))
+        })
+        res.end(redactRuntimeText(body, token))
         return
       }
       if (parsed.pathname === '/xiaojiang/rhythm-stream' && req.method === 'GET') {
@@ -81,23 +115,41 @@ async function main() {
           'x-accel-buffering': 'no',
         })
         res.write(': connected\n\n')
-        const unsub = host.subscribeRhythm((frame) => {
+        let cleaned = false
+        let ping = null
+        let unsub = () => {}
+        const cleanup = () => {
+          if (cleaned) return
+          cleaned = true
+          if (ping) { clearInterval(ping); ping = null }
+          try { unsub() } catch {}
+          req.removeListener('close', cleanup)
+          req.removeListener('error', cleanup)
+          res.removeListener('close', cleanup)
+          res.removeListener('error', cleanup)
+        }
+        unsub = host.subscribeRhythm((frame) => {
           try {
-            if (!res.writableEnded) res.write(`event: frame\ndata: ${JSON.stringify(frame)}\n\n`)
-          } catch {}
+            if (cleaned || res.writableEnded || res.destroyed) { cleanup(); return }
+            if (res.writableNeedDrain) return
+            res.write(`event: frame\ndata: ${JSON.stringify(frame)}\n\n`)
+          } catch {
+            cleanup()
+          }
         })
-        const ping = setInterval(() => {
+        ping = setInterval(() => {
           try {
-            if (!res.writableEnded) res.write(': ping\n\n')
-          } catch {}
+            if (cleaned || res.writableEnded || res.destroyed) { cleanup(); return }
+            res.write(': ping\n\n')
+          } catch {
+            cleanup()
+          }
         }, 15000)
         if (ping.unref) ping.unref()
-        const cleanup = () => {
-          clearInterval(ping)
-          unsub()
-        }
         req.on('close', cleanup)
+        req.on('error', cleanup)
         res.on('close', cleanup)
+        res.on('error', cleanup)
         return
       }
       if (!parsed.pathname.startsWith('/xiaojiang/')) {
@@ -112,13 +164,13 @@ async function main() {
         url: parsed.pathname + parsed.search,
         body: Buffer.concat(chunks),
       })
-      if (!payload.isBinary && payload.bodyText) payload.bodyText = host.redactSecrets(payload.bodyText)
+      if (!payload.isBinary && payload.bodyText) payload.bodyText = redactRuntimeText(payload.bodyText, token)
       res.writeHead(payload.status || 200, payload.headers || { 'content-type': 'application/json; charset=utf-8' })
       if (payload.isBinary) res.end(Buffer.from(payload.bodyBase64 || '', 'base64'))
       else res.end(payload.bodyText || '')
     } catch (err) {
       res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' })
-      res.end(host?.redactSecrets?.(String(err?.message || err)) || String(err?.message || err))
+      res.end(redactRuntimeText(String(err?.message || err), token))
     }
   })
 
@@ -138,14 +190,23 @@ async function main() {
     pluginRoot: host.pluginRoot,
     endpointUrl,
     token,
-    onUnexpectedExit: ({ mode, uptimeMs }) => {
-      if (mode === 'desktop' && uptimeMs < 4000 && host) {
-        host.invokeRoute({
-          method: 'POST',
-          url: '/xiaojiang/desktop-action.json',
-          body: Buffer.from(JSON.stringify({ action: 'return' }), 'utf8'),
-        }).catch(() => {})
-      }
+    redact: (text) => redactRuntimeText(text, token),
+    onUnexpectedExit: ({ mode, code, signal, uptimeMs, spawnError }) => {
+      if (shuttingDown || !host || mode !== 'desktop') return
+      const isCrash = Boolean(spawnError) || code !== 0 || Boolean(signal) || uptimeMs < 4000
+      if (!isCrash || crashFallbackInFlight) return
+      crashFallbackInFlight = true
+      host.invokeRoute({
+        method: 'POST',
+        url: '/xiaojiang/desktop-action.json',
+        body: Buffer.from(JSON.stringify({
+          action: 'return',
+          reason: 'crash-fallback',
+          preserveError: true,
+        }), 'utf8'),
+      }).catch(() => {}).finally(() => {
+        crashFallbackInFlight = false
+      })
     },
   })
   host.setDesktopManager(desktopManager)
@@ -153,9 +214,12 @@ async function main() {
 }
 
 async function shutdown() {
+  if (shuttingDown) return
+  shuttingDown = true
   removeOwnEndpoint(endpointFile)
   try { desktopManager?.dispose?.() } catch {}
   try { await overlay?.dispose?.({ keepInPage: false }) } catch {}
+  try { server?.closeAllConnections?.() } catch {}
   try { server?.close?.() } catch {}
   try { host?.dispose?.() } catch {}
   process.exit(0)
