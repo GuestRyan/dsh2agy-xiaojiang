@@ -5,7 +5,7 @@
       "id": "default",
       "name": "默认",
       "format": "webp",
-      "frames": ["eat", "grin", "wait", "xd", "think", "chin", "sad", "typing", "retry", "exhausted", "compact", "swarm", "dragged", "fall", "music_l", "music_r", "chill", "pat", "typing_combo", "sleep"],
+      "frames": ["eat", "grin", "wait", "xd", "think", "chin", "sad", "typing", "retry", "exhausted", "compact", "swarm", "dragged", "fall", "music_l", "music_r", "music_anim", "chill", "pat", "typing_combo", "sleep"],
       "pinnedAt": 1,
       "createdAt": 0
     },
@@ -13,7 +13,7 @@
       "id": "heterochromia",
       "name": "异瞳",
       "format": "webp",
-      "frames": ["eat", "grin", "wait", "xd", "think", "chin", "sad", "typing", "retry", "exhausted", "compact", "swarm", "dragged", "fall", "music_l", "music_r", "chill", "pat", "typing_combo", "sleep"],
+      "frames": ["eat", "grin", "wait", "xd", "think", "chin", "sad", "typing", "retry", "exhausted", "compact", "swarm", "dragged", "fall", "music_l", "music_r", "music_anim", "chill", "pat", "typing_combo", "sleep"],
       "pinnedAt": null,
       "createdAt": 1798880000000
     },

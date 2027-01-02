@@ -146,8 +146,8 @@ export function resolveSafeSidecarUrl(rawUrl, epUrl) {
   }
 }
 
-async function forwardToSidecar(dataDir, { method, url, body }) {
-  const ep = readSidecarEndpoint(dataDir)
+async function forwardToSidecar(dataDir, { method, url, body }, epOverride = null) {
+  const ep = epOverride || readSidecarEndpoint(dataDir)
   if (!ep) return null
   const targetUrl = resolveSafeSidecarUrl(url, ep.url)
   if (!targetUrl) return null
@@ -178,10 +178,29 @@ async function forwardToSidecar(dataDir, { method, url, body }) {
 }
 
 async function invokeHostOrSidecar(host, { method, url, body }) {
-  try {
-    const forwarded = await forwardToSidecar(host.dataDir, { method, url, body })
-    if (forwarded) return forwarded
-  } catch {}
+  const firstEp = readSidecarEndpoint(host.dataDir)
+  if (firstEp) {
+    try {
+      const forwarded = await forwardToSidecar(host.dataDir, { method, url, body }, firstEp)
+      if (forwarded && forwarded.status !== 401) return forwarded
+      if (forwarded && forwarded.status === 401) {
+        const freshEp = readSidecarEndpoint(host.dataDir)
+        if (freshEp && (freshEp.url !== firstEp.url || freshEp.token !== firstEp.token)) {
+          const retried = await forwardToSidecar(host.dataDir, { method, url, body }, freshEp)
+          if (retried) return retried
+        }
+        return forwarded
+      }
+    } catch {
+      const freshEp = readSidecarEndpoint(host.dataDir)
+      if (freshEp && (freshEp.url !== firstEp.url || freshEp.token !== firstEp.token)) {
+        try {
+          const retried = await forwardToSidecar(host.dataDir, { method, url, body }, freshEp)
+          if (retried) return retried
+        } catch {}
+      }
+    }
+  }
   return host.invokeRoute({ method, url, body })
 }
 

@@ -11,20 +11,20 @@ import { buildGlobalOverlayClientScript, computeOverlayBuildSig } from '../lib/x
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 test('律动与设置跨更新持久化：注入脚本预设 initialRhythmConfig 且不改变构建签名', () => {
-  const sigA = computeOverlayBuildSig({ version: '1.2.0' })
+  const sigA = computeOverlayBuildSig({ version: '1.3.0' })
   const srcOff = buildGlobalOverlayClientScript({
-    version: '1.2.0',
+    version: '1.3.0',
     initialRoleId: 'default',
     initialRhythmConfig: { audioBeat: false, typingHandsOnly: false, leadMs: 0, tempoScale: 1 },
     bridgeToken: 'tok-1',
   })
   const srcOn = buildGlobalOverlayClientScript({
-    version: '1.2.0',
+    version: '1.3.0',
     initialRoleId: 'default',
     initialRhythmConfig: { audioBeat: true, typingHandsOnly: true, leadMs: -15, tempoScale: 0.5 },
     bridgeToken: 'tok-1',
   })
-  assert.equal(computeOverlayBuildSig({ version: '1.2.0' }), sigA)
+  assert.equal(computeOverlayBuildSig({ version: '1.3.0' }), sigA)
   assert.ok(srcOn.includes(sigA))
   assert.ok(srcOff.includes(sigA))
   assert.ok(srcOn.includes('"audioBeat":true'))

@@ -733,6 +733,20 @@ var css = [
   '.xj-menu-pill.is-on:hover{background:rgba(47,113,227,.20);border-color:rgba(47,113,227,.68)}',
   '.xj-menu-ico{width:13px;height:13px;flex:0 0 auto;opacity:.7;transition:transform 200ms cubic-bezier(.23,1,.32,1),opacity 180ms ease}',
   '.xj-menu-pill.is-on .xj-menu-ico{opacity:1;transform:scale(1.06)}',
+  '.xj-menu-pill .xj-eq{display:none;align-items:flex-end;gap:1.5px;width:11px;height:11px;flex:0 0 auto}',
+  '.xj-menu-pill .xj-eq i{display:block;width:2px;height:10px;border-radius:1px;background:currentColor;transform-origin:bottom center;transform:scaleY(.35)}',
+  '@keyframes xjEqPulse{0%,100%{transform:scaleY(.28)}50%{transform:scaleY(1)}}',
+  '@keyframes xjPillScan{0%{transform:translateX(-110%)}100%{transform:translateX(210%)}}',
+  '.xj-menu-pill.is-detecting{border-color:rgba(47,113,227,.62);color:#1d4ed8}',
+  'html[data-xj-theme="dark"] .xj-menu-pill.is-detecting{border-color:rgba(96,165,250,.68);color:#bfdbfe}',
+  '.xj-menu-pill.is-detecting .xj-menu-ico{display:none}',
+  '.xj-menu-pill.is-detecting .xj-eq{display:inline-flex}',
+  '.xj-menu-pill.is-detecting .xj-eq i:nth-child(1){animation:xjEqPulse .72s ease-in-out infinite}',
+  '.xj-menu-pill.is-detecting .xj-eq i:nth-child(2){animation:xjEqPulse .64s ease-in-out .16s infinite}',
+  '.xj-menu-pill.is-detecting .xj-eq i:nth-child(3){animation:xjEqPulse .78s ease-in-out .30s infinite}',
+  '.xj-menu-pill.is-detecting::after{content:\'\';position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(96,165,250,.28),transparent);transform:translateX(-110%);animation:xjPillScan 1.5s ease-in-out infinite}',
+  '[data-motion="off"] .xj-menu-pill.is-detecting .xj-eq i{animation:none;transform:scaleY(.68)}',
+  '[data-motion="off"] .xj-menu-pill.is-detecting::after{animation:none;display:none}',
   'html[data-xj-theme="dark"] .xj-menu-pill{border-color:rgba(255,255,255,.11);background:rgba(255,255,255,.05);color:#cbd5e1}',
   'html[data-xj-theme="dark"] .xj-menu-pill:hover{background:rgba(255,255,255,.10);border-color:rgba(147,197,253,.34);box-shadow:0 4px 14px rgba(0,0,0,.28)}',
   'html[data-xj-theme="dark"] .xj-menu-pill.is-on{background:rgba(96,165,250,.20);border-color:rgba(96,165,250,.56);color:#93c5fd;box-shadow:0 0 0 1px rgba(96,165,250,.18) inset,0 4px 14px rgba(59,130,246,.22)}',
@@ -1359,7 +1373,104 @@ var css = [
   '.xj-resimp{flex:0 0 auto;border:1px solid rgba(32,49,112,.4);border-radius:5px;background:rgba(32,49,112,.08);color:#203170;font-size:11px;padding:1px 9px;cursor:pointer}',
   '.xj-resimp:hover{background:rgba(32,49,112,.16)}',
   '.xj-resempty{color:#9fb0d9;font-size:12px;padding:2px 6px}',
-"\n/* ===== v1.2.0 增强样式 ===== */\n.xj-root{opacity:var(--xj-opacity,1);transition:left .16s ease,top .16s ease,transform .3s ease,opacity .25s ease}\n.xj-root.xj-ho:hover,.xj-root.xj-awake{opacity:1}\n.xj-root.xj-dragging{transition:none}\n.xj-state-wrap{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.34,1.56,.64,1)}\n.xj-state-wrap.xj-state-sink{transform:scaleY(0.97)}\n.xj-cat-overlay.xj-cat-sway{animation:xjCatTwitch .52s ease-out .06s 1}\n@keyframes xjCatTwitch{0%,100%{transform:translate(0,0) rotate(0deg)}28%{transform:translate(-1.2%,-1.8%) rotate(-1.4deg)}62%{transform:translate(0.9%,0.7%) rotate(0.9deg)}}\n@keyframes xjEntryJelly{0%{opacity:.2;transform:scale(1.08,0.9)}40%{opacity:1;transform:scale(1,1.05)}70%{transform:scale(1.03,0.98)}100%{opacity:1;transform:scale(1,1)}}\n@keyframes xjEntryRipple{0%{opacity:.35;transform:scale(0.9)}60%{opacity:1;transform:scale(1.03)}100%{transform:scale(1,1)}}\n@keyframes xjEntryFloat{0%{opacity:0;transform:translateY(14px)}60%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}\n@keyframes xjEntrySpin{0%{opacity:.3;transform:rotate(-16deg) scale(0.9)}60%{opacity:1;transform:rotate(6deg) scale(1.03)}100%{transform:rotate(0deg) scale(1,1)}}\n.xj-body.xj-entry-jelly{animation:xjEntryJelly .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-body.xj-entry-ripple{animation:xjEntryRipple .6s ease-out}\n.xj-body.xj-entry-float{animation:xjEntryFloat .6s cubic-bezier(.22,1,.36,1)}\n.xj-body.xj-entry-spin{animation:xjEntrySpin .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-root.xj-th-press .xj-body{transform:scale(0.988,0.985)}\n.xj-body.xj-state-sink{transform:scaleY(0.97)}\n@keyframes xjIdleBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}\n.xj-root.xj-idle-breath .xj-body{animation:xjIdleBreath 4s cubic-bezier(.37,0,.63,1) infinite}\n@keyframes xjNoteFloat{0%{opacity:0;transform:translate3d(0,0,0) scale(0.75)}20%{opacity:1}100%{opacity:0;transform:translate3d(var(--xj-nx,8px),-38px,0) scale(1.05)}}\n.xj-note-particle{position:absolute;top:6%;left:50%;width:18px;height:18px;pointer-events:none;z-index:8;color:#93c5fd;animation:xjNoteFloat 600ms cubic-bezier(.22,1,.36,1) forwards}\n.xj-colwrap{display:grid;gap:0;width:100%;align-items:stretch;justify-items:stretch}\n.xj-col{min-width:0;overflow:hidden;padding:calc(var(--xj-u) * 3) calc(var(--xj-u) * 7);border-radius:calc(var(--xj-u) * 14);background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--xj-u) * 2)}\n.xj-coldiv{width:8px;cursor:col-resize;touch-action:none;position:relative;pointer-events:auto}\n.xj-pop:not(.xj-pop-open) .xj-coldiv{pointer-events:none}\n.xj-coldiv::after{content:'';position:absolute;left:3px;top:12%;bottom:12%;width:2px;border-radius:2px;background:rgba(255,255,255,.28)}\n.xj-coldiv:hover::before,.xj-coldiv:active::before{content:'';position:absolute;left:1px;top:22%;bottom:22%;width:6px;border-radius:4px;background:rgba(255,255,255,.45)}\n.xj-dbg-box-outer{position:absolute;inset:0;border:1.5px dashed rgba(96,165,250,.92);pointer-events:none;z-index:12;box-sizing:border-box}\n.xj-dbg-box-inner{position:absolute;border:1.5px solid rgba(52,211,153,.92);pointer-events:none;z-index:13;box-sizing:border-box}\n.xj-dbg-box-tag{position:absolute;left:2px;top:2px;font:600 9px/1.2 monospace;color:#93c5fd;background:rgba(15,23,42,.82);padding:1px 4px;border-radius:3px}\n.xj-debug-hud{position:fixed;left:20px;top:64px;z-index:2147483000;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 88px);display:flex;flex-direction:column;border-radius:12px;background:rgba(15,23,42,.94);color:#e2e8f0;border:1px solid rgba(148,163,184,.28);box-shadow:0 16px 40px rgba(0,0,0,.55);backdrop-filter:blur(16px);font:11.5px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei UI',sans-serif;overflow:hidden}\n.xj-dbg-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:rgba(30,41,59,.9);border-bottom:1px solid rgba(148,163,184,.2);cursor:move;user-select:none}\n.xj-dbg-title{font-weight:600;font-size:12px;color:#f8fafc}\n.xj-dbg-bd{padding:8px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}\n.xj-dbg-sec{padding:7px 8px;border-radius:8px;background:rgba(30,41,59,.56);border:1px solid rgba(148,163,184,.16);display:flex;flex-direction:column;gap:6px}\n.xj-dbg-st{font-size:10.5px;font-weight:600;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:6px}\n.xj-dbg-kv{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px;font-variant-numeric:tabular-nums}\n.xj-dbg-k{color:#94a3b8}.xj-dbg-v{color:#f1f5f9;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}\n.xj-dbg-link{color:#93c5fd;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font:inherit;text-align:left}\n.xj-dbg-lights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}\n.xj-dbg-light{padding:2px 5px;border-radius:5px;border:1px solid rgba(148,163,184,.18);background:rgba(15,23,42,.55);color:#94a3b8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.xj-dbg-light.is-on{border-color:rgba(52,211,153,.55);background:rgba(16,185,129,.18);color:#6ee7b7}\n.xj-dbg-light.is-warn{border-color:rgba(251,191,36,.6);background:rgba(245,158,11,.18);color:#fde68a}\n.xj-dbg-grid{display:flex;flex-wrap:wrap;gap:4px}\n.xj-dbg-btn{height:22px;padding:0 7px;border-radius:6px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.72);color:#e2e8f0;font:inherit;font-size:10.5px;cursor:pointer}\n.xj-dbg-btn:hover{border-color:rgba(96,165,250,.7);background:rgba(59,130,246,.2)}\n.xj-dbg-btn.is-on{border-color:#60a5fa;background:rgba(59,130,246,.28);color:#bfdbfe}\n.xj-dbg-log{max-height:140px;overflow-y:auto;font:10px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:#cbd5e1;display:flex;flex-direction:column;gap:2px}\n.xj-dbg-hl{outline:2px solid #ef4444 !important;outline-offset:2px !important;box-shadow:0 0 0 4px rgba(239,68,68,.28) !important}\n"
+"\n/* ===== v1.2.0 增强样式 ===== */\n.xj-root{opacity:var(--xj-opacity,1);transition:left .16s ease,top .16s ease,transform .3s ease,opacity .25s ease}\n.xj-root.xj-ho:hover,.xj-root.xj-awake{opacity:1}\n.xj-root.xj-dragging{transition:none}\n.xj-state-wrap{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.34,1.56,.64,1)}\n.xj-state-wrap.xj-state-sink{transform:scaleY(0.97)}\n.xj-rhythm-wrap{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 100%;will-change:transform}\n.xj-cat-overlay.xj-cat-sway{animation:xjCatTwitch .52s ease-out .06s 1}\n@keyframes xjCatTwitch{0%,100%{transform:translate(0,0) rotate(0deg)}28%{transform:translate(-1.2%,-1.8%) rotate(-1.4deg)}62%{transform:translate(0.9%,0.7%) rotate(0.9deg)}}\n@keyframes xjEntryJelly{0%{opacity:.2;transform:scale(1.08,0.9)}40%{opacity:1;transform:scale(1,1.05)}70%{transform:scale(1.03,0.98)}100%{opacity:1;transform:scale(1,1)}}\n@keyframes xjEntryRipple{0%{opacity:.35;transform:scale(0.9)}60%{opacity:1;transform:scale(1.03)}100%{transform:scale(1,1)}}\n@keyframes xjEntryFloat{0%{opacity:0;transform:translateY(14px)}60%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}\n@keyframes xjEntrySpin{0%{opacity:.3;transform:rotate(-16deg) scale(0.9)}60%{opacity:1;transform:rotate(6deg) scale(1.03)}100%{transform:rotate(0deg) scale(1,1)}}\n.xj-body.xj-entry-jelly{animation:xjEntryJelly .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-body.xj-entry-ripple{animation:xjEntryRipple .6s ease-out}\n.xj-body.xj-entry-float{animation:xjEntryFloat .6s cubic-bezier(.22,1,.36,1)}\n.xj-body.xj-entry-spin{animation:xjEntrySpin .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-root.xj-th-press .xj-body{transform:scale(0.988,0.985)}\n.xj-body.xj-state-sink{transform:scaleY(0.97)}\n@keyframes xjIdleBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}\n.xj-root.xj-idle-breath .xj-body{animation:xjIdleBreath 4s cubic-bezier(.37,0,.63,1) infinite}\n@keyframes xjNoteFloat{0%{opacity:0;transform:translate3d(0,0,0) scale(0.75)}20%{opacity:1}100%{opacity:0;transform:translate3d(var(--xj-nx,8px),-38px,0) scale(1.05)}}\n.xj-note-particle{position:absolute;top:6%;left:50%;width:18px;height:18px;pointer-events:none;z-index:8;color:#93c5fd;animation:xjNoteFloat 600ms cubic-bezier(.22,1,.36,1) forwards}\n.xj-colwrap{display:grid;gap:0;width:100%;align-items:stretch;justify-items:stretch}\n.xj-col{min-width:0;overflow:hidden;padding:calc(var(--xj-u) * 3) calc(var(--xj-u) * 7);border-radius:calc(var(--xj-u) * 14);background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--xj-u) * 2)}\n.xj-coldiv{width:8px;cursor:col-resize;touch-action:none;position:relative;pointer-events:auto}\n.xj-pop:not(.xj-pop-open) .xj-coldiv{pointer-events:none}\n.xj-coldiv::after{content:'';position:absolute;left:3px;top:12%;bottom:12%;width:2px;border-radius:2px;background:rgba(255,255,255,.28)}\n.xj-coldiv:hover::before,.xj-coldiv:active::before{content:'';position:absolute;left:1px;top:22%;bottom:22%;width:6px;border-radius:4px;background:rgba(255,255,255,.45)}\n.xj-dbg-box-outer{position:absolute;inset:0;border:1.5px dashed rgba(96,165,250,.92);pointer-events:none;z-index:12;box-sizing:border-box}\n.xj-dbg-box-inner{position:absolute;border:1.5px solid rgba(52,211,153,.92);pointer-events:none;z-index:13;box-sizing:border-box}\n.xj-dbg-box-tag{position:absolute;left:2px;top:2px;font:600 9px/1.2 monospace;color:#93c5fd;background:rgba(15,23,42,.82);padding:1px 4px;border-radius:3px}\n.xj-debug-hud{position:fixed;left:20px;top:64px;z-index:2147483000;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 88px);display:flex;flex-direction:column;border-radius:12px;background:rgba(15,23,42,.94);color:#e2e8f0;border:1px solid rgba(148,163,184,.28);box-shadow:0 16px 40px rgba(0,0,0,.55);backdrop-filter:blur(16px);font:11.5px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei UI',sans-serif;overflow:hidden}\n.xj-dbg-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:rgba(30,41,59,.9);border-bottom:1px solid rgba(148,163,184,.2);cursor:move;user-select:none}\n.xj-dbg-title{font-weight:600;font-size:12px;color:#f8fafc}\n.xj-dbg-bd{padding:8px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}\n.xj-dbg-sec{padding:7px 8px;border-radius:8px;background:rgba(30,41,59,.56);border:1px solid rgba(148,163,184,.16);display:flex;flex-direction:column;gap:6px}\n.xj-dbg-st{font-size:10.5px;font-weight:600;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:6px}\n.xj-dbg-kv{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px;font-variant-numeric:tabular-nums}\n.xj-dbg-k{color:#94a3b8}.xj-dbg-v{color:#f1f5f9;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}\n.xj-dbg-link{color:#93c5fd;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font:inherit;text-align:left}\n.xj-dbg-lights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}\n.xj-dbg-light{padding:2px 5px;border-radius:5px;border:1px solid rgba(148,163,184,.18);background:rgba(15,23,42,.55);color:#94a3b8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.xj-dbg-light.is-on{border-color:rgba(52,211,153,.55);background:rgba(16,185,129,.18);color:#6ee7b7}\n.xj-dbg-light.is-warn{border-color:rgba(251,191,36,.6);background:rgba(245,158,11,.18);color:#fde68a}\n.xj-dbg-grid{display:flex;flex-wrap:wrap;gap:4px}\n.xj-dbg-btn{height:22px;padding:0 7px;border-radius:6px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.72);color:#e2e8f0;font:inherit;font-size:10.5px;cursor:pointer}\n.xj-dbg-btn:hover{border-color:rgba(96,165,250,.7);background:rgba(59,130,246,.2)}\n.xj-dbg-btn.is-on{border-color:#60a5fa;background:rgba(59,130,246,.28);color:#bfdbfe}\n.xj-dbg-log{max-height:140px;overflow-y:auto;font:10px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:#cbd5e1;display:flex;flex-direction:column;gap:2px}\n.xj-dbg-hl{outline:2px solid #ef4444 !important;outline-offset:2px !important;box-shadow:0 0 0 4px rgba(239,68,68,.28) !important}\n",
+"\n/* ===== TCB Style S19 弹窗主题升级 ===== */\n",
+'.xj-bubmask,.xj-audiomask,.xj-cropmask,.xj-gifmask,.xj-confirmmask,.xj-snapmask,.xj-framemask,.xj-usage-mask,.xj-resmask{color-scheme:light;background:rgba(5,8,14,.56);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}',
+'html[data-xj-theme="dark"] .xj-bubmask,html[data-xj-theme="dark"] .xj-audiomask,html[data-xj-theme="dark"] .xj-cropmask,html[data-xj-theme="dark"] .xj-gifmask,html[data-xj-theme="dark"] .xj-confirmmask,html[data-xj-theme="dark"] .xj-snapmask,html[data-xj-theme="dark"] .xj-framemask,html[data-xj-theme="dark"] .xj-usage-mask,html[data-xj-theme="dark"] .xj-resmask{color-scheme:dark;background:rgba(5,8,14,.68)}',
+'.xj-bubcard,.xj-audiowin,.xj-cropwin,.xj-gifwin,.xj-confirmwin,.xj-snapwin,.xj-framecard,.xj-usage-card,.xj-rescard{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(15,23,42,.12);border-radius:16px;box-shadow:0 18px 48px rgba(15,23,42,.22),inset 0 1px 0 rgba(255,255,255,.9);color:#161c26;font-family:"Google Sans Flex","Noto Sans SC","PingFang SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}',
+'html[data-xj-theme="dark"] .xj-bubcard,html[data-xj-theme="dark"] .xj-audiowin,html[data-xj-theme="dark"] .xj-cropwin,html[data-xj-theme="dark"] .xj-gifwin,html[data-xj-theme="dark"] .xj-confirmwin,html[data-xj-theme="dark"] .xj-snapwin,html[data-xj-theme="dark"] .xj-framecard,html[data-xj-theme="dark"] .xj-usage-card,html[data-xj-theme="dark"] .xj-rescard{background:rgba(20,26,36,.90);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 48px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.14);color:#e6edf3}',
+'.xj-bubcard,.xj-framecard,.xj-reswrap,.xj-usage-sub{scrollbar-width:thin;scrollbar-color:rgba(15,23,42,.22) transparent}',
+'.xj-bubcard::-webkit-scrollbar,.xj-framecard::-webkit-scrollbar,.xj-reswrap::-webkit-scrollbar,.xj-usage-sub::-webkit-scrollbar{width:6px}',
+'.xj-bubcard::-webkit-scrollbar-track,.xj-framecard::-webkit-scrollbar-track,.xj-reswrap::-webkit-scrollbar-track,.xj-usage-sub::-webkit-scrollbar-track{background:transparent}',
+'.xj-bubcard::-webkit-scrollbar-thumb,.xj-framecard::-webkit-scrollbar-thumb,.xj-reswrap::-webkit-scrollbar-thumb,.xj-usage-sub::-webkit-scrollbar-thumb{background:rgba(15,23,42,.22);border-radius:9999px}',
+'html[data-xj-theme="dark"] .xj-bubcard,html[data-xj-theme="dark"] .xj-framecard,html[data-xj-theme="dark"] .xj-reswrap,html[data-xj-theme="dark"] .xj-usage-sub{scrollbar-color:rgba(255,255,255,.22) transparent}',
+'html[data-xj-theme="dark"] .xj-bubcard::-webkit-scrollbar-thumb,html[data-xj-theme="dark"] .xj-framecard::-webkit-scrollbar-thumb,html[data-xj-theme="dark"] .xj-reswrap::-webkit-scrollbar-thumb,html[data-xj-theme="dark"] .xj-usage-sub::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22)}',
+'.xj-bubtitle,.xj-audiotitle,.xj-croptitle,.xj-giftitle,.xj-confirmtext,.xj-snaptitle,.xj-snapmodes label,.xj-snapfliprow,.xj-fetitle,.xj-felab,.xj-ferow,.xj-usage-wintitle,.xj-reshead .xj-restitle,.xj-rescat,.xj-resnm,.xj-audiorow,.xj-audiotime,.xj-zoomlabel,.xj-croplabel,.xj-bubcard .xj-menu-row,.xj-waitchar-row,.xj-tapadv-row,.xj-condbox,.xj-modal-preview,.xj-modal-confirm,.xj-frame-librow,.xj-frame-steprow,.xj-modal-loading{color:#161c26}',
+'html[data-xj-theme="dark"] .xj-bubtitle,html[data-xj-theme="dark"] .xj-audiotitle,html[data-xj-theme="dark"] .xj-croptitle,html[data-xj-theme="dark"] .xj-giftitle,html[data-xj-theme="dark"] .xj-confirmtext,html[data-xj-theme="dark"] .xj-snaptitle,html[data-xj-theme="dark"] .xj-snapmodes label,html[data-xj-theme="dark"] .xj-snapfliprow,html[data-xj-theme="dark"] .xj-fetitle,html[data-xj-theme="dark"] .xj-felab,html[data-xj-theme="dark"] .xj-ferow,html[data-xj-theme="dark"] .xj-usage-wintitle,html[data-xj-theme="dark"] .xj-reshead .xj-restitle,html[data-xj-theme="dark"] .xj-rescat,html[data-xj-theme="dark"] .xj-resnm,html[data-xj-theme="dark"] .xj-audiorow,html[data-xj-theme="dark"] .xj-audiotime,html[data-xj-theme="dark"] .xj-zoomlabel,html[data-xj-theme="dark"] .xj-croplabel,html[data-xj-theme="dark"] .xj-bubcard .xj-menu-row,html[data-xj-theme="dark"] .xj-waitchar-row,html[data-xj-theme="dark"] .xj-tapadv-row,html[data-xj-theme="dark"] .xj-condbox,html[data-xj-theme="dark"] .xj-modal-preview,html[data-xj-theme="dark"] .xj-modal-confirm,html[data-xj-theme="dark"] .xj-frame-librow,html[data-xj-theme="dark"] .xj-frame-steprow,html[data-xj-theme="dark"] .xj-modal-loading{color:#e6edf3}',
+'.xj-bubsec,.xj-resmeta,.xj-resempty,.xj-gifhint,.xj-fenote,.xj-snapunit,.xj-audiopreset,.xj-bubhint,.xj-modal-hint,.xj-fold-sum,.xj-fold-arrow{color:#61728a}',
+'html[data-xj-theme="dark"] .xj-bubsec,html[data-xj-theme="dark"] .xj-resmeta,html[data-xj-theme="dark"] .xj-resempty,html[data-xj-theme="dark"] .xj-gifhint,html[data-xj-theme="dark"] .xj-fenote,html[data-xj-theme="dark"] .xj-snapunit,html[data-xj-theme="dark"] .xj-audiopreset,html[data-xj-theme="dark"] .xj-bubhint,html[data-xj-theme="dark"] .xj-modal-hint,html[data-xj-theme="dark"] .xj-fold-sum,html[data-xj-theme="dark"] .xj-fold-arrow{color:#94a3b8}',
+'.xj-bubsec,.xj-frame-librow,.xj-usage-wintitle{border-color:rgba(15,23,42,.12)}',
+'html[data-xj-theme="dark"] .xj-bubsec,html[data-xj-theme="dark"] .xj-frame-librow,html[data-xj-theme="dark"] .xj-usage-wintitle{border-color:rgba(255,255,255,.12)}',
+'.xj-fold-row{background:rgba(15,23,42,.04);border:1px solid rgba(15,23,42,.08);border-radius:8px;transition:background-color 140ms ease,border-color 140ms ease}',
+'.xj-fold-row:hover{background:rgba(15,23,42,.07);border-color:rgba(15,23,42,.14)}',
+'html[data-xj-theme="dark"] .xj-fold-row{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}',
+'html[data-xj-theme="dark"] .xj-fold-row:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16)}',
+'.xj-fold-sum{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}',
+'.xj-fold-arrow{margin-left:2px;font-size:11px}',
+'.xj-bubrow,.xj-bubchip,.xj-cropbox,.xj-gifpreview,.xj-audiocropcanvas,.xj-snappreview,.xj-festagebox,.xj-fcard{background:rgba(15,23,42,.035);border-color:rgba(15,23,42,.12);color:#161c26}',
+'html[data-xj-theme="dark"] .xj-bubrow,html[data-xj-theme="dark"] .xj-bubchip,html[data-xj-theme="dark"] .xj-cropbox,html[data-xj-theme="dark"] .xj-gifpreview,html[data-xj-theme="dark"] .xj-audiocropcanvas,html[data-xj-theme="dark"] .xj-snappreview,html[data-xj-theme="dark"] .xj-festagebox,html[data-xj-theme="dark"] .xj-fcard{background:rgba(12,16,24,.72);border-color:rgba(255,255,255,.12);color:#e6edf3}',
+'.xj-bubcard .xj-number,.xj-bubcard .xj-cd-input,.xj-bubcard .xj-audionameinput,.xj-bubcard .xj-audioselect,.xj-bubcard .xj-slotbtn,.xj-bubcard .xj-bubkind,.xj-bubcard .xj-rgbhead,.xj-bubcard .xj-fontinp,.xj-bubcard .xj-feinp,.xj-bubcard .xj-fenum,.xj-bubcard .xj-fetext,.xj-bubcard .xj-fecode,.xj-audiowin .xj-audionameinput,.xj-audiowin .xj-audioselect,.xj-audiowin .xj-slotbtn,.xj-audiowin .xj-audiosliderrow input[type=number],.xj-audio-cropname,.xj-tpl-inp,.xj-cropwin .xj-cropnum,.xj-cropwin .xj-cropname,.xj-gifwin .xj-gifname,.xj-snapwin .xj-snapnum,.xj-framecard .xj-feinp,.xj-framecard .xj-fenum,.xj-framecard .xj-fetext,.xj-framecard .xj-fecode{background:rgba(255,255,255,.85);border:1px solid rgba(15,23,42,.16);border-radius:6px;color:#161c26;font-variant-numeric:tabular-nums}',
+'html[data-xj-theme="dark"] .xj-bubcard .xj-number,html[data-xj-theme="dark"] .xj-bubcard .xj-cd-input,html[data-xj-theme="dark"] .xj-bubcard .xj-audionameinput,html[data-xj-theme="dark"] .xj-bubcard .xj-audioselect,html[data-xj-theme="dark"] .xj-bubcard .xj-slotbtn,html[data-xj-theme="dark"] .xj-bubcard .xj-bubkind,html[data-xj-theme="dark"] .xj-bubcard .xj-rgbhead,html[data-xj-theme="dark"] .xj-bubcard .xj-fontinp,html[data-xj-theme="dark"] .xj-bubcard .xj-feinp,html[data-xj-theme="dark"] .xj-bubcard .xj-fenum,html[data-xj-theme="dark"] .xj-bubcard .xj-fetext,html[data-xj-theme="dark"] .xj-bubcard .xj-fecode,html[data-xj-theme="dark"] .xj-audiowin .xj-audionameinput,html[data-xj-theme="dark"] .xj-audiowin .xj-audioselect,html[data-xj-theme="dark"] .xj-audiowin .xj-slotbtn,html[data-xj-theme="dark"] .xj-audiowin .xj-audiosliderrow input[type=number],html[data-xj-theme="dark"] .xj-audio-cropname,html[data-xj-theme="dark"] .xj-tpl-inp,html[data-xj-theme="dark"] .xj-cropwin .xj-cropnum,html[data-xj-theme="dark"] .xj-cropwin .xj-cropname,html[data-xj-theme="dark"] .xj-gifwin .xj-gifname,html[data-xj-theme="dark"] .xj-snapwin .xj-snapnum,html[data-xj-theme="dark"] .xj-framecard .xj-feinp,html[data-xj-theme="dark"] .xj-framecard .xj-fenum,html[data-xj-theme="dark"] .xj-framecard .xj-fetext,html[data-xj-theme="dark"] .xj-framecard .xj-fecode{background:rgba(12,16,24,.74);border:1px solid rgba(255,255,255,.14);color:#e6edf3}',
+'.xj-bubbtn,.xj-cropbtn,.xj-snapbtn{height:30px;padding:0 14px;border-radius:8px;font-size:12.5px;font-weight:550;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;cursor:pointer;border:1px solid transparent;transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 140ms ease,border-color 140ms ease,color 140ms ease}',
+'.xj-bubbtn:active,.xj-cropbtn:active,.xj-snapbtn:active,.xj-custbtn:active,.xj-audiobtn:active,.xj-audiosmallimport:active,.xj-resimp:active,.xj-cropflip:active,.xj-feslot:active,.xj-fechip:active{transform:scale(0.96)}',
+'.xj-bubbtn-ok,.xj-cropbtn-ok,.xj-snapbtn-ok,.xj-audioimport,.xj-cropflip-on,.xj-feslot.xj-feslot-on,.xj-fechip.xj-fechip-on{background:linear-gradient(180deg,#3b82f6,#2563eb);border:1px solid rgba(59,130,246,.78);color:#ffffff}',
+'.xj-bubbtn-ok:hover,.xj-cropbtn-ok:hover,.xj-snapbtn-ok:hover,.xj-audioimport:hover,.xj-cropflip-on:hover,.xj-feslot.xj-feslot-on:hover,.xj-fechip.xj-fechip-on:hover{background:linear-gradient(180deg,#60a5fa,#2563eb);border-color:#60a5fa}',
+'.xj-bubbtn-no,.xj-cropbtn-no,.xj-snapbtn-no,.xj-custbtn,.xj-audiobtn,.xj-audiosmallimport,.xj-resimp,.xj-cropflip,.xj-feslot,.xj-fechip{background:rgba(15,23,42,.05);border:1px solid rgba(15,23,42,.16);color:#161c26}',
+'.xj-bubbtn-no:hover,.xj-cropbtn-no:hover,.xj-snapbtn-no:hover,.xj-custbtn:hover,.xj-audiobtn:hover,.xj-audiosmallimport:hover,.xj-resimp:hover,.xj-cropflip:hover,.xj-feslot:hover,.xj-fechip:hover{background:rgba(15,23,42,.09);border-color:rgba(15,23,42,.26)}',
+'html[data-xj-theme="dark"] .xj-bubbtn-no,html[data-xj-theme="dark"] .xj-cropbtn-no,html[data-xj-theme="dark"] .xj-snapbtn-no,html[data-xj-theme="dark"] .xj-custbtn,html[data-xj-theme="dark"] .xj-audiobtn,html[data-xj-theme="dark"] .xj-audiosmallimport,html[data-xj-theme="dark"] .xj-resimp,html[data-xj-theme="dark"] .xj-cropflip,html[data-xj-theme="dark"] .xj-feslot,html[data-xj-theme="dark"] .xj-fechip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#e6edf3}',
+'html[data-xj-theme="dark"] .xj-bubbtn-no:hover,html[data-xj-theme="dark"] .xj-cropbtn-no:hover,html[data-xj-theme="dark"] .xj-snapbtn-no:hover,html[data-xj-theme="dark"] .xj-custbtn:hover,html[data-xj-theme="dark"] .xj-audiobtn:hover,html[data-xj-theme="dark"] .xj-audiosmallimport:hover,html[data-xj-theme="dark"] .xj-resimp:hover,html[data-xj-theme="dark"] .xj-cropflip:hover,html[data-xj-theme="dark"] .xj-feslot:hover,html[data-xj-theme="dark"] .xj-fechip:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.28)}',
+'.xj-bubbtn:focus-visible,.xj-cropbtn:focus-visible,.xj-snapbtn:focus-visible,.xj-custbtn:focus-visible,.xj-tplq:focus-visible,.xj-check:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}',
+'.xj-check{-webkit-appearance:none;appearance:none;width:16px;height:16px;min-width:16px;min-height:16px;border-radius:5px;border:1.5px solid rgba(15,23,42,.28);background:rgba(255,255,255,.9);cursor:pointer;display:inline-grid;place-content:center;flex:0 0 auto;margin:0;padding:0;box-sizing:border-box;transition:background-color 140ms ease,border-color 140ms ease,transform 120ms cubic-bezier(.23,1,.32,1)}',
+'.xj-check:hover{border-color:#2563eb}',
+'.xj-check:active{transform:scale(0.94)}',
+'.xj-check::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);margin-top:-1.5px;transition:transform 120ms cubic-bezier(.23,1,.32,1)}',
+'.xj-check:checked{background:#2563eb;border-color:#2563eb}',
+'.xj-check:checked::after{transform:rotate(45deg) scale(1)}',
+'html[data-xj-theme="dark"] .xj-check{border-color:rgba(255,255,255,.28);background:rgba(12,16,24,.72)}',
+'html[data-xj-theme="dark"] .xj-check:hover{border-color:#60a5fa}',
+'html[data-xj-theme="dark"] .xj-check:checked{background:#3b82f6;border-color:#3b82f6}',
+'.xj-tplq{border:1px solid rgba(15,23,42,.22);background:rgba(15,23,42,.04);color:#61728a;transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease}',
+'.xj-tplq:hover{background:rgba(15,23,42,.10);border-color:rgba(15,23,42,.36);color:#161c26}',
+'html[data-xj-theme="dark"] .xj-tplq{border-color:rgba(255,255,255,.20);background:rgba(255,255,255,.06);color:#94a3b8}',
+'html[data-xj-theme="dark"] .xj-tplq:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#e6edf3}',
+'.xj-tplhelp{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(15,23,42,.12);border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,.18);color:#161c26;color-scheme:light}',
+'html[data-xj-theme="dark"] .xj-tplhelp{background:rgba(20,26,36,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 36px rgba(0,0,0,.55);color:#e6edf3;color-scheme:dark}',
+'.xj-toast{position:fixed;left:12px;bottom:52px;z-index:2147483600;max-width:min(288px,calc(100vw - 24px));min-width:196px;box-sizing:border-box;padding:10px 12px;border-radius:12px;font-family:"Google Sans Flex","Noto Sans SC","PingFang SC","Microsoft YaHei UI",sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;font-size:12px;line-height:1.5;color:#161c26;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(15,23,42,.12);box-shadow:0 12px 32px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.84);pointer-events:auto;text-align:left;color-scheme:light;opacity:0;transform:translateY(6px);transition:opacity 160ms cubic-bezier(.23,1,.32,1),transform 160ms cubic-bezier(.23,1,.32,1)}',
+'.xj-toast.is-show{opacity:1;transform:translateY(0)}',
+'.xj-toast[data-kind="err"]{border-color:rgba(220,38,38,.36)}',
+'.xj-toast[data-kind="warn"]{border-color:rgba(217,119,6,.36)}',
+'.xj-toast[data-kind="ok"]{border-color:rgba(5,150,105,.32)}',
+'.xj-toast[data-kind="info"]{border-color:rgba(37,99,235,.32)}',
+'html[data-xj-theme="dark"] .xj-toast{color:#e6edf3;background:rgba(20,26,36,.88);border-color:rgba(255,255,255,.12);box-shadow:0 16px 38px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.14);color-scheme:dark}',
+'html[data-xj-theme="dark"] .xj-toast[data-kind="err"]{border-color:rgba(248,113,113,.42)}',
+'html[data-xj-theme="dark"] .xj-toast[data-kind="warn"]{border-color:rgba(251,191,36,.40)}',
+'html[data-xj-theme="dark"] .xj-toast[data-kind="ok"]{border-color:rgba(52,211,153,.35)}',
+'html[data-xj-theme="dark"] .xj-toast[data-kind="info"]{border-color:rgba(96,165,250,.40)}',
+'.xj-toast-hd{display:flex;align-items:center;gap:6px;margin-bottom:4px;min-height:16px}',
+'.xj-toast-dot{width:7px;height:7px;border-radius:9999px;flex:0 0 7px;background:#2563eb}',
+'.xj-toast[data-kind="err"] .xj-toast-dot{background:#dc2626}',
+'.xj-toast[data-kind="warn"] .xj-toast-dot{background:#d97706}',
+'.xj-toast[data-kind="ok"] .xj-toast-dot{background:#059669}',
+'html[data-xj-theme="dark"] .xj-toast-dot{background:#60a5fa}',
+'html[data-xj-theme="dark"] .xj-toast[data-kind="err"] .xj-toast-dot{background:#f87171}',
+'html[data-xj-theme="dark"] .xj-toast[data-kind="warn"] .xj-toast-dot{background:#fbbf24}',
+'html[data-xj-theme="dark"] .xj-toast[data-kind="ok"] .xj-toast-dot{background:#34d399}',
+'.xj-toast-src{font-size:11px;font-weight:600;line-height:1.25;color:#61728a;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+'html[data-xj-theme="dark"] .xj-toast-src{color:#8b95a5}',
+'.xj-toast-close{appearance:none;border:0;background:transparent;color:#61728a;width:18px;height:18px;padding:0;margin:-2px -4px -2px 0;border-radius:6px;font:inherit;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 18px;transition:background-color 140ms cubic-bezier(.23,1,.32,1),color 140ms cubic-bezier(.23,1,.32,1),transform 140ms cubic-bezier(.23,1,.32,1)}',
+'.xj-toast-close:hover{background:rgba(15,23,42,.08);color:#161c26}',
+'.xj-toast-close:active{transform:scale(0.96)}',
+'html[data-xj-theme="dark"] .xj-toast-close{color:#8b95a5}',
+'html[data-xj-theme="dark"] .xj-toast-close:hover{background:rgba(255,255,255,.10);color:#e6edf3}',
+'.xj-toast-msg{font-size:12px;line-height:1.5;color:inherit;white-space:pre-line;word-break:break-word;line-break:strict}',
+'html[data-motion="off"] .xj-toast,html[data-motion="off"] .xj-toast-close{transition:none!important}',
+'.xj-rgbmenu,.xj-slotlist,.xj-rolelist,.xj-audiolist{border-radius:10px}',
+'html[data-xj-theme="dark"] .xj-rgbmenu,html[data-xj-theme="dark"] .xj-slotlist,html[data-xj-theme="dark"] .xj-rolelist,html[data-xj-theme="dark"] .xj-audiolist{background:rgba(20,26,36,.96);border:1px solid rgba(255,255,255,.14);color:#e6edf3;box-shadow:0 14px 36px rgba(0,0,0,.55)}',
+'.xj-rgbopt,.xj-roleitem,.xj-audioitem{color:#161c26}',
+'html[data-xj-theme="dark"] .xj-rgbopt,html[data-xj-theme="dark"] .xj-roleitem,html[data-xj-theme="dark"] .xj-audioitem{color:#e6edf3}',
+'.xj-resclose{color:#61728a}',
+'.xj-resclose:hover{background:rgba(15,23,42,.08);color:#161c26}',
+'html[data-xj-theme="dark"] .xj-resclose{color:#94a3b8}',
+'html[data-xj-theme="dark"] .xj-resclose:hover{background:rgba(255,255,255,.10);color:#e6edf3}',
+'.xj-snapoff{background:rgba(255,255,255,.88);color:#61728a}',
+'html[data-xj-theme="dark"] .xj-snapoff{background:rgba(20,26,36,.88);color:#94a3b8}',
+'.xj-paladd{border-color:rgba(15,23,42,.24);color:#161c26}',
+'html[data-xj-theme="dark"] .xj-paladd{border-color:rgba(255,255,255,.24);color:#e6edf3}',
+'html[data-xj-theme="dark"] .xj-paladd:hover{background:rgba(255,255,255,.08)}',
+'.xj-custpin:hover{background:rgba(15,23,42,.08)}',
+'html[data-xj-theme="dark"] .xj-custpin:hover{background:rgba(255,255,255,.12)}',
+'.xj-audio-cropname{width:min(60%,240px);flex:0 1 auto;margin:0;text-align:center;padding:3px 8px;font-size:12px;box-sizing:border-box}',
+'.xj-tpl-inp{padding:3px 6px;font-size:12px;box-sizing:border-box}'
 ].join('\n')
 
 var styleEl = document.createElement('style')
@@ -2313,19 +2424,51 @@ function xjMakeMenuPill(text, svgInner, onClick) {
 var pillSound = xjMakeMenuPill('音效', '<path d="M2.5 6.2h2.4l3.1-2.7v9L4.9 9.8H2.5z"/><path d="M10.8 5.6a3.4 3.4 0 0 1 0 4.8"/><path d="M12.7 3.8a6 6 0 0 1 0 8.4"/>', function () { setSoundOn(!(soundOn !== false)); xjSyncMenuPills() })
 var pillBubble = xjMakeMenuPill('思考气泡', '<path d="M3 4.2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-2.8 2.2V11.2H5a2 2 0 0 1-2-2z"/>', function () { setBubbleOn(!bubbleOn); xjSyncMenuPills() })
 var pillHideBtn = xjMakeMenuPill('隐藏按钮', '<path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4z"/><circle cx="8" cy="8" r="1.8"/>', function () { setMenuBtnHide(!menuBtnHide); xjSyncMenuPills() })
+var xjRhythmToggleInFlight = false
 var pillRhythm = xjMakeMenuPill('音乐律动', '<path d="M6.5 11.8V4.2l6-1.2v7.6"/><circle cx="4.8" cy="11.8" r="1.7"/><circle cx="10.8" cy="10.6" r="1.7"/>', function () {
+  if (xjRhythmToggleInFlight) return
   var curOn = Boolean(window.__xjRhythmCfg && window.__xjRhythmCfg.audioBeat)
+  var nextOn = !curOn
+  xjRhythmToggleInFlight = true
+  pillRhythm.disabled = true
   fetch('/xiaojiang/rhythm-config.json', {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ audioBeat: !curOn }),
-  }).then(function (r) { return r.json() }).then(function (d) {
+    body: JSON.stringify({ audioBeat: nextOn }),
+  }).then(function (r) {
+    return r.json().catch(function () { return null }).then(function (d) {
+      if (!r || !r.ok || (d && d.ok === false)) {
+        throw new Error((d && d.error) || ('HTTP ' + (r ? r.status : 0)))
+      }
+      return d
+    })
+  }).then(function (d) {
+    if (d && d.status && typeof d.status === 'object') {
+      window.__xjRhythmLastStatus = d.status
+    }
     if (d && d.rhythm && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
       window.__xiaojiangApplyRhythmConfig(d.rhythm)
+    } else if (!nextOn && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
+      window.__xiaojiangApplyRhythmConfig(Object.assign({}, window.__xjRhythmCfg || {}, { audioBeat: false }))
     }
     xjSyncMenuPills()
-  }).catch(function () {})
+  }).catch(function (err) {
+    if (typeof xjIsDisposedError === 'function' && xjIsDisposedError(err)) return
+    var safeMsg = String((err && err.message) || err || '未知错误').slice(0, 80)
+    try { if (typeof xjToast === 'function') xjToast('切换音乐律动失败：' + safeMsg, 'err', 7000) } catch (e) {}
+  }).finally(function () {
+    xjRhythmToggleInFlight = false
+    pillRhythm.disabled = false
+    xjSyncMenuPills()
+  })
 })
+try {
+  var pillRhythmEq = document.createElement('span')
+  pillRhythmEq.className = 'xj-eq'
+  pillRhythmEq.setAttribute('aria-hidden', 'true')
+  pillRhythmEq.innerHTML = '<i></i><i></i><i></i>'
+  pillRhythm.insertBefore(pillRhythmEq, pillRhythm._lbl)
+} catch (err) {}
 function xjSyncMenuPills() {
   try {
     pillSound.classList.toggle('is-on', soundOn !== false)
@@ -2334,8 +2477,11 @@ function xjSyncMenuPills() {
     var rc = window.__xjRhythmCfg || {}
     var rs = window.__xjRhythmLastStatus || {}
     var rOn = Boolean(rc.audioBeat)
+    var rBpm = Number(rs.bpm) || 0
+    var rDetecting = Boolean(rOn && rs.state === 'detecting' && !(rBpm > 0))
     pillRhythm.classList.toggle('is-on', rOn)
-    pillRhythm._lbl.textContent = rOn && rs.bpm > 0 ? ('律动 ' + Math.round(rs.bpm)) : '音乐律动'
+    pillRhythm.classList.toggle('is-detecting', rDetecting)
+    pillRhythm._lbl.textContent = rDetecting ? '测拍中' : (rOn && rBpm > 0 ? ('律动 ' + Math.round(rBpm)) : '音乐律动')
     scaleValEl.textContent = String(scaleToDisplay(state.scale || 1)) + '%'
     xjSyncOpacityMenuUI()
   } catch (err) {}
@@ -2697,15 +2843,15 @@ panelEntryBtn.addEventListener('click', function (e) {
             try { if (d.message && typeof xjToast === 'function') xjToast(d.message, 'ok', 2200) } catch (err) {}
           } else {
             try {
-              if (typeof xjToast === 'function') xjToast((d && d.message) || '未检测到 Antigravity 面板入口，可先点「回到窗口」后打开设置面板', 'ok', 3200)
+              if (typeof xjToast === 'function') xjToast((d && d.message) || '未检测到 Antigravity 面板入口，可先点「回到窗口」后打开设置面板', 'warn', 7000)
             } catch (err) {}
           }
         })
         .catch(function () {
-          try { if (typeof xjToast === 'function') xjToast('未检测到 Antigravity 面板入口，可先点「回到窗口」后打开设置面板', 'ok', 3200) } catch (err) {}
+          try { if (typeof xjToast === 'function') xjToast('未检测到 Antigravity 面板入口，可先点「回到窗口」后打开设置面板', 'warn', 7000) } catch (err) {}
         })
     } catch (err) {
-      try { if (typeof xjToast === 'function') xjToast('未检测到 Antigravity 面板入口，可先点「回到窗口」后打开设置面板', 'ok', 3200) } catch (e2) {}
+      try { if (typeof xjToast === 'function') xjToast('未检测到 Antigravity 面板入口，可先点「回到窗口」后打开设置面板', 'warn', 7000) } catch (e2) {}
     }
     return
   }
@@ -2717,7 +2863,7 @@ panelEntryBtn.addEventListener('click', function (e) {
     }
   } catch (err) {}
   try { window.dispatchEvent(new CustomEvent('dsnp:open-panel', { detail: { id: 'xiaojiang' } })) } catch (err) {}
-  try { xjToast('请在左侧原生面板栏点击「小江挂件」打开完整设置', 'ok', 2800) } catch (err) {}
+  try { xjToast('请在左侧原生面板栏点击「小江挂件」打开完整设置', 'info', 2800) } catch (err) {}
 })
 rowPanelEntry.appendChild(panelEntryBtn)
 var rowDesktopMode = menuRow()
@@ -2788,12 +2934,14 @@ function usageSettingsPut(patch, retried) {
         if (x.d && x.d.settings) usageSet = x.d.settings
         return true
       }
+      if (x.d && x.d.error === 'Disposed') return false
       if (!retried) return new Promise(function (res) { setTimeout(function () { res(usageSettingsPut(patch, true)) }, 900) })
       
       configSaveFailNotice((x.d && x.d.error) || ('HTTP ' + x.status))
       return false
     })
     .catch(function (err) {
+      if (typeof xjIsDisposedError === 'function' && xjIsDisposedError(err)) return false
       if (!retried) return new Promise(function (res) { setTimeout(function () { res(usageSettingsPut(patch, true)) }, 900) })
       configSaveFailNotice((err && err.message) || err)
       return false
@@ -3126,7 +3274,7 @@ function aboutRender() {
   } catch (err) { refreshBtn.textContent = '↻' }
   refreshBtn.addEventListener('click', function (e) { e.stopPropagation(); aboutLoad(true) })
   h.appendChild(refreshBtn)
-  h.appendChild(aboutEl('span', 'xj-about-badge xj-about-badge-ver', (p.label || p.version || d.versionLabel || d.version || 'V1.1.1')))
+  h.appendChild(aboutEl('span', 'xj-about-badge xj-about-badge-ver', (p.label || p.version || d.versionLabel || d.version || 'V1.3.0')))
   h.appendChild(aboutEl('span', 'xj-about-badge' + (isDev ? ' xj-about-badge-dev' : ''), isDev ? '开发版' : '正式版'))
   h.appendChild(aboutEl('span', 'xj-about-badge', aboutClientKind(true) + (r.profile ? ' · ' + r.profile : '')))
   el.appendChild(h)
@@ -4203,11 +4351,11 @@ function openSoundSettingsPanel() {
     
     var waitCharRow = document.createElement('div')
     waitCharRow.className = 'xj-bubsec'
+    waitCharRow.className = 'xj-waitchar-row'
     waitCharRow.style.display = 'flex'
     waitCharRow.style.alignItems = 'center'
     waitCharRow.style.flexWrap = 'wrap'
     waitCharRow.style.gap = '4px 6px'
-    waitCharRow.style.color = '#203170'
     waitCharRow.style.marginTop = '8px'
     // v777c（2026-09-27 追加要求）：
     
@@ -4361,11 +4509,11 @@ function usageAlertBudgetEditor(key, onSave) {
     condBox.style.padding = '2px 0'
     condBox.style.display = 'flex'
     condBox.style.flexWrap = 'wrap'
+    condBox.className = 'xj-condbox'
     condBox.style.alignItems = 'center'
     condBox.style.gap = '6px 14px'
     condBox.style.textAlign = 'left'
     condBox.style.fontSize = '12px'
-    condBox.style.color = '#203170'
     function segCond() {
       var s = document.createElement('span')
       s.style.display = 'inline-flex'
@@ -4393,14 +4541,14 @@ function usageAlertBudgetEditor(key, onSave) {
       var wHint = qLabel(waitKind === 'approval'
         ? '授权挂起时显示这条提示（开关与时长在「授权音效」那一区设置）'
         : '提问挂起时显示这条提示（开关与时长在「提问音效」那一区设置）')
+      wHint.className = 'xj-modal-hint'
       wHint.style.fontSize = '11px'
-      wHint.style.color = '#203170'
       wHint.style.opacity = '.85'
       condBox.appendChild(wHint)
       condBox.appendChild(document.createElement('br'))
       var wHint2 = qLabel('{session} 会替换为当前对话名，超长自动截断（读不到时显示「当前对话」）')
+      wHint2.className = 'xj-modal-hint'
       wHint2.style.fontSize = '11px'
-      wHint2.style.color = '#203170'
       wHint2.style.opacity = '.75'
       condBox.appendChild(wHint2)
     } else {
@@ -5011,7 +5159,7 @@ function openApiModelPanel(modelId) {
     var status = document.createElement('div')
     status.className = 'xj-bubhint'
     status.style.margin = '4px 0 8px'
-    status.textContent = isNew ? '选择厂商模板 → 填 API key → 保存' : (m.error ? ('⚠ ' + m.error) : (m.balanceMode === 'events' ? ('余额 —（无接口·按会话事件）· 今日已用 ' + apiFmtMoney(m.todayUsage, apiTodayCur(m))) : ('余额 ' + apiFmtMoney(m.balance, m.currency) + ' · 今日已用 ' + apiFmtMoney(m.todayUsage, apiTodayCur(m)) + (apiUsageSourceLabel(m.usageSource) ? ('（' + apiUsageSourceLabel(m.usageSource) + '）') : ''))))
+    status.textContent = isNew ? '选择厂商模板 → 填 API key → 保存' : (m.error ? String(m.error) : (m.balanceMode === 'events' ? ('余额 —（无接口·按会话事件）· 今日已用 ' + apiFmtMoney(m.todayUsage, apiTodayCur(m))) : ('余额 ' + apiFmtMoney(m.balance, m.currency) + ' · 今日已用 ' + apiFmtMoney(m.todayUsage, apiTodayCur(m)) + (apiUsageSourceLabel(m.usageSource) ? ('（' + apiUsageSourceLabel(m.usageSource) + '）') : ''))))
     card.appendChild(status)
     // 名称 / 模板 / 币种
     card.appendChild(apiSec('基本信息'))
@@ -5249,7 +5397,7 @@ function openApiModelPanel(modelId) {
           var okP = !!(r && r.ok)
           // 结果只用弹窗呈现（模型面板 z=29000，确认弹窗需临时提到其之上）
           try { confirmMask.style.setProperty('z-index', '29500', 'important') } catch (err) {}
-          showConfirm(okP ? ('✓ 测试通过\n' + (r.detail || '')) : ('⚠ 测试失败\n' + ((r && r.error) || '未知原因')), function () {}, '知道了')
+          showConfirm(okP ? ('测试通过\n' + (r.detail || '')) : ('测试失败\n' + ((r && r.error) || '未知原因')), function () {}, '知道了')
         })
       })
       btns.appendChild(testBtn)
@@ -5264,7 +5412,7 @@ function openApiModelPanel(modelId) {
         if (isNew) {
           // showConfirm() 会把确认框统一提到 40000 !important，所以那行是**无效设置**（立刻被覆盖），
           // 只会让"层级"更难读。已删除 —— 确认框永远由 showConfirm 统一抬到 40000。
-          showConfirm('✓ 保存成功：' + (nm || '新模型') + '\n已加入模型列表', function () {
+          showConfirm('保存成功：' + (nm || '新模型') + '\n已加入模型列表', function () {
             try { closeApiModelPanel() } catch (err) {}
             // 背后的「- = 用量记录 = -」列表同步刷新（模型行在静态区，需重建子界面）
             refreshModelList()
@@ -5540,7 +5688,7 @@ function buildUsageSettingsArea() {
   if (!apiModelsLoaded) {
     var ld = document.createElement('div')
     ld.className = 'xj-usage-hint'
-    ld.textContent = apiModelsError ? ('⚠ ' + apiModelsError) : '加载中…'
+    ld.textContent = apiModelsError ? String(apiModelsError) : '加载中…'
     usagePanel.appendChild(ld)
     if (apiModelsError) {
       var rbtn = document.createElement('button')
@@ -5570,7 +5718,7 @@ function buildUsageSettingsArea() {
     var qOn = !!(am.quota && am.quota.on)
     var planOn = !!(am.planSupport && am.plan && am.plan.ok)
     var infoTxt = ''
-    if (am.error) infoTxt = '⚠ ' + am.error
+    if (am.error) infoTxt = String(am.error)
     else if (am.localSess && am.localSess.ok) infoTxt = apiLocalRowText(am)
     else if (planOn) infoTxt = '厂商额度 ' + apiPlanSummary(am.id)
     else if (qOn) infoTxt = '额度 ' + apiQuotaSummary(am.id)
@@ -5756,7 +5904,7 @@ function openApiModelMenu(modelId) {
     var st = document.createElement('div')
     st.className = 'xj-bubhint'
     st.style.margin = '4px 0 8px'
-    if (m.error) st.textContent = '⚠ ' + m.error
+    if (m.error) st.textContent = String(m.error)
     else if (m.balanceMode === 'events') st.textContent = '余额 —（该厂商无余额接口，按会话事件估算）· 今日已用 ' + apiFmtMoney(m.todayUsage, apiTodayCur(m))
     else st.textContent = '余额 ' + apiFmtMoney(m.balance, m.currency) + ' · 今日已用 ' + apiFmtMoney(m.todayUsage, apiTodayCur(m))
     card.appendChild(st)
@@ -5929,7 +6077,7 @@ function openApiModelMenu(modelId) {
     var mc = String((m && m.currency) || '').toUpperCase()
     var rateOk = !!(pc && Number(pc.rate) > 0)
     if (tuc && mc && tuc !== mc && !rateOk) {
-      readonlyRow('⚠ 币种不一致', '请在「密钥 / 接口」里填写汇率，否则今日预算提醒会被跳过')
+      readonlyRow('币种不一致', '请在「密钥 / 接口」里填写汇率，否则今日预算提醒会被跳过')
     }
     var btns = document.createElement('div')
     btns.className = 'xj-bubbtns'
@@ -6073,12 +6221,13 @@ function openBalanceAdjustment(modelId) {
   debitsHint.style.cssText = 'margin:0 0 8px;white-space:normal;line-height:1.6;text-align:left'
   body.appendChild(debitsHint)
   var preview = document.createElement('div')
-  preview.className = 'xj-bubhint'
-  preview.style.cssText = 'margin:0 0 8px;white-space:normal;line-height:1.6;text-align:left;font-weight:700;color:#203170'
+  preview.className = 'xj-bubhint xj-modal-preview'
+  preview.style.cssText = 'margin:0 0 8px;white-space:normal;line-height:1.6;text-align:left;font-weight:700'
   preview.setAttribute('aria-live', 'polite')
   body.appendChild(preview)
   var confirmRow = document.createElement('label')
-  confirmRow.style.cssText = 'display:flex;gap:6px;align-items:flex-start;flex:1;min-width:0;font-size:12px;color:#203170;cursor:pointer;line-height:1.5'
+  confirmRow.className = 'xj-modal-confirm'
+  confirmRow.style.cssText = 'display:flex;gap:6px;align-items:flex-start;flex:1;min-width:0;font-size:12px;cursor:pointer;line-height:1.5'
   var confirm = document.createElement('input')
   confirm.type = 'checkbox'
   confirm.style.marginTop = '1px'
@@ -6328,12 +6477,12 @@ usageMoreMask.appendChild(usageMoreCard)
 usageMoreMask.addEventListener('click', function (e) { if (e.target === usageMoreMask) closeUsageRecordsWindow() })
 xjBodyAppend(usageMoreMask)
 function openUsageRecordsWindow() {
-  usageMoreCard.innerHTML = '<div style="padding:10px;color:#203170">加载中…</div>'
+  usageMoreCard.innerHTML = '<div class="xj-modal-loading" style="padding:10px">加载中…</div>'
   usageMoreMask.style.display = 'flex'
   fetch(USAGE_REC_URL, { cache: 'no-store' })
     .then(function (r) { return r.json() })
     .then(function (d) { fillUsageRecordsWindow(d) })
-    .catch(function () { usageMoreCard.innerHTML = '<div style="padding:10px;color:#203170">加载失败</div>' })
+    .catch(function () { usageMoreCard.innerHTML = '<div class="xj-modal-loading" style="padding:10px">加载失败</div>' })
 }
 function closeUsageRecordsWindow() { usageMoreMask.style.display = 'none' }
 // 入口行常驻：可选 [✓] 开关 + 区名 + 当前值摘要 + ▸/▾；点整行才展开它下面的折叠体，可同时展开多个。
@@ -6367,12 +6516,11 @@ function collapseSet(body, open, instant) {
 function xjFoldEntry(host, labelText, opts) {
   opts = opts || {}
   var rowEl = document.createElement('div')
-  rowEl.className = 'xj-menu-row' // 与主菜单/设置面板入口行同款排版
+  rowEl.className = 'xj-menu-row xj-fold-row' // 与主菜单/设置面板入口行同款排版
   rowEl.style.cursor = 'pointer'
   rowEl.style.margin = opts.first ? '12px 0 2px' : '10px 0 2px'
-  rowEl.style.padding = '6px 6px'
-  rowEl.style.borderRadius = '6px'
-  rowEl.style.background = 'rgba(32,49,112,.05)' // 常驻淡底：与折叠体里的内容行区分开
+  rowEl.style.padding = '6px 8px'
+  rowEl.style.borderRadius = '8px'
   rowEl.title = '点这一行展开 / 收起「' + labelText + '」' + String(opts.titleTail || '')
   var ck = null
   if (typeof opts.onToggle === 'function') {
@@ -6393,22 +6541,16 @@ function xjFoldEntry(host, labelText, opts) {
   sp.style.flex = '1'
   rowEl.appendChild(sp)
   var sum = document.createElement('span')
-  sum.style.fontSize = '11px'
-  sum.style.color = '#203170'
-  sum.style.opacity = '.7'
-  sum.style.whiteSpace = 'nowrap'
-  sum.style.overflow = 'hidden'
-  sum.style.textOverflow = 'ellipsis'
-  sum.style.maxWidth = '46%'
+  sum.className = 'xj-fold-sum'
   sum.textContent = String(opts.summary == null ? '' : opts.summary)
   rowEl.appendChild(sum)
   var arrow = document.createElement('span')
+  arrow.className = 'xj-fold-arrow'
   arrow.textContent = '▸'
-  arrow.style.opacity = '.6'
-  arrow.style.marginLeft = '2px'
   rowEl.appendChild(arrow)
   host.appendChild(rowEl)
   var body = document.createElement('div')
+  body.className = 'xj-fold-body'
   body.style.overflow = 'hidden'
   body.style.maxHeight = '0px'
   body.style.opacity = '0'
@@ -6587,7 +6729,7 @@ function resManagerRender() {
     var wrap = document.createElement('div')
     wrap.className = 'xj-reswrap'
     card.appendChild(wrap)
-    wrap.innerHTML = '<div style="padding:8px 6px;color:#203170">加载中…</div>'
+    wrap.innerHTML = '<div class="xj-modal-loading" style="padding:8px 6px">加载中…</div>'
     // 并发拉取三类资源(角色图/泡泡图/音频),归入“图片 / 音频”两组渲染
     var roles = []
     var bubbleImgs = []
@@ -10626,7 +10768,7 @@ function renderBubblePal() {
   } else if (apiModelsError) {
     var chipErr = document.createElement('div')
     chipErr.className = 'xj-palchip'
-    chipErr.textContent = '⚠ 模型列表加载失败，点此重试'
+    chipErr.textContent = '模型列表加载失败，点此重试'
     chipErr.style.opacity = '.85'
     chipErr.addEventListener('click', function (e) {
       e.stopPropagation()
@@ -11318,10 +11460,10 @@ bubbleCard.appendChild(bubbleAddBtn)
 // 下拉每项 = 缩略图（**只画大泡泡**）+ 名字 + 4 个图标按钮（置顶 / 编辑 / 复制 / 删除）+ 底部「+ 新建泡泡框」。
 // 语义（决策记录 §10）：内置框只读（编辑/删除禁用，可复制）；置顶只影响排序；删框时若仍被引用 ⇒ 保存时改写为保底并提示。
 var frameLibRow = document.createElement('div')
-frameLibRow.className = 'xj-bubsec'
+frameLibRow.className = 'xj-bubsec xj-frame-librow'
 //   下拉已改成**浮层**（挂 body + fixed，见 frameMenuSetOpen()）⇒ 它既不会开在屏幕外，
 //   也不会再把「自定义泡泡」卡片撑长（用户反馈：展开下拉会把整个菜单拉长）。
-frameLibRow.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#203170;border-top:1px solid rgba(32,49,112,.22);margin-top:8px;padding-top:8px'
+frameLibRow.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top-width:1px;border-top-style:solid;margin-top:8px;padding-top:8px'
 var frameLibBtn = document.createElement('button')
 frameLibBtn.type = 'button'
 
@@ -11629,9 +11771,9 @@ var bubbleTapAdvRow = document.createElement('div')
 bubbleTapAdvRow.className = 'xj-bubsec'
 bubbleTapAdvRow.style.display = 'flex'
 bubbleTapAdvRow.style.alignItems = 'center'
+bubbleTapAdvRow.className = 'xj-tapadv-row'
 bubbleTapAdvRow.style.flexWrap = 'wrap'
 bubbleTapAdvRow.style.gap = '4px 6px'
-bubbleTapAdvRow.style.color = '#203170'
 var bubbleTapAdvChk = document.createElement('input')
 bubbleTapAdvChk.type = 'checkbox'
 bubbleTapAdvChk.className = 'xj-check'
@@ -11717,8 +11859,8 @@ bubbleItemCard.appendChild(bubblePalEl)
 // 只提供**预览 / 置顶 / 选择**（用户决策：不进编辑与删除）；另有「跟随保底」= 清掉本泡泡的框。
 // 写入位置：单选步骤写在步骤上；并列步骤写在**对应那一侧**（与落盘结构一致）。
 var frameStepRow = document.createElement('div')
-frameStepRow.className = 'xj-bubsec'
-frameStepRow.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#203170'
+frameStepRow.className = 'xj-bubsec xj-frame-steprow'
+frameStepRow.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap'
 var frameStepBtn = document.createElement('button')
 frameStepBtn.type = 'button'
 frameStepBtn.className = 'xj-roleimport xj-frameanchor xj-framebtn'
@@ -12482,12 +12624,10 @@ function renderModuleEditor() {
     inp.style.flex = '1'
     inp.style.minWidth = '0'
     inp.style.boxSizing = 'border-box'
-    inp.style.border = '1px solid rgba(32,49,112,.4)'
+    inp.className = 'xj-tpl-inp'
     inp.style.borderRadius = '6px'
     inp.style.padding = '3px 6px'
     inp.style.fontSize = '12px'
-    inp.style.color = '#203170'
-    inp.style.background = '#fff'
     inp.value = m.tpl || ''
     function hintOf() {
       if (m.type === 'balance') return '例: {balance_ds}'
@@ -13796,7 +13936,8 @@ audioCropName.type = 'text'
 audioCropName.maxLength = 30
 audioCropName.placeholder = '音频片段名称'
 audioCropName.title = '裁剪后片段的名称（可改名，留空用源文件名）'
-audioCropName.style.cssText = 'width:min(60%,240px);flex:0 1 auto;margin:0;text-align:center;border:1px solid rgba(32,49,112,.4);border-radius:6px;padding:2px 6px;font-size:12px;color:#203170;background:#fff;box-sizing:border-box'
+audioCropName.className = 'xj-audio-cropname'
+audioCropName.style.cssText = 'width:min(60%,240px);flex:0 1 auto;margin:0;text-align:center;border-radius:6px;padding:3px 8px;font-size:12px;box-sizing:border-box'
 audioCropNameRow.appendChild(audioCropName)
 audioCropNameRow.style.marginBottom = '12px'
 function updateAudioCropOkState() { try { audioCropOk.disabled = false } catch (err) {} }
@@ -13936,6 +14077,8 @@ function clampWidgetTop(v, maxT) {
 }
 var stateWrap = document.createElement('div')
 stateWrap.className = 'xj-state-wrap'
+var rhythmWrap = document.createElement('div')
+rhythmWrap.className = 'xj-rhythm-wrap'
 var body = document.createElement('div')
 body.className = 'xj-body'
 var catBackImg = document.createElement('img')
@@ -13965,7 +14108,8 @@ swarmCountEl.appendChild(swarmCountTextEl)
 swarmLayer.appendChild(swarmCountEl)
 body.appendChild(swarmLayer)
 body.appendChild(bubbleBox)
-stateWrap.appendChild(body)
+rhythmWrap.appendChild(body)
+stateWrap.appendChild(rhythmWrap)
 root.appendChild(stateWrap)
 var agyPillEl = document.createElement('button')
 agyPillEl.type = 'button'
@@ -14148,13 +14292,20 @@ try {
           sz ? [sz.scale, sz.sound, sz.pressOn, sz.vol, sz.soundSet, sz.bubbleOn, sz.turnCostOn, sz.scrollGapOn, sz.scrollGapPx, sz.menuBtnHide, sz.opacity, sz.hoverOpaque, sz.snap, sz.typingHands] : null,
           s ? [s.tokenUnit, s.linkedSkinAutoSwitch, s.modelHairpin, s.debugMode === true, s.clickRefreshCooldownSec] : null,
           rl ? [rl.selectedRole, curRoleObj ? [curRoleObj.collisionBox, curRoleObj.qBounce, curRoleObj.entryEffect, curRoleObj.eyeColors || null] : null] : null,
-          rhCfg ? [Boolean(rhCfg.audioBeat), Boolean(rhCfg.typingHandsOnly), Number(rhCfg.leadMs) || 0, Number(rhCfg.tempoScale) || 1] : null,
+          rhCfg ? [Boolean(rhCfg.audioBeat), Boolean(rhCfg.typingHandsOnly), Number(rhCfg.leadMs) || 0, Number(rhCfg.tempoScale) || 1, rhCfg.rhythmStyle === 'bounce' ? 'bounce' : 'sway'] : null,
+          rh && rh.status ? [String(rh.status.state || ''), Math.round(Number(rh.status.bpm) || 0), Boolean(rh.status.hasAudio)] : null,
         ])
         if (!force && sig === xjLastSyncSig) return false
         xjLastSyncSig = sig
+        if (rh && rh.status && typeof rh.status === 'object') {
+          window.__xjRhythmLastStatus = rhCfg && !rhCfg.audioBeat
+            ? { state: 'stopped', bpm: 0, hasAudio: false, error: '' }
+            : rh.status
+        }
         if (rhCfg && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
           try { window.__xiaojiangApplyRhythmConfig(rhCfg) } catch (err) {}
         }
+        try { if (typeof xjSyncMenuPills === 'function') xjSyncMenuPills() } catch (err) {}
         if (us && us.settings && typeof usageSet !== 'undefined') usageSet = us.settings
         if (sz && typeof sizeCfgApply === 'function') {
           var sizeChanged = (typeof sz.scale === 'number' && sz.scale !== state.scale) ||
@@ -14257,8 +14408,16 @@ try {
           state.desktopMode = s.desktopMode
         }
       }
+      if (snap.rhythmStatus && typeof snap.rhythmStatus === 'object') {
+        window.__xjRhythmLastStatus = snap.rhythm && !snap.rhythm.audioBeat
+          ? { state: 'stopped', bpm: 0, hasAudio: false, error: '' }
+          : snap.rhythmStatus
+      }
       if (snap.rhythm && typeof snap.rhythm === 'object' && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
         try { window.__xiaojiangApplyRhythmConfig(snap.rhythm) } catch (err) {}
+      }
+      if (typeof xjSyncMenuPills === 'function') {
+        try { xjSyncMenuPills() } catch (err) {}
       }
       if (typeof window.__xjSyncDesktopMenuUI === 'function') {
         try { window.__xjSyncDesktopMenuUI() } catch (err) {}
@@ -14289,6 +14448,20 @@ try {
       if (kind === 'snap' && typeof openSnapModal === 'function') { openSnapModal(); return true }
       if (kind === 'res' && typeof openResManager === 'function') { openResManager(); return true }
       if (kind === 'debug-toggle' && typeof window.__xiaojiangSetDebugHud === 'function') { window.__xiaojiangSetDebugHud('toggle', true); return true }
+      if (kind === 'request-notify-permission' && typeof xjRequestNotifyPermission === 'function') { xjRequestNotifyPermission(); return true }
+      if (kind === 'test-notify' && typeof xjTestSystemNotify === 'function') { xjTestSystemNotify(); return true }
+      if (kind === 'about') {
+        if (!menuOpen) {
+          menuOpen = true
+          try { if (typeof xjSyncMenuPills === 'function') xjSyncMenuPills() } catch (err) {}
+          try { if (typeof window.__xjSyncDesktopMenuUI === 'function') window.__xjSyncDesktopMenuUI() } catch (err) {}
+          try { positionMenu() } catch (err) {}
+          menuBox.classList.add('xj-menu-open')
+          if (!menuBtnHide) menuBtn.classList.add('xj-menu-btn-visible')
+        }
+        if (typeof showAboutSub === 'function' && !aboutPanelOpen) showAboutSub()
+        return true
+      }
     } catch (err) {}
     return false
   }
@@ -14396,7 +14569,7 @@ try {
       anchor: xjHairpinAnchorFor(roleId),
     }
   }
-  window.__xiaojiangToast = function (msg, kind, ms) { try { xjToast(msg, kind || 'ok', ms || 4500) } catch (err) {} }
+  window.__xiaojiangToast = function (msg, kind, ms, source) { try { xjToast(msg, kind || 'ok', ms || 4500, source) } catch (err) {} }
   window.__xiaojiangBubbleNotice = function (line1, line2, line3, ms) {
     try {
       var m1 = String(line1 || '周额度已重置')
@@ -16829,8 +17002,7 @@ function frameEditAttrsBuild() {
     var svgChip = document.createElement('button')
     svgChip.type = 'button'
     svgChip.className = 'xj-fechip' + (curMode === 'svg' ? ' xj-fechip-on' : '')
-    svgChip.style.cssText = 'flex:1 1 0;min-width:0;border:0;border-radius:0;padding:5px 0;text-align:center;' +
-      'font-size:12px;background:' + (curMode === 'svg' ? '#203170' : '#fff') + ';color:' + (curMode === 'svg' ? '#fff' : '#203170')
+    svgChip.style.cssText = 'flex:1 1 0;min-width:0;border:0;border-radius:0;padding:5px 0;text-align:center;font-size:12px'
     svgChip.textContent = 'SVG代码'
     svgChip.title = '用矢量形状（预设 / 自定义代码）'
     svgChip.addEventListener('click', function (e) {
@@ -16842,9 +17014,7 @@ function frameEditAttrsBuild() {
     var imgChip = document.createElement('button')
     imgChip.type = 'button'
     imgChip.className = 'xj-fechip' + (curMode === 'image' ? ' xj-fechip-on' : '')
-    imgChip.style.cssText = 'flex:1 1 0;min-width:0;border:0;border-left:1px solid rgba(32,49,112,.4);border-radius:0;' +
-      'padding:5px 0;text-align:center;font-size:12px;background:' + (curMode === 'image' ? '#203170' : '#fff') +
-      ';color:' + (curMode === 'image' ? '#fff' : '#203170')
+    imgChip.style.cssText = 'flex:1 1 0;min-width:0;border:0;border-left:1px solid rgba(148,163,184,.35);border-radius:0;padding:5px 0;text-align:center;font-size:12px'
     imgChip.textContent = '图片导入'
     imgChip.title = '这个槽位放一张图片（内置图库或自己上传）'
     imgChip.addEventListener('click', function (e) {
@@ -17986,7 +18156,7 @@ function apiLocalRowText(am) {
   if (!c || !c.ok) {
     
     if (c && c.disabled) return 'Local 统计已关闭'
-    return c && c.error ? ('⚠ ' + c.error) : '无 Local 数据'
+    return c && c.error ? String(c.error) : '无 Local 数据'
   }
   var txt = 'Local 今日 ' + apiFmtTokens(c.todayTokens) + ' · 近7天 ' + apiFmtTokens(apiLocalDays7(c)) + ' tokens'
   
@@ -19813,47 +19983,171 @@ var configLoaded = false        // 首次 GET 应用完成前，一律不 PUT
 var configSavePending = false   // 加载期间被挡下的保存，加载完成后补一次
 var xjToastEl = null
 var xjToastTimer = null
-// 固定定位的小提示条（自动消失；同一时刻只留一条）
-//   ⇒ 加 kind：'ok' 用与菜单一致的浅色卡片 + 1.4 秒；'err'（默认值，既有调用不用改）仍是深红 + 8 秒。
-function xjToast(msg, kind, ms) {
+var xjToastHovered = false
+var xjToastStartAt = 0
+var xjToastRemainMs = 0
+var xjToastPersist = false
+function xjToastPlainText(msg) {
+  return String(msg == null ? '' : msg)
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+}
+function xjFindSettingsAnchor() {
+  var vh = (typeof window !== 'undefined' && window.innerHeight) || (document && document.documentElement && document.documentElement.clientHeight) || 720
+  var fallback = { left: 12, bottom: 52 }
   try {
-    var isOk = kind === 'ok'
+    if (!document || typeof document.querySelectorAll !== 'function') return fallback
+    var nodes = document.querySelectorAll('button, a, [role="button"], [data-testid*="settings"]')
+    var best = null
+    var bestScore = -1
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i]
+      if (!n || typeof n.getBoundingClientRect !== 'function') continue
+      var tid = (n.getAttribute && (n.getAttribute('data-testid') || '')) || ''
+      var aria = (n.getAttribute && (n.getAttribute('aria-label') || '')) || ''
+      var txt = String(n.textContent || '')
+      if (!(/settings/i.test(tid) || /设置|Settings/i.test(aria) || /设置|Settings/i.test(txt))) continue
+      var rect = n.getBoundingClientRect()
+      if (!rect || rect.width <= 0 || rect.height <= 0) continue
+      if (rect.left < 320 && rect.bottom > vh - 120 && rect.top >= 0 && rect.top <= vh) {
+        var score = rect.bottom - rect.left * 0.2 + (/settings/i.test(tid) ? 200 : 0)
+        if (score > bestScore) { bestScore = score; best = rect }
+      }
+    }
+    if (best) {
+      return {
+        left: Math.max(10, Math.round(best.left)),
+        bottom: Math.max(52, Math.round(vh - best.top + 8)),
+      }
+    }
+  } catch (err) {}
+  return fallback
+}
+function xjToastDismiss() {
+  if (xjToastTimer) { clearTimeout(xjToastTimer); xjToastTimer = null }
+  xjToastHovered = false
+  xjToastRemainMs = 0
+  try { if (xjToastEl) xjBodyDetach(xjToastEl) } catch (err) {}
+  xjToastEl = null
+}
+function xjToastStartTimer(delayMs) {
+  if (xjToastTimer) { clearTimeout(xjToastTimer); xjToastTimer = null }
+  var d = Math.max(400, Number(delayMs) || 2200)
+  xjToastStartAt = Date.now()
+  xjToastRemainMs = d
+  xjToastTimer = setTimeout(xjToastDismiss, d)
+}
+// 左下角溯源提示条（自动消失；同一时刻只留一条；优先委托宿主原生 Toast）
+function xjToast(msg, kind, ms, source) {
+  try {
+    var rawKind = kind == null || kind === '' ? 'err' : String(kind)
+    var normKind = (rawKind === 'err' || rawKind === 'error' || rawKind === 'no') ? 'err'
+      : (rawKind === 'warn' || rawKind === 'warning') ? 'warn'
+        : (rawKind === 'ok' || rawKind === 'success') ? 'ok'
+          : 'info'
+    var src = String(source || '小江挂件').trim() || '小江挂件'
+    var plainMsg = xjToastPlainText(msg)
+    var isPersist = normKind === 'err' || normKind === 'warn'
+    var dur = (typeof ms === 'number' && isFinite(ms) && ms > 0) ? ms : (isPersist ? 7000 : (normKind === 'ok' ? 2200 : 3200))
+    if (typeof window !== 'undefined' && typeof window.__dshNativeToast === 'function') {
+      try {
+        var delegated = window.__dshNativeToast({ source: src, message: plainMsg, kind: normKind, durationMs: dur })
+        if (delegated !== false) return
+      } catch (err) {}
+    }
+    var anchor = xjFindSettingsAnchor()
     if (!xjToastEl || !xjToastEl.parentNode) {
       var el = document.createElement('div')
       el.className = 'xj-toast'
-      el.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147483600;' +
-        'max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;line-height:1.6;pointer-events:none;text-align:center'
+      if (el.setAttribute) {
+        el.setAttribute('role', isPersist ? 'alert' : 'status')
+        el.setAttribute('aria-live', isPersist ? 'assertive' : 'polite')
+      }
+      var hd = document.createElement('div')
+      hd.className = 'xj-toast-hd'
+      var dot = document.createElement('span')
+      dot.className = 'xj-toast-dot'
+      if (dot.setAttribute) dot.setAttribute('aria-hidden', 'true')
+      var srcEl = document.createElement('span')
+      srcEl.className = 'xj-toast-src'
+      var closeBtn = document.createElement('button')
+      closeBtn.type = 'button'
+      closeBtn.className = 'xj-toast-close'
+      closeBtn.textContent = '×'
+      if (closeBtn.setAttribute) closeBtn.setAttribute('aria-label', '关闭提示')
+      if (closeBtn.addEventListener) {
+        closeBtn.addEventListener('click', function (ev) {
+          try { if (ev && ev.stopPropagation) ev.stopPropagation() } catch (e) {}
+          xjToastDismiss()
+        })
+      }
+      hd.appendChild(dot)
+      hd.appendChild(srcEl)
+      hd.appendChild(closeBtn)
+      var msgEl = document.createElement('div')
+      msgEl.className = 'xj-toast-msg'
+      el.appendChild(hd)
+      el.appendChild(msgEl)
+      if (el.addEventListener) {
+        el.addEventListener('mouseenter', function () {
+          if (!xjToastPersist) return
+          xjToastHovered = true
+          if (xjToastTimer) {
+            clearTimeout(xjToastTimer)
+            xjToastTimer = null
+            xjToastRemainMs = Math.max(1200, xjToastRemainMs - (Date.now() - xjToastStartAt))
+          }
+        })
+        el.addEventListener('mouseleave', function () {
+          if (!xjToastPersist || !xjToastHovered) return
+          xjToastHovered = false
+          xjToastStartTimer(xjToastRemainMs || 2400)
+        })
+      }
+      el._xjSrcEl = srcEl
+      el._xjMsgEl = msgEl
       xjBodyAppend(el)
       xjToastEl = el
     }
-    // 每次调用都重设外观（同一条 toast 可能先是报错、随后又提示成功）
-    xjToastEl.style.padding = isOk ? '7px 14px' : '10px 14px'
-    xjToastEl.style.borderRadius = '10px'
-    xjToastEl.style.fontSize = isOk ? '12px' : '13px'
-    xjToastEl.style.background = isOk ? '#fff' : '#8a1f1f'
-    xjToastEl.style.color = isOk ? '#203170' : '#fff'
-    xjToastEl.style.border = isOk ? '1px solid rgba(32,49,112,.35)' : 'none'
-    xjToastEl.style.boxShadow = isOk ? '0 8px 22px rgba(15,25,60,.18)' : '0 6px 20px rgba(0,0,0,.28)'
-    xjToastEl.style.fontWeight = isOk ? '600' : ''
-    xjToastEl.innerHTML = msg
-    if (xjToastTimer) clearTimeout(xjToastTimer)
-    xjToastTimer = setTimeout(function () {
-      try { if (xjToastEl) xjBodyDetach(xjToastEl) } catch (err) {}
-      xjToastEl = null
-    }, typeof ms === 'number' ? ms : (isOk ? 1400 : 8000))
+    xjToastPersist = isPersist
+    if (xjToastEl.setAttribute) {
+      xjToastEl.setAttribute('data-kind', normKind)
+      xjToastEl.setAttribute('role', isPersist ? 'alert' : 'status')
+      xjToastEl.setAttribute('aria-live', isPersist ? 'assertive' : 'polite')
+    }
+    xjToastEl.style.left = anchor.left + 'px'
+    xjToastEl.style.bottom = anchor.bottom + 'px'
+    xjToastEl.style.right = 'auto'
+    xjToastEl.style.transform = ''
+    xjToastEl.style.maxWidth = 'min(288px, calc(100vw - 24px))'
+    if (xjToastEl._xjSrcEl) xjToastEl._xjSrcEl.textContent = src
+    if (xjToastEl._xjMsgEl) xjToastEl._xjMsgEl.textContent = plainMsg
+    else xjToastEl.textContent = src + '\n' + plainMsg
+    if (xjToastEl.classList && xjToastEl.classList.add) {
+      if (typeof requestAnimationFrame === 'function') {
+        var targetEl = xjToastEl
+        requestAnimationFrame(function () {
+          try { if (targetEl && targetEl.classList) targetEl.classList.add('is-show') } catch (e) {}
+        })
+      } else {
+        xjToastEl.classList.add('is-show')
+      }
+    }
+    if (xjToastHovered && xjToastPersist) {
+      if (xjToastTimer) { clearTimeout(xjToastTimer); xjToastTimer = null }
+      xjToastRemainMs = dur
+    } else {
+      xjToastStartTimer(dur)
+    }
   } catch (err) {}
+}
+function xjIsDisposedError(err) {
+  return Boolean(err && (err.xjDisposed || err.message === 'Disposed'))
 }
 function configSaveFailNotice(detail) {
   try { console.error('[xiaojiang] 设置保存失败:', detail) } catch (err) {}
-  
-  // 是**动态值**（服务端 JSON 回包的 error 字段 / fetch 异常消息），直接拼进 innerHTML 就是一处
-  // 「动态数据进 HTML 位置」。当前来源都在本地信任边界内、构造不出真实利用，但把 provider 回包、
-  // 模型名之类接进同一个 toast 时它会立刻变成真洞 —— 所以只转义这一个动态值，toast 自身的
-  // `<br>` 保留。
   var safe = String(detail || '').slice(0, 120)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  xjToast('⚠ 设置保存失败：' + safe +
-    '<br>已自动重试一次。若持续失败，请检查 插件数据目录是否可写。')
+  xjToast('设置保存失败：' + safe + '\n已自动重试一次。若持续失败，请检查插件数据目录是否可写。', 'err', 7000, '小江挂件')
 }
 function configPayload() {
   //   宿主白名单、读侧合并、客户端回填都做了，唯独这里没发 ⇒ 宿主 pickB 走"沿用旧值(true)" ⇒ 永远存不住。
@@ -19868,11 +20162,13 @@ function configPut(payload, retried) {
     })
     .then(function (x) {
       if (x.ok && (!x.d || x.d.ok !== false)) return true
+      if (x.d && x.d.error === 'Disposed') return false
       if (!retried) return new Promise(function (res) { setTimeout(function () { res(configPut(payload, true)) }, 900) })
       configSaveFailNotice((x.d && x.d.error) || ('HTTP ' + x.status))
       return false
     })
     .catch(function (err) {
+      if (xjIsDisposedError(err)) return false
       if (!retried) return new Promise(function (res) { setTimeout(function () { res(configPut(payload, true)) }, 900) })
       configSaveFailNotice((err && err.message) || err)
       return false
@@ -20609,7 +20905,7 @@ function selectRole(id) {
   } catch (err) {}
 }
 // ===== AntigravityW_EXPRESSION_ENGINE BEGIN =====
-var AntigravityW_EXPRESSION_FRAMES = ['idle', 'eat', 'wait', 'xd', 'grin', 'think', 'chin', 'sad', 'typing', 'typing_1', 'typing_2', 'typing_3', 'retry', 'exhausted', 'compact', 'swarm', 'dragged', 'fall', 'music_l', 'music_r', 'chill', 'pat', 'typing_combo', 'sleep']
+var AntigravityW_EXPRESSION_FRAMES = ['idle', 'eat', 'wait', 'xd', 'grin', 'think', 'chin', 'sad', 'typing', 'typing_1', 'typing_2', 'typing_3', 'retry', 'exhausted', 'compact', 'swarm', 'dragged', 'fall', 'music_l', 'music_r', 'music_anim', 'chill', 'pat', 'typing_combo', 'sleep']
 var AntigravityW_EXPRESSION_ROLE_IDS = ['default', 'heterochromia', 'yo', 'cat_ride_jiang']
 function xjExpressionRoleSupported(roleId) {
   return AntigravityW_EXPRESSION_ROLE_IDS.indexOf(roleId) >= 0
@@ -20775,6 +21071,7 @@ function xjExpressionTap() {
   if (!xjExpressionActive()) return
   // 用户点击挂件时立即解除“任务完成后持续开心”态
   if (xjExpression.persistentGrin) xjExpression.persistentGrin = false
+  if (typeof xjMarkInteraction === 'function') xjMarkInteraction()
   var now = Date.now()
   var taps = []
   for (var i = 0; i < xjExpression.taps.length; i++) {
@@ -23280,7 +23577,7 @@ function openAudioCrop(arrayBuf, fileName) {
     if (!audioCropCtx) {
       try { audioCropCtx = new (window.AudioContext || window.webkitAudioContext)() } catch (err) { audioCropCtx = null }
     }
-    if (!audioCropCtx) { alert('当前浏览器不支持音频解码'); return }
+    if (!audioCropCtx) { xjToast('当前浏览器不支持音频解码', 'err', 7000); return }
     audioCropCtx.decodeAudioData(arrayBuf, function (buf) {
       audioCropBuffer = buf
       audioCropStart.value = '0'
@@ -23294,7 +23591,7 @@ function openAudioCrop(arrayBuf, fileName) {
       updateAudioCropOkState()
       xjLayerUp(audioCropMask, 20500)
       audioCropMask.style.display = 'flex'
-    }, function () { alert('音频解码失败') })
+    }, function () { xjToast('音频解码失败', 'err', 7000) })
   } catch (err) {}
 }
 function audioCropRange() {
@@ -23674,7 +23971,7 @@ function confirmAudioCrop() {
     }
     var r = audioCropRange()
     var len = Math.floor((r.end - r.start) * audioCropBuffer.sampleRate)
-    if (len < 1) { alert('所选片段为空'); return }
+    if (len < 1) { xjToast('所选片段为空', 'warn', 7000); return }
     var slice = audioCropCtx.createBuffer(audioCropBuffer.numberOfChannels, len, audioCropBuffer.sampleRate)
     for (var c = 0; c < audioCropBuffer.numberOfChannels; c++) {
       var src = audioCropBuffer.getChannelData(c)
@@ -24101,15 +24398,17 @@ function xjPostDesktopAction(payload) {
       .then(function (s) { return Boolean(s && s.settings && Boolean(s.settings.desktopMode) === wantDesktop) })
       .catch(function () { return false })
   }
-  return attempt().catch(function () {
+  return attempt().catch(function (err) {
+    if (typeof xjIsDisposedError === 'function' && xjIsDisposedError(err)) return false
     return alreadyApplied().then(function (ok) {
       if (ok) return true
       return new Promise(function (resolve) { setTimeout(resolve, 260) }).then(attempt)
     })
-  }).catch(function () {
+  }).catch(function (err) {
+    if (typeof xjIsDisposedError === 'function' && xjIsDisposedError(err)) return false
     return alreadyApplied().then(function (ok) {
       if (ok) return true
-      try { if (!document.hidden && typeof xjToast === 'function') xjToast('切换独立桌面失败，请稍后重试', 'err', 2600) } catch (err) {}
+      try { if (!document.hidden && typeof xjToast === 'function') xjToast('切换独立桌面失败，请稍后重试', 'err', 7000) } catch (err) {}
       return false
     })
   })
@@ -24870,20 +25169,25 @@ function loadSizeCfg() {
   return fetch(SIZE_URL, { cache: 'no-store' })
     .then(function (r) { return r.json() })
     .then(function (d) { sizeCfgApply(d) })
-    .catch(function () {
+    .catch(function (err) {
+      if (typeof xjIsDisposedError === 'function' && xjIsDisposedError(err)) return
       // 读取失败：绝不能拿内存里的默认值去 PUT（那正是「设置被洗成默认值」）
       refresh(false)
-      xjToast('⚠ 设置读取失败，已暂停保存以免覆盖你的原有设置<br>请刷新页面重试')
+      xjToast('设置读取失败，已暂停保存以免覆盖你的原有设置\n请刷新页面重试', 'err', 7000, '小江挂件')
     })
 }
 function loadRhythmCfg() {
   return fetch('/xiaojiang/rhythm-config.json', { cache: 'no-store' })
     .then(function (r) { return r && r.ok ? r.json() : null })
     .then(function (d) {
+      if (d && d.status && typeof d.status === 'object') {
+        window.__xjRhythmLastStatus = d.rhythm && !d.rhythm.audioBeat
+          ? { state: 'stopped', bpm: 0, hasAudio: false, error: '' }
+          : d.status
+      }
       if (d && d.rhythm && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
         window.__xiaojiangApplyRhythmConfig(d.rhythm)
       }
-      if (d && d.status && typeof d.status === 'object') window.__xjRhythmLastStatus = d.status
       if (typeof xjSyncMenuPills === 'function') xjSyncMenuPills()
     })
     .catch(function () {})
@@ -25545,8 +25849,113 @@ function xjPlayEntryEffect() {
 }
 
 // ---------- 5. 系统通知 ----------
+var xjLastReportedNotifyPerm = ''
+function xjNormalizeNotifyPerm(v) {
+  return (v === 'granted' || v === 'denied' || v === 'default' || v === 'unsupported') ? v : 'default'
+}
 function xjNotificationPermission() {
-  try { return (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported' } catch (err) { return 'unsupported' }
+  try { return (typeof Notification !== 'undefined') ? xjNormalizeNotifyPerm(Notification.permission) : 'unsupported' } catch (err) { return 'unsupported' }
+}
+function xjReportNotifyPermission(permOverride, force) {
+  try {
+    var perm = xjNormalizeNotifyPerm(permOverride !== undefined ? permOverride : xjNotificationPermission())
+    if (!force && perm === xjLastReportedNotifyPerm) return Promise.resolve(perm)
+    xjLastReportedNotifyPerm = perm
+    return fetch('/xiaojiang/notify-status.json', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ permission: perm }),
+    }).then(function () { return perm }).catch(function () { return perm })
+  } catch (err) { return Promise.resolve('unsupported') }
+}
+function xjRequestNotifyPermission() {
+  try {
+    if (typeof Notification === 'undefined' || typeof Notification.requestPermission !== 'function') {
+      xjReportNotifyPermission('unsupported', true)
+      try { if (typeof xjToast === 'function') xjToast('当前环境不支持系统通知', 'err', 7000) } catch (e) {}
+      return Promise.resolve('unsupported')
+    }
+    var settled = false
+    var finalize = function (raw) {
+      if (settled) return Promise.resolve(xjNotificationPermission())
+      settled = true
+      var perm = xjNormalizeNotifyPerm(raw !== undefined ? raw : xjNotificationPermission())
+      xjReportNotifyPermission(perm, true)
+      try {
+        if (typeof xjToast === 'function') {
+          if (perm === 'granted') xjToast('系统通知已开启', 'ok', 2000)
+          else if (perm === 'denied') xjToast('通知权限已被拒绝，请在系统或应用设置中开启', 'err', 7000)
+          else if (perm === 'unsupported') xjToast('当前环境不支持系统通知', 'err', 7000)
+          else xjToast('尚未授予系统通知权限', 'warn', 7000)
+        }
+      } catch (e) {}
+      return Promise.resolve(perm)
+    }
+    return new Promise(function (resolve) {
+      try {
+        var res = Notification.requestPermission(function (p) { finalize(p).then(resolve) })
+        if (res && typeof res.then === 'function') {
+          res.then(function (p) { finalize(p).then(resolve) }).catch(function () { finalize(xjNotificationPermission()).then(resolve) })
+        }
+      } catch (e) {
+        finalize(xjNotificationPermission()).then(resolve)
+      }
+    })
+  } catch (err) {
+    xjReportNotifyPermission('unsupported', true)
+    return Promise.resolve('unsupported')
+  }
+}
+function xjTestSystemNotify() {
+  try {
+    var perm = xjNotificationPermission()
+    xjReportNotifyPermission(perm, true)
+    if (perm !== 'granted') {
+      try {
+        if (typeof xjToast === 'function') {
+          xjToast(perm === 'unsupported' ? '当前环境不支持系统通知' : '请先授予系统通知权限', 'err', 7000)
+        }
+      } catch (e) {}
+      return false
+    }
+    var n = new Notification('小江挂件', { body: '系统通知已正常启用' })
+    try { n.onclick = function () { try { window.focus(); n.close() } catch (e) {} } } catch (e) {}
+    try { setTimeout(function () { try { n.close() } catch (e) {} }, 8000) } catch (e) {}
+    try { if (typeof xjToast === 'function') xjToast('已发送测试通知', 'ok', 2000) } catch (e) {}
+    return true
+  } catch (err) {
+    try { if (typeof xjToast === 'function') xjToast('发送测试通知失败', 'err', 7000) } catch (e) {}
+    return false
+  }
+}
+function xjBindNotifyPermissionWatcher() {
+  try {
+    var onVis = function () {
+      try { if (!document.hidden) xjReportNotifyPermission(xjNotificationPermission(), false) } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', onVis)
+    window.__xjDisposeHooks = window.__xjDisposeHooks || []
+    window.__xjDisposeHooks.push(function () {
+      try { document.removeEventListener('visibilitychange', onVis) } catch (e) {}
+    })
+    if (typeof navigator !== 'undefined' && navigator.permissions && typeof navigator.permissions.query === 'function') {
+      var permStatus = null
+      var onPermChange = function () {
+        try { xjReportNotifyPermission(xjNotificationPermission(), true) } catch (e) {}
+      }
+      navigator.permissions.query({ name: 'notifications' }).then(function (st) {
+        permStatus = st
+        if (st && typeof st.addEventListener === 'function') st.addEventListener('change', onPermChange)
+        else if (st) st.onchange = onPermChange
+      }).catch(function () {})
+      window.__xjDisposeHooks.push(function () {
+        try {
+          if (permStatus && typeof permStatus.removeEventListener === 'function') permStatus.removeEventListener('change', onPermChange)
+          else if (permStatus) permStatus.onchange = null
+        } catch (e) {}
+      })
+    }
+  } catch (err) {}
 }
 function xjEnsureNotifyIcon(cb) {
   try {
@@ -25966,6 +26375,25 @@ function xjIsAnimatedWebp(buf) {
 }
 
 // ---------- 7. 打字多帧动画 ----------
+var xjMusicAnimPreloadedRole = ''
+function xjSupportsMusicAnimRole() {
+  var rid = (typeof currentRole !== 'undefined' && currentRole && currentRole.id) ? String(currentRole.id) : 'default'
+  return rid === 'default' || rid === 'heterochromia'
+}
+function xjPreloadMusicAnim() {
+  try {
+    if (typeof Image !== 'function' || !xjSupportsMusicAnimRole()) return
+    var rid = (typeof currentRole !== 'undefined' && currentRole && currentRole.id) ? String(currentRole.id) : 'default'
+    if (xjMusicAnimPreloadedRole === rid) return
+    xjMusicAnimPreloadedRole = rid
+    var base = (typeof currentRole !== 'undefined' && currentRole && currentRole.url) ? currentRole.url : (typeof IMG_URL !== 'undefined' ? IMG_URL : '/xiaojiang/image.webp')
+    var sep = base.indexOf('?') >= 0 ? '&' : '?'
+    var animUrl = base.indexOf('frame=') >= 0 ? base.replace(/frame=[^&]*/, 'frame=music_anim') : (base + sep + 'frame=music_anim')
+    var im = new Image()
+    if (typeof xjSetImgCrossOrigin === 'function') xjSetImgCrossOrigin(im, animUrl)
+    im.src = animUrl
+  } catch (err) {}
+}
 function xjPreloadTypingFrames() {
   try {
     var rid = (typeof currentRole !== 'undefined' && currentRole && currentRole.id) ? String(currentRole.id) : 'default'
@@ -26002,6 +26430,7 @@ function xjEndUserTyping(clearCombo) {
 function xjTriggerUserTypingStep(playSound, opts) {
   try {
     if (xjTypingHandsCfg && xjTypingHandsCfg.enabled === false) return false
+    if (typeof xjMarkInteraction === 'function') xjMarkInteraction()
     xjPreloadTypingFrames()
     var now = Date.now()
     var countCombo = !(opts && opts.countCombo === false) && (playSound !== false || (opts && opts.countCombo === true))
@@ -26218,7 +26647,7 @@ var XJ_DBG_FRAMES = [
   ['wait', '等待'], ['chin', '托腮'], ['swarm', '蜂群'], ['compact', '压缩'],
   ['retry', '重试'], ['exhausted', '耗尽'], ['grin', '开心'], ['sad', '伤心'],
   ['xd', '轻戳'], ['dragged', '被拎起'], ['fall', '下落'], ['music_l', '律动左'],
-  ['music_r', '律动右'], ['chill', '摸鱼'], ['sleep', '打盹'], ['pat', '摸头'],
+  ['music_r', '律动右'], ['music_anim', '律动动图'], ['chill', '摸鱼'], ['sleep', '打盹'], ['pat', '摸头'],
   ['typing_combo', '连击飙码'],
 ]
 var xjDebugHudEl = null
@@ -26302,6 +26731,7 @@ function xjClearDebugSimTimers() {
   if (xjDebugSimBeatTimer) { try { clearInterval(xjDebugSimBeatTimer) } catch (e) {} xjDebugSimBeatTimer = 0 }
   if (prevSim === 'bpm72') {
     xjRhythmFrame = ''
+    try { if (typeof xjRhythmMotionStop === 'function') xjRhythmMotionStop(true) } catch (e) {}
   }
   if (prevSim === 'typing_combo') {
     xjUserTypingUntil = 0
@@ -26350,11 +26780,14 @@ function xjDebugSimulate(kind) {
   } else if (mode === 'bpm72') {
     var beatStep = function () {
       xjRhythmBeatParity = (xjRhythmBeatParity + 1) & 1
-      xjRhythmFrame = xjRhythmBeatParity ? 'music_r' : 'music_l'
+      var simStyle = (window.__xjRhythmCfg && window.__xjRhythmCfg.rhythmStyle === 'bounce') ? 'bounce' : 'sway'
+      var simCanAnim = (simStyle !== 'bounce') && (typeof xjSupportsMusicAnimRole === 'function' ? xjSupportsMusicAnimRole() : false)
+      xjRhythmFrame = simCanAnim ? 'music_anim' : (xjRhythmBeatParity ? 'music_r' : 'music_l')
+      if (xjRhythmFrame === 'music_anim' && typeof xjPreloadMusicAnim === 'function') xjPreloadMusicAnim()
       try { if (typeof xjExpressionApply === 'function') xjExpressionApply(false) } catch (e) {}
       try {
-        if (body && typeof body.animate === 'function') {
-          body.animate([{ transform: 'scaleY(0.95) scaleX(1.03)' }, { transform: 'scaleY(1) scaleX(1)' }], { duration: 220, easing: 'cubic-bezier(.34,1.56,.64,1)' })
+        if (typeof xjRhythmMotionBeat === 'function') {
+          xjRhythmMotionBeat({ beat: xjRhythmBeatParity, period: 833, bpm: 72, strength: 0.9 })
         }
       } catch (e) {}
     }
@@ -26367,7 +26800,7 @@ function xjDebugSimulate(kind) {
     xjDebugSimWait = true
     try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (e) {}
   } else if (mode === 'idle_sleep') {
-    xjLastInteractAt = Date.now() - 185000
+    xjLastInteractAt = Date.now() - 65000
     try { if (typeof xjSyncDesktopIdleStage === 'function') xjSyncDesktopIdleStage() } catch (e) {}
     try { if (typeof xjExpressionApply === 'function') xjExpressionApply(false) } catch (e) {}
   }
@@ -26723,7 +27156,10 @@ function xjEnhanceInit() {
     window.addEventListener('resize', xjEnhanceResizeHandler)
     xjEnhanceApplyOpacity()
     xjTypingHandsSync()
+    try { if (typeof xjStartIdleBreathWatcher === 'function') xjStartIdleBreathWatcher() } catch (err) { }
     try { if (typeof xjUpdateAgyPill === 'function') xjUpdateAgyPill() } catch (err) { }
+    try { if (typeof xjReportNotifyPermission === 'function') xjReportNotifyPermission(xjNotificationPermission(), true) } catch (err) { }
+    try { if (typeof xjBindNotifyPermissionWatcher === 'function') xjBindNotifyPermissionWatcher() } catch (err) { }
   } catch (err) { }
 }
 var xjEnhanceSidebarMo = null
@@ -26749,10 +27185,150 @@ try {
 } catch (err) { }
 
 // ---------- 桌面模式与音乐律动桥接接口 ----------
+var XJ_IDLE_CHILL_MS = 30000
+var XJ_IDLE_SLEEP_MS = 60000
 var xjLastInteractAt = Date.now()
 var xjIdleBreathTimer = 0
+var xjLastWheelInteractAt = 0
+var xjLastMoveInteractAt = 0
+var xjLastMoveX = null
+var xjLastMoveY = null
 var xjTypingTiltAngle = 0
 var xjTypingTiltResetTimer = 0
+var xjRhythmMotion = {
+  active: false,
+  raf: 0,
+  lastTs: 0,
+  phase: 0,
+  phasePull: 0,
+  periodMs: 500,
+  targetPeriodMs: 500,
+  amp: 0,
+  targetAmp: 0,
+  beatWeight: 1,
+  holdUntil: 0,
+}
+function xjRhythmMotionApply() {
+  var el = (typeof rhythmWrap !== 'undefined' && rhythmWrap) ? rhythmWrap : null
+  if (!el || !el.style) return
+  if (typeof drag !== 'undefined' && drag && drag.active) {
+    el.style.transform = ''
+    el.style.transformOrigin = ''
+    return
+  }
+  var amp = xjRhythmMotion.amp
+  if (amp < 0.001) {
+    el.style.transform = ''
+    el.style.transformOrigin = ''
+    return
+  }
+  var w = 0.72 + 0.28 * xjRhythmMotion.beatWeight
+  var displayedFrame = typeof xjExpressionFrame === 'function' ? xjExpressionFrame() : ''
+  var isHetCustomFrozen = false
+  try {
+    if (typeof currentRole !== 'undefined' && currentRole && currentRole.id === 'heterochromia' && typeof xjGetHetEyeColors === 'function' && typeof XJ_HET_DEF !== 'undefined') {
+      var ec = xjGetHetEyeColors()
+      var isCustomHet = (ec.left !== XJ_HET_DEF.left || ec.right !== XJ_HET_DEF.right)
+      if (isCustomHet && typeof XJ_HET_FRAMES !== 'undefined' && Array.isArray(XJ_HET_FRAMES) && XJ_HET_FRAMES.indexOf(displayedFrame) >= 0) {
+        isHetCustomFrozen = true
+      }
+    }
+  } catch (err) {}
+  var isPlayingAnim = (displayedFrame === 'music_anim') && !isHetCustomFrozen
+  var sway = Math.sin(Math.PI * xjRhythmMotion.phase)
+  var rot = sway * (isPlayingAnim ? 2.4 : 6.0) * amp * w
+  var tx = sway * (isPlayingAnim ? 1.8 : 4.2) * amp
+  el.style.transformOrigin = '50% 88%'
+  el.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,0,0) rotate(' + rot.toFixed(2) + 'deg)'
+}
+function xjRhythmMotionStep(ts) {
+  xjRhythmMotion.raf = 0
+  if (typeof drag !== 'undefined' && drag && drag.active) {
+    var dEl = (typeof rhythmWrap !== 'undefined' && rhythmWrap) ? rhythmWrap : null
+    if (dEl && dEl.style) dEl.style.transform = ''
+    xjRhythmMotion.lastTs = ts
+    if (xjRhythmMotion.active && typeof requestAnimationFrame === 'function') {
+      xjRhythmMotion.raf = requestAnimationFrame(xjRhythmMotionStep)
+    }
+    return
+  }
+  var nowMs = Date.now()
+  if (nowMs > xjRhythmMotion.holdUntil) xjRhythmMotion.targetAmp = 0
+  var prevTs = xjRhythmMotion.lastTs || ts
+  var dt = Math.max(1, Math.min(50, ts - prevTs))
+  xjRhythmMotion.lastTs = ts
+  xjRhythmMotion.periodMs += (xjRhythmMotion.targetPeriodMs - xjRhythmMotion.periodMs) * (1 - Math.exp(-dt / 220))
+  var pullStep = xjRhythmMotion.phasePull * (1 - Math.exp(-dt / 120))
+  xjRhythmMotion.phasePull -= pullStep
+  xjRhythmMotion.phase += dt / xjRhythmMotion.periodMs + pullStep
+  var tau = xjRhythmMotion.targetAmp > xjRhythmMotion.amp ? 160 : 260
+  xjRhythmMotion.amp += (xjRhythmMotion.targetAmp - xjRhythmMotion.amp) * (1 - Math.exp(-dt / tau))
+  if (xjRhythmMotion.targetAmp === 0 && xjRhythmMotion.amp < 0.004) {
+    xjRhythmMotion.amp = 0
+    xjRhythmMotion.active = false
+    xjRhythmMotion.phasePull = 0
+    xjRhythmMotionApply()
+    return
+  }
+  xjRhythmMotionApply()
+  if (xjRhythmMotion.active && typeof requestAnimationFrame === 'function') {
+    xjRhythmMotion.raf = requestAnimationFrame(xjRhythmMotionStep)
+  }
+}
+function xjRhythmMotionBeat(beat) {
+  try {
+    var beatPeriod = (beat && Number(beat.period) > 0) ? Number(beat.period) : ((beat && Number(beat.bpm) > 0) ? (60000 / Number(beat.bpm)) : 500)
+    var clampedPeriod = Math.max(260, Math.min(1400, beatPeriod))
+    var beatIdx = (beat && typeof beat.beat === 'number' && isFinite(beat.beat)) ? (beat.beat & 3) : 0
+    var beatStrength = (beat && typeof beat.strength === 'number' && isFinite(beat.strength)) ? Math.max(0.25, Math.min(1, beat.strength)) : 1
+    var wBase = beatIdx === 0 ? 1.0 : (beatIdx === 2 ? 0.88 : 0.68)
+    xjRhythmMotion.targetPeriodMs = clampedPeriod
+    if (!xjRhythmMotion.active) xjRhythmMotion.periodMs = clampedPeriod
+    xjRhythmMotion.beatWeight = wBase * beatStrength
+    var targetMod2 = beatIdx & 1
+    var curMod2 = ((xjRhythmMotion.phase % 2) + 2) % 2
+    var err = targetMod2 - curMod2
+    if (err > 1) err -= 2
+    if (err < -1) err += 2
+    xjRhythmMotion.phasePull = Math.max(-0.35, Math.min(0.35, err * 0.45))
+    xjRhythmMotion.active = true
+    xjRhythmMotion.targetAmp = 1
+    xjRhythmMotion.holdUntil = Date.now() + Math.max(1200, Math.round(clampedPeriod * 2.2))
+    var nowPerf = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()
+    if (typeof requestAnimationFrame === 'function') {
+      if (!xjRhythmMotion.raf) {
+        xjRhythmMotion.lastTs = nowPerf
+        xjRhythmMotion.raf = requestAnimationFrame(xjRhythmMotionStep)
+      }
+    } else {
+      xjRhythmMotion.lastTs = nowPerf - 16
+      xjRhythmMotionStep(nowPerf)
+    }
+  } catch (err) {}
+}
+function xjRhythmMotionStop(immediate) {
+  try {
+    if (immediate === true) {
+      if (xjRhythmMotion.raf && typeof cancelAnimationFrame === 'function') {
+        try { cancelAnimationFrame(xjRhythmMotion.raf) } catch (e) {}
+      }
+      xjRhythmMotion.raf = 0
+      xjRhythmMotion.active = false
+      xjRhythmMotion.amp = 0
+      xjRhythmMotion.targetAmp = 0
+      xjRhythmMotion.phasePull = 0
+      xjRhythmMotion.holdUntil = 0
+      var el = (typeof rhythmWrap !== 'undefined' && rhythmWrap) ? rhythmWrap : null
+      if (el && el.style) {
+        el.style.transform = ''
+        el.style.transformOrigin = ''
+      }
+    } else {
+      xjRhythmMotion.targetAmp = 0
+      xjRhythmMotion.holdUntil = 0
+    }
+  } catch (err) {}
+}
 function xjMarkInteraction() {
   xjLastInteractAt = Date.now()
   try { if (root && root.classList) root.classList.remove('xj-idle-breath') } catch (err) {}
@@ -26761,6 +27337,39 @@ function xjMarkInteraction() {
     try { if (typeof xjExpressionApply === 'function') xjExpressionApply(false) } catch (err) {}
   }
 }
+var xjGlobalInteractNow = function () {
+  try { xjMarkInteraction() } catch (err) {}
+}
+var xjGlobalInteractThrottled = function () {
+  try {
+    var now = Date.now()
+    if (now - xjLastWheelInteractAt < 1000) return
+    xjLastWheelInteractAt = now
+    xjMarkInteraction()
+  } catch (err) {}
+}
+var xjGlobalPointerMove = function (e) {
+  try {
+    var x = e && typeof e.clientX === 'number' ? e.clientX : null
+    var y = e && typeof e.clientY === 'number' ? e.clientY : null
+    if (x === null || y === null) return
+    if (xjLastMoveX !== null && xjLastMoveY !== null) {
+      if (Math.abs(x - xjLastMoveX) + Math.abs(y - xjLastMoveY) < 4) return
+    }
+    var now = Date.now()
+    if (now - xjLastMoveInteractAt < 1000) return
+    xjLastMoveInteractAt = now
+    xjLastMoveX = x
+    xjLastMoveY = y
+    xjMarkInteraction()
+  } catch (err) {}
+}
+try {
+  window.addEventListener('pointerdown', xjGlobalInteractNow, true)
+  window.addEventListener('keydown', xjGlobalInteractNow, true)
+  window.addEventListener('wheel', xjGlobalInteractThrottled, { capture: true, passive: true })
+  window.addEventListener('pointermove', xjGlobalPointerMove, { capture: true, passive: true })
+} catch (err) {}
 function xjSpawnLockNotes() {
   try {
     if (!root || !document || !document.createElement) return
@@ -26783,14 +27392,6 @@ function xjSpawnLockNotes() {
 function xjOnRhythmLock() {
   try {
     xjMarkInteraction()
-    if (body && typeof body.animate === 'function') {
-      body.animate([
-        { transform: 'translateY(0) scale(1,1)' },
-        { transform: 'translateY(-10px) scale(0.96,1.06)' },
-        { transform: 'translateY(0) scale(1.03,0.97)' },
-        { transform: 'translateY(0) scale(1,1)' }
-      ], { duration: 260, easing: 'cubic-bezier(.34,1.56,.64,1)' })
-    }
     xjSpawnLockNotes()
   } catch (err) {}
 }
@@ -26821,10 +27422,12 @@ function xjSyncDesktopIdleStage(nowOverride) {
     var idleMs = now - xjLastInteractAt
     var canIdle = (!xjExpression || (!xjExpression.running && (xjExpression.base === 'idle' || !xjExpression.base) && !xjExpression.persistentGrin))
       && !xjRhythmPressActive
+      && !xjRhythmFrame
+      && !(typeof xjRhythmMotion !== 'undefined' && xjRhythmMotion && xjRhythmMotion.active)
       && xjUserTypingUntil <= now
       && !(typeof drag !== 'undefined' && drag && drag.active)
-    var sleepNow = canIdle && idleMs > 180000
-    var chillNow = canIdle && !sleepNow && idleMs >= 90000
+    var sleepNow = canIdle && idleMs >= XJ_IDLE_SLEEP_MS
+    var chillNow = canIdle && !sleepNow && idleMs >= XJ_IDLE_CHILL_MS
     var nextStage = sleepNow ? 'sleep' : (chillNow ? 'chill' : '')
     if (root && root.classList) root.classList.toggle('xj-idle-breath', Boolean(sleepNow))
     if (nextStage !== xjDesktopIdleStage) {
@@ -26835,8 +27438,8 @@ function xjSyncDesktopIdleStage(nowOverride) {
   } catch (err) { return '' }
 }
 function xjStartIdleBreathWatcher() {
-  if (xjIdleBreathTimer || !window.__XJ_DESKTOP_MODE__) return
-  xjIdleBreathTimer = setInterval(function () { xjSyncDesktopIdleStage() }, 5000)
+  if (xjIdleBreathTimer) return
+  xjIdleBreathTimer = setInterval(function () { xjSyncDesktopIdleStage() }, 2000)
 }
 window.__xiaojiangRunDesktopLanding = function () {
   try {
@@ -26857,25 +27460,40 @@ window.__xiaojiangRunDesktopLanding = function () {
 function xjEnsureRhythmController() {
   if (xjRhythmCtrl) return xjRhythmCtrl
   if (typeof window.createXiaojiangRhythmController !== 'function') return null
-  xjRhythmCtrl = window.createXiaojiangRhythmController({
-    initial: window.__xjRhythmCfg || { audioBeat: false, typingHandsOnly: false, leadMs: 0, tempoScale: 1 },
+  var createdCtrl = window.createXiaojiangRhythmController({
+    initial: window.__xjRhythmCfg || { audioBeat: false, typingHandsOnly: false, leadMs: 0, tempoScale: 1, rhythmStyle: 'sway' },
     onLock: function () { xjOnRhythmLock() },
     onPress: function (beat) { return window.__xiaojiangRhythmPress(beat) },
     onRelease: function (cancel) { return window.__xiaojiangRhythmRelease(cancel) },
     onStatus: function (info) {
-      window.__xjRhythmLastStatus = info
+      var normalized = {
+        state: String((info && info.state) || 'stopped'),
+        bpm: Number(info && info.bpm) || 0,
+        hasAudio: Boolean(info && info.hasAudio),
+        error: String((info && info.error) || ''),
+      }
+      window.__xjRhythmLastStatus = normalized
       if (typeof window.__xjSyncDesktopMenuUI === 'function') window.__xjSyncDesktopMenuUI()
-      var key = String(info.state || '') + ':' + Math.round(Number(info.bpm) || 0)
+      if (typeof xjSyncMenuPills === 'function') xjSyncMenuPills()
+      var key = normalized.state + ':' + Math.round(normalized.bpm) + ':' + (normalized.hasAudio ? 1 : 0) + ':' + normalized.error
       if (key !== xjRhythmLastPostedKey) {
         xjRhythmLastPostedKey = key
         fetch('/xiaojiang/rhythm-status.json', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ state: info.state, bpm: info.bpm, error: info.error || '' }),
+          body: JSON.stringify(normalized),
         }).catch(function () {})
       }
     },
   })
+  xjRhythmCtrl = createdCtrl
+  try {
+    window.__xjDisposeHooks = window.__xjDisposeHooks || []
+    window.__xjDisposeHooks.push(function () {
+      try { createdCtrl.dispose() } catch (e) {}
+      if (xjRhythmCtrl === createdCtrl) xjRhythmCtrl = null
+    })
+  } catch (err) {}
   return xjRhythmCtrl
 }
 window.__xiaojiangDesktopHands = function (bands) {
@@ -26914,27 +27532,36 @@ window.__xiaojiangDesktopHands = function (bands) {
     return true
   } catch (err) { return false }
 }
+var xjRhythmLastStyle = 'sway'
 window.__xiaojiangRhythmPress = function (beat) {
   try {
     if (!root || !body || (typeof drag !== 'undefined' && drag && drag.active)) return false
     xjRhythmPressActive = true
     var handsOnly = Boolean(window.__xjRhythmHandsOnly || (window.__xjRhythmCfg && window.__xjRhythmCfg.typingHandsOnly))
+    var style = (window.__xjRhythmCfg && window.__xjRhythmCfg.rhythmStyle === 'bounce') ? 'bounce' : 'sway'
+    xjRhythmLastStyle = style
     xjMarkInteraction()
     var beatIdx = (beat && typeof beat.beat === 'number' && isFinite(beat.beat)) ? (beat.beat & 3) : 0
     var beatStrength = (beat && typeof beat.strength === 'number' && isFinite(beat.strength)) ? Math.max(0.25, Math.min(1, beat.strength)) : 1
-    var depthMul = beatIdx === 0 ? 1.0 : (beatIdx === 2 ? 0.9 : 0.58)
-    var tiltDeg = (beatIdx === 1) ? (-2.5 * beatStrength) : ((beatIdx === 3) ? (2.5 * beatStrength) : 0)
     if (handsOnly) {
       if (xjRhythmFrameTimer) { clearTimeout(xjRhythmFrameTimer); xjRhythmFrameTimer = 0 }
       if (xjRhythmFrame) {
         xjRhythmFrame = ''
         if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
       }
+      xjRhythmMotionStop(true)
+      if (root && root.classList) root.classList.remove('xj-th-press')
       xjTriggerUserTypingStep(false, { countCombo: false })
     } else {
       var parity = (beat && typeof beat.beat === 'number' && isFinite(beat.beat)) ? (beat.beat & 1) : ((xjRhythmBeatParity + 1) & 1)
       xjRhythmBeatParity = parity
-      xjRhythmFrame = parity ? 'music_r' : 'music_l'
+      var canAnim = (style !== 'bounce') && (typeof xjSupportsMusicAnimRole === 'function' ? xjSupportsMusicAnimRole() : false)
+      if (canAnim) {
+        if (typeof xjPreloadMusicAnim === 'function') xjPreloadMusicAnim()
+        xjRhythmFrame = 'music_anim'
+      } else {
+        xjRhythmFrame = parity ? 'music_r' : 'music_l'
+      }
       if (xjRhythmFrameTimer) { clearTimeout(xjRhythmFrameTimer); xjRhythmFrameTimer = 0 }
       var beatPeriod = (beat && Number(beat.period) > 0) ? Number(beat.period) : ((beat && Number(beat.bpm) > 0) ? (60000 / Number(beat.bpm)) : 600)
       var holdRhyMs = Math.max(1200, Math.round(beatPeriod * 2.2))
@@ -26946,17 +27573,32 @@ window.__xiaojiangRhythmPress = function (beat) {
         }
       }, holdRhyMs)
       if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
-      if (!xjQbouncePressDown()) {
-        xjQbStop()
-        body.style.transition = ''
-        var sy = 1 - (0.095 * depthMul * beatStrength)
-        var sx = 1 + (0.055 * depthMul * beatStrength)
-        body.style.transform = 'scaleY(' + sy.toFixed(3) + ') scaleX(' + sx.toFixed(3) + ')' + (tiltDeg ? (' rotate(' + tiltDeg.toFixed(2) + 'deg)') : '')
-      } else if (tiltDeg) {
-        body.style.transform = String(body.style.transform || '') + ' rotate(' + tiltDeg.toFixed(2) + 'deg)'
+      if (style === 'bounce') {
+        xjRhythmMotionStop(true)
+        var depthMul = beatIdx === 0 ? 1.0 : (beatIdx === 2 ? 0.9 : 0.58)
+        var tiltDeg = (beatIdx === 1) ? (-2.5 * beatStrength) : ((beatIdx === 3) ? (2.5 * beatStrength) : 0)
+        var didSpring = false
+        try { didSpring = Boolean(typeof xjQbouncePressDown === 'function' && xjQbouncePressDown()) } catch (e) {}
+        if (!didSpring) {
+          try { if (typeof xjQbStop === 'function') xjQbStop() } catch (e) {}
+          if (body.style) {
+            body.style.transition = ''
+            var sy = 1 - (0.095 * depthMul * beatStrength)
+            var sx = 1 + (0.055 * depthMul * beatStrength)
+            body.style.transform = 'scaleY(' + sy.toFixed(3) + ') scaleX(' + sx.toFixed(3) + ')' + (tiltDeg ? (' rotate(' + tiltDeg.toFixed(2) + 'deg)') : '')
+          }
+        } else if (tiltDeg && body.style) {
+          body.style.transform = String(body.style.transform || '') + ' rotate(' + tiltDeg.toFixed(2) + 'deg)'
+        }
+        try { if (typeof xjTriggerCatSway === 'function') xjTriggerCatSway(beatStrength) } catch (err) {}
+        if (root && root.classList && (typeof xjTypingHandsCfg === 'undefined' || !xjTypingHandsCfg || xjTypingHandsCfg.bodyPress !== false)) root.classList.add('xj-th-press')
+      } else {
+        try { if (typeof xjQbStop === 'function') xjQbStop() } catch (e) {}
+        if (root && root.classList) root.classList.remove('xj-th-press')
+        if (body && body.style) body.style.transform = ''
+        xjRhythmMotionBeat(beat)
+        try { if (typeof xjTriggerCatSway === 'function') xjTriggerCatSway(beatStrength * 0.6) } catch (err) {}
       }
-      try { xjTriggerCatSway(beatStrength) } catch (err) {}
-      if (root && (!xjTypingHandsCfg || xjTypingHandsCfg.bodyPress !== false)) root.classList.add('xj-th-press')
     }
     return true
   } catch (err) { return false }
@@ -26965,29 +27607,33 @@ window.__xiaojiangRhythmRelease = function (cancel) {
   try {
     if (!xjRhythmPressActive && !cancel) return false
     xjRhythmPressActive = false
-    if (root) root.classList.remove('xj-th-press')
+    if (root && root.classList) root.classList.remove('xj-th-press')
     var handsOnlyNow = Boolean(window.__xjRhythmHandsOnly || (window.__xjRhythmCfg && window.__xjRhythmCfg.typingHandsOnly))
+    var wasBounce = (xjRhythmLastStyle === 'bounce') || Boolean(window.__xjRhythmCfg && window.__xjRhythmCfg.rhythmStyle === 'bounce')
     if (cancel || !window.__xjRhythmMusic || handsOnlyNow) {
       if (xjRhythmFrameTimer) { clearTimeout(xjRhythmFrameTimer); xjRhythmFrameTimer = 0 }
       if (xjRhythmFrame) {
         xjRhythmFrame = ''
         if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
       }
+      xjRhythmMotionStop(Boolean(cancel))
       if (cancel && root && root.querySelectorAll) {
         var notes = root.querySelectorAll('.xj-note-particle')
         for (var ni = 0; ni < notes.length; ni++) {
           try { if (notes[ni].parentNode) notes[ni].parentNode.removeChild(notes[ni]) } catch (e) {}
         }
       }
+    } else if (wasBounce) {
+      xjRhythmMotionStop(true)
     }
-    if (body) {
+    if (wasBounce && body) {
       if (cancel) {
-        xjQbStop()
-        body.style.transform = 'scaleY(1) scaleX(1)'
-      } else if (xjQbSpring) {
+        try { if (typeof xjQbStop === 'function') xjQbStop() } catch (e) {}
+        if (body.style) body.style.transform = ''
+      } else if (typeof xjQbSpring !== 'undefined' && xjQbSpring && typeof xjQbounceRelease === 'function') {
         xjQbounceRelease()
-      } else {
-        body.style.transform = 'scaleY(1) scaleX(1)'
+      } else if (body.style) {
+        body.style.transform = ''
       }
     }
     return true
@@ -26997,25 +27643,57 @@ window.__xiaojiangApplyRhythmConfig = function (cfg) {
   try {
     if (!cfg || typeof cfg !== 'object') return false
     var rawScale = Number(cfg.tempoScale)
+    var nextStyle = cfg.rhythmStyle === 'bounce' ? 'bounce' : 'sway'
+    var prevStyle = (window.__xjRhythmCfg && window.__xjRhythmCfg.rhythmStyle === 'bounce') ? 'bounce' : 'sway'
     var next = {
       audioBeat: Boolean(cfg.audioBeat === true),
       typingHandsOnly: Boolean(cfg.typingHandsOnly === true),
       leadMs: Math.max(-100, Math.min(150, Math.round(Number(cfg.leadMs) || 0))),
       tempoScale: rawScale === 0.5 || rawScale === 2 ? rawScale : 1,
+      rhythmStyle: nextStyle,
     }
     window.__xjRhythmCfg = next
     window.__xjRhythmHandsOnly = Boolean(next.typingHandsOnly)
-    if (!next.audioBeat || next.typingHandsOnly) {
-      if (!next.audioBeat) window.__xjRhythmMusic = false
-      if (typeof xjRhythmFrameTimer !== 'undefined' && xjRhythmFrameTimer) { clearTimeout(xjRhythmFrameTimer); xjRhythmFrameTimer = 0 }
-      if (typeof xjRhythmFrame !== 'undefined' && xjRhythmFrame) {
-        xjRhythmFrame = ''
-        if (typeof xjExpressionTick === 'function') xjExpressionTick()
-        else if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
+    if (nextStyle !== prevStyle || !next.audioBeat || next.typingHandsOnly) {
+      if (nextStyle === 'bounce' || !next.audioBeat || next.typingHandsOnly) xjRhythmMotionStop(true)
+      if (nextStyle === 'sway' || !next.audioBeat || next.typingHandsOnly) {
+        try { if (typeof xjQbStop === 'function') xjQbStop() } catch (e) {}
+        if (root && root.classList) root.classList.remove('xj-th-press')
+        if (body && body.style) body.style.transform = ''
       }
     }
+    if (!next.audioBeat || next.typingHandsOnly) {
+      if (!next.audioBeat) window.__xjRhythmMusic = false
+      if (!next.audioBeat) {
+        window.__xjRhythmLastStatus = { state: 'stopped', bpm: 0, hasAudio: false, error: '' }
+        if (typeof xjRhythmPressActive !== 'undefined') xjRhythmPressActive = false
+        if (typeof xjRhythmLastPostedKey !== 'undefined') xjRhythmLastPostedKey = ''
+      }
+      if (typeof xjRhythmFrameTimer !== 'undefined' && xjRhythmFrameTimer) { clearTimeout(xjRhythmFrameTimer); xjRhythmFrameTimer = 0 }
+      if (typeof xjRhythmFrame !== 'undefined') xjRhythmFrame = ''
+    }
     var ctrl = next.audioBeat ? xjEnsureRhythmController() : xjRhythmCtrl
-    if (ctrl) ctrl.applyConfig(next)
+    if (next.audioBeat && next.rhythmStyle !== 'bounce' && typeof xjPreloadMusicAnim === 'function') xjPreloadMusicAnim()
+    if (ctrl) {
+      ctrl.applyConfig(next)
+      if (!next.audioBeat) {
+        try {
+          if (typeof ctrl.dispose === 'function' && ctrl.getStatus && ctrl.getStatus().state !== 'stopped') {
+            ctrl.dispose()
+            if (xjRhythmCtrl === ctrl) xjRhythmCtrl = null
+          }
+        } catch (err) {}
+      }
+    }
+    if (!next.audioBeat) {
+      window.__xjRhythmMusic = false
+      window.__xjRhythmLastStatus = { state: 'stopped', bpm: 0, hasAudio: false, error: '' }
+      if (typeof xjExpressionTick === 'function') xjExpressionTick()
+      if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
+    } else if (next.typingHandsOnly) {
+      if (typeof xjExpressionTick === 'function') xjExpressionTick()
+      else if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
+    }
     if (typeof window.__xjSyncDesktopMenuUI === 'function') window.__xjSyncDesktopMenuUI()
     if (typeof xjSyncMenuPills === 'function') xjSyncMenuPills()
     return true
@@ -27114,7 +27792,12 @@ window.__xiaojiangDesktopHit = function (x, y) {
 window.__xjDisposeHooks = window.__xjDisposeHooks || []
 window.__xjDisposeHooks.push(function () {
   try { if (xjRhythmCtrl) { xjRhythmCtrl.dispose(); xjRhythmCtrl = null } } catch (e) {}
+  try { if (typeof xjRhythmMotionStop === 'function') xjRhythmMotionStop(true) } catch (e) {}
   try { if (xjIdleBreathTimer) { clearInterval(xjIdleBreathTimer); xjIdleBreathTimer = 0 } } catch (e) {}
+  try { window.removeEventListener('pointerdown', xjGlobalInteractNow, true) } catch (e) {}
+  try { window.removeEventListener('keydown', xjGlobalInteractNow, true) } catch (e) {}
+  try { window.removeEventListener('wheel', xjGlobalInteractThrottled, true) } catch (e) {}
+  try { window.removeEventListener('pointermove', xjGlobalPointerMove, true) } catch (e) {}
   try { if (xjHairpinBounceTimer) { clearTimeout(xjHairpinBounceTimer); xjHairpinBounceTimer = 0 } } catch (e) {}
   try { if (xjTypingTiltResetTimer) { clearTimeout(xjTypingTiltResetTimer); xjTypingTiltResetTimer = 0 } } catch (e) {}
   try { if (xjRhythmFrameTimer) { clearTimeout(xjRhythmFrameTimer); xjRhythmFrameTimer = 0 } } catch (e) {}

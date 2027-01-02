@@ -66,7 +66,7 @@ function createExpressionSandbox({
   textNodes = [],
   nowStart = 100000,
 } = {}) {
-  const script = buildGlobalOverlayClientScript({ version: '1.2.0', initialRoleId: initialRole.id, bridgeToken: 'tok-test' })
+  const script = buildGlobalOverlayClientScript({ version: '1.3.0', initialRoleId: initialRole.id, bridgeToken: 'tok-test' })
   const exprStart = script.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE BEGIN =====')
   const exprEnd = script.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE END =====')
   assert.ok(exprStart >= 0 && exprEnd > exprStart)

@@ -104,7 +104,7 @@ test('桌面与律动配置路由、范围校验、脚本分发与 state-wait �
     // rhythm-config persistence + leadMs clamp [-100, +150] + tempoScale validation
     await putJson('/xiaojiang/rhythm-config.json', { audioBeat: true, typingHandsOnly: true, leadMs: 999 })
     const rc1 = await getJson('/xiaojiang/rhythm-config.json')
-    assert.deepEqual(rc1.rhythm, { audioBeat: true, typingHandsOnly: true, leadMs: 150, tempoScale: 1 })
+    assert.deepEqual(rc1.rhythm, { audioBeat: true, typingHandsOnly: true, leadMs: 150, tempoScale: 1, rhythmStyle: 'sway' })
     await putJson('/xiaojiang/rhythm-config.json', { leadMs: -500, tempoScale: 0.5 })
     const rc2 = await getJson('/xiaojiang/rhythm-config.json')
     assert.equal(rc2.rhythm.leadMs, -100)
@@ -222,7 +222,7 @@ test('设置页新增桌面模式与律动控件，注入脚本包含律动引�
   ]) {
     assert.ok(html.includes(`id="${id}"`), `missing new control: ${id}`)
   }
-  const client = buildGlobalOverlayClientScript({ version: '1.2.0', bridgeToken: 'test-token' })
+  const client = buildGlobalOverlayClientScript({ version: '1.3.0', bridgeToken: 'test-token' })
   assert.ok(client.includes('createXiaojiangTempo'))
   assert.ok(client.includes('delete globalThis.__xiaojiangOnRhythmFrame'))
   assert.ok(client.includes('delete globalThis.createXiaojiangTempo'))
@@ -468,7 +468,8 @@ test('微动效与物理反馈：强弱拍、onLock 音符、发夹滞后弹性�
   // 4. 状态切换、气泡轻弹与桌面空闲呼吸
   assert.ok(core.includes('xjOnStateMotion') && core.includes('xj-state-sink'), 'happy/exhausted 切换应有微动效')
   assert.ok(core.includes('scale(.92) translateY(4px)'), '.xj-pop 气泡应带原点轻弹出现')
-  assert.ok(core.includes('xjIdleBreath') && core.includes('> 180000'), '桌面端空闲超过 180s 应叠加低频呼吸微动')
+  assert.ok(core.includes('xjIdleBreath') && core.includes('XJ_IDLE_SLEEP_MS = 60000') && core.includes('idleMs >= XJ_IDLE_SLEEP_MS'), '全局空闲满 60s 应叠加低频呼吸微动')
+  assert.ok(!/function xjStartIdleBreathWatcher\(\)\s*\{\s*if\s*\(xjIdleBreathTimer\s*\|\|\s*!window\.__XJ_DESKTOP_MODE__\)/.test(core), '打盹监听不应局限桌面模式')
 
   // 5. 动效禁令守卫
   assert.ok(!/transition\s*:\s*all\b/.test(desk), 'desktop HTML 严禁 transition: all')
@@ -630,7 +631,7 @@ test('8 张新动作帧触发逻辑与粉金异瞳全量复用（dragged/fall/mu
   assert.ok(core.includes('heterochromia: { left: 24, top: 22, rotate: -19, scale: 1.0 }'))
   assert.ok(core.includes("if (id === 'heterochromia') return 'heterochromia'"))
   assert.ok(core.includes("roleId === 'heterochromia' ? '/xiaojiang/role-image.webp?id=heterochromia'"))
-  assert.ok(core.includes('idleMs >= 90000') && core.includes('idleMs > 180000'))
+  assert.ok(core.includes('XJ_IDLE_CHILL_MS = 30000') && core.includes('XJ_IDLE_SLEEP_MS = 60000') && core.includes('idleMs >= XJ_IDLE_CHILL_MS') && core.includes('idleMs >= XJ_IDLE_SLEEP_MS'))
   assert.ok(core.includes("nextFrame !== 'idle' && nextFrame !== 'chill' && nextFrame !== 'sleep'"))
   assert.ok(core.includes('xjUserTypingComboTimes.push(now)') && core.includes('xjPruneTypingCombo(now)'))
   assert.ok(core.includes("xjRhythmFrame = parity ? 'music_r' : 'music_l'"))

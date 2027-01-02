@@ -12,12 +12,12 @@ import { createSnapshotCoordinator } from '../lib/snapshot-coordinator.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-test('57 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧冗余文件已移除', () => {
+test('58 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧冗余文件已移除', () => {
   const skinDir = path.join(ROOT, 'assets', 'skins')
   const files = fs.readdirSync(skinDir).sort()
   const webps = files.filter((f) => f.endsWith('.webp'))
   const pngs = files.filter((f) => f.endsWith('.png'))
-  assert.equal(webps.length, 57)
+  assert.equal(webps.length, 58)
   assert.equal(pngs.length, 0)
   for (const f of [
     'gemini_cat_overlay.webp',
@@ -38,6 +38,7 @@ test('57 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧�
     'default_fall.webp',
     'default_music_l.webp',
     'default_music_r.webp',
+    'default_music_anim.webp',
     'default_chill.webp',
     'default_pat.webp',
     'default_typing_combo.webp',
@@ -71,6 +72,17 @@ test('57 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧�
   }
   const totalBytes = webps.reduce((sum, f) => sum + fs.statSync(path.join(skinDir, f)).size, 0)
   assert.ok(totalBytes < 6.0 * 1024 * 1024, `WebP total too large: ${totalBytes}`)
+  const animBuf = fs.readFileSync(path.join(skinDir, 'default_music_anim.webp'))
+  assert.equal(animBuf.subarray(0, 4).toString('ascii'), 'RIFF')
+  assert.equal(animBuf.subarray(8, 12).toString('ascii'), 'WEBP')
+  assert.ok(animBuf.includes(Buffer.from('ANIM')), 'default_music_anim.webp must contain ANIM chunk')
+  let anmfCount = 0
+  let anmfPos = 0
+  while ((anmfPos = animBuf.indexOf(Buffer.from('ANMF'), anmfPos)) >= 0) {
+    anmfCount++
+    anmfPos += 4
+  }
+  assert.equal(anmfCount, 8, `default_music_anim.webp must have 8 ANMF frames, got ${anmfCount}`)
 
   const mediaFiles = fs.readdirSync(path.join(ROOT, 'assets', 'media')).sort()
   assert.deepEqual(mediaFiles, [
@@ -366,8 +378,8 @@ test('xiaojiang-host 提供 /xiaojiang/* 全路由、00–04 音效库、设置�
     assert.equal(fallbackPress.status, 200)
     assert.equal(fallbackPress.headers['content-type'], 'audio/mpeg')
 
-    // All 57 bundled WebP assets served cleanly (default 21+3 frames, heterochromia 24 frames, yo 5 frames, cat_ride_jiang + cat-overlay)
-    const allFrames = ['', 'eat', 'grin', 'wait', 'xd', 'think', 'chin', 'sad', 'typing', 'typing_1', 'typing_2', 'typing_3', 'retry', 'exhausted', 'compact', 'swarm', 'dragged', 'fall', 'music_l', 'music_r', 'chill', 'pat', 'typing_combo', 'sleep']
+    // All 58 bundled WebP assets served cleanly (default 21+3+music_anim frames, heterochromia 24+music_anim fallback, yo 5 frames, cat_ride_jiang + cat-overlay)
+    const allFrames = ['', 'eat', 'grin', 'wait', 'xd', 'think', 'chin', 'sad', 'typing', 'typing_1', 'typing_2', 'typing_3', 'retry', 'exhausted', 'compact', 'swarm', 'dragged', 'fall', 'music_l', 'music_r', 'music_anim', 'chill', 'pat', 'typing_combo', 'sleep']
     for (const frame of allFrames) {
       const qs = frame ? `?id=default&frame=${frame}` : '?id=default'
       const fr = await host.invokeRoute({ method: 'GET', url: `/xiaojiang/role-image.webp${qs}` })
@@ -377,6 +389,18 @@ test('xiaojiang-host 提供 /xiaojiang/* 全路由、00–04 音效库、设置�
       const hfr = await host.invokeRoute({ method: 'GET', url: `/xiaojiang/role-image.webp${hqs}` })
       assert.equal(hfr.status, 200, `role heterochromia frame=${frame || 'idle'}`)
       assert.equal(hfr.headers['content-type'], 'image/webp')
+    }
+    const animDiskBuf = fs.readFileSync(path.join(ROOT, 'assets', 'skins', 'default_music_anim.webp'))
+    for (const animUrl of [
+      '/xiaojiang/image.webp?frame=music_anim',
+      '/xiaojiang/role-image.webp?id=default&frame=music_anim',
+      '/xiaojiang/role-image.webp?id=heterochromia&frame=music_anim',
+    ]) {
+      const ar = await host.invokeRoute({ method: 'GET', url: animUrl })
+      assert.equal(ar.status, 200, animUrl)
+      assert.equal(ar.headers['content-type'], 'image/webp', animUrl)
+      const ab = Buffer.from(ar.bodyBase64, 'base64')
+      assert.equal(ab.equals(animDiskBuf), true, `${animUrl} must preserve raw animated WebP bytes`)
     }
     const delHet = await host.invokeRoute({ method: 'DELETE', url: '/xiaojiang/roles?id=heterochromia' })
     assert.ok(delHet.status === 400 || delHet.status === 404, `bundled heterochromia must not be deletable, got ${delHet.status}`)
@@ -504,7 +528,7 @@ test('xiaojiang-host 提供 /xiaojiang/* 全路由、00–04 音效库、设置�
     // about.json & update-check.json respond cleanly
     const aboutRes = JSON.parse((await host.invokeRoute({ method: 'GET', url: '/xiaojiang/about.json' })).bodyText)
     assert.equal(aboutRes.ok, true)
-    assert.equal(aboutRes.versionLabel, 'V1.2.0')
+    assert.equal(aboutRes.versionLabel, 'V1.3.0')
     const updRes = JSON.parse((await host.invokeRoute({ method: 'GET', url: '/xiaojiang/update-check.json' })).bodyText)
     assert.equal(updRes.ok, true)
 
@@ -765,12 +789,47 @@ test('v1.2.0 增强：新配置字段持久化、核心增强符号与 app 设�
   }
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   const plg = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'))
-  assert.equal(pkg.version, '1.2.0')
-  assert.equal(plg.version, '1.2.0')
+  assert.equal(pkg.version, '1.3.0')
+  assert.equal(plg.version, '1.3.0')
   for (const ctl of ['id=oi', 'id=ov', 'id=ho', 'id=av', 'id=te', 'id=tb', 'id=tu', 'id=nperm', 'id=nblur', 'id=nt', 'id=nq', 'id=na', 'id=nl', 'id=rm', 'id=rl', 'id=re', 'id=ce', 'id=cl', 'id=cr', 'id=ct', 'id=cb', 'id="agy-fp-dlg"', 'id="fp-img"', 'id="fp-prev"', 'id="fp-next"', 'id="fp-close"']) {
     assert.ok(appHtml.includes(ctl), 'missing app control ' + ctl)
   }
   for (const gone of ['id=tp', 'id=tpo', 'id=ts', 'id=tc', 'id=tk', 'id=ta']) {
     assert.equal(appHtml.includes(gone), false, 'removed Canvas typing hand control must be absent: ' + gone)
   }
+})
+
+test('TCB Style S19 弹窗主题升级：层叠顺序、明暗双色、自定义复选框与清理内联 #203170', () => {
+  const coreSrc = fs.readFileSync(path.join(ROOT, 'assets', 'xiaojiang-widget-core.js'), 'utf8')
+  const legacyDarkIdx = coreSrc.indexOf('html[data-xj-theme="dark"] .xj-audiowin')
+  const v120StyleIdx = coreSrc.indexOf('/* ===== v1.2.0 增强样式 ===== */')
+  const s19Idx = coreSrc.indexOf('/* ===== TCB Style S19 弹窗主题升级 ===== */')
+  const styleEndIdx = coreSrc.indexOf("].join('\\n')", s19Idx)
+  assert.ok(legacyDarkIdx > 0 && v120StyleIdx > legacyDarkIdx && s19Idx > v120StyleIdx && styleEndIdx > s19Idx, 'S19 弹窗样式块必须位于全部历史浅色/暗色规则之后')
+
+  const s19Block = coreSrc.slice(s19Idx, styleEndIdx)
+  for (const cls of ['.xj-bubcard', '.xj-audiowin', '.xj-cropwin', '.xj-gifwin', '.xj-confirmwin', '.xj-snapwin', '.xj-framecard', '.xj-usage-card', '.xj-rescard']) {
+    assert.ok(s19Block.includes(cls), `S19 弹窗块缺少 ${cls}`)
+  }
+  assert.ok(s19Block.includes('rgba(20,26,36,.90)') && s19Block.includes('rgba(255,255,255,.92)'), 'S19 应提供明暗双主题 Tier-3 玻璃面板底色')
+  assert.ok(s19Block.includes('backdrop-filter:blur(18px)'), 'S19 弹窗应启用 18px 模糊')
+  assert.ok(s19Block.includes('Google Sans Flex') && s19Block.includes('tabular-nums'), 'S19 弹窗应使用指定字体与等宽数字')
+  assert.ok(s19Block.includes('height:30px') && s19Block.includes('border-radius:8px') && s19Block.includes('transform:scale(0.96)'), 'S19 按钮应为 30px/8px/scale(0.96)')
+  assert.ok(s19Block.includes('linear-gradient(180deg,#3b82f6,#2563eb)'), 'S19 主按钮应为蓝色渐变白字')
+  assert.equal(s19Block.includes('#203170'), false, 'S19 弹窗主题块禁止出现 #203170')
+  assert.ok(s19Block.includes('html[data-xj-theme="dark"] .xj-bubbtn-no') && s19Block.includes('color:#e6edf3'), '暗色次按钮应使用高对比 #e6edf3')
+  assert.ok(s19Block.includes('.xj-fold-sum') && s19Block.includes('color:#94a3b8'), '暗色折叠摘要应使用高对比 #94a3b8')
+  assert.ok(s19Block.includes('.xj-check{-webkit-appearance:none;appearance:none;'), '复选框 .xj-check 应使用 appearance:none 自定义 S19 方框')
+  assert.ok(s19Block.includes('.xj-check:checked::after'), '自定义 .xj-check 应渲染对勾')
+
+  const foldFnStart = coreSrc.indexOf('function xjFoldEntry(')
+  const foldFnEnd = coreSrc.indexOf('host.appendChild(body)', foldFnStart)
+  const foldFn = coreSrc.slice(foldFnStart, foldFnEnd)
+  assert.equal(foldFn.includes('#203170'), false, 'xjFoldEntry 不应再内联硬编码 #203170')
+  assert.ok(foldFn.includes('xj-fold-row') && foldFn.includes('xj-fold-sum'), 'xjFoldEntry 应使用主题 CSS 类')
+
+  const soundPanelStart = coreSrc.indexOf('function openSoundSettingsPanel()')
+  const soundPanelEnd = coreSrc.indexOf('function openBubbleEditor()', soundPanelStart)
+  const soundPanel = coreSrc.slice(soundPanelStart, soundPanelEnd)
+  assert.equal(soundPanel.includes("style.color = '#203170'"), false, 'openSoundSettingsPanel 不应再内联硬编码 #203170')
 })

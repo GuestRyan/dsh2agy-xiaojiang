@@ -4,11 +4,11 @@ import vm from 'node:vm'
 import { buildEmbeddedXiaojiangScript, buildGlobalOverlayClientScript, computeOverlayBuildSig } from '../lib/xiaojiang-overlay-client.mjs'
 
 test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回弹/00-04音效库、双向同步与精简关于面板', () => {
-  const sig = computeOverlayBuildSig({ version: '1.2.0' })
+  const sig = computeOverlayBuildSig({ version: '1.3.0' })
   assert.match(sig, /^[0-9a-f]{16}$/)
 
   const script = buildGlobalOverlayClientScript({
-    version: '1.2.0',
+    version: '1.3.0',
     initialRoleId: 'default',
     bridgeToken: 'tok-test',
   })
@@ -146,7 +146,7 @@ test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回�
 })
 
 test('运行期发夹模型锁定：任务进行时切换选择器不影响发夹，任务结束后解锁切换', () => {
-  const script = buildGlobalOverlayClientScript({ version: '1.2.0', initialRoleId: 'default', bridgeToken: 'tok-test' })
+  const script = buildGlobalOverlayClientScript({ version: '1.3.0', initialRoleId: 'default', bridgeToken: 'tok-test' })
   const start = script.indexOf('// ===== AntigravityW_HAIRPIN_ENGINE BEGIN =====')
   const end = script.indexOf('function xjParseEffortToken(')
   assert.ok(start >= 0 && end > start, 'hairpin engine markers not found')
@@ -253,7 +253,7 @@ test('运行期发夹模型锁定：任务进行时切换选择器不影响发�
 })
 
 test('解耦猫骑江叠层复用 13 帧表情、子代理计数、取消不开心', () => {
-  const script = buildGlobalOverlayClientScript({ version: '1.2.0', initialRoleId: 'default', bridgeToken: 'tok-test' })
+  const script = buildGlobalOverlayClientScript({ version: '1.3.0', initialRoleId: 'default', bridgeToken: 'tok-test' })
   const exprStart = script.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE BEGIN =====')
   const exprEnd = script.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE END =====')
   const spriteStart = script.indexOf('var AntigravityW_CAT_RIDE_URL =')
@@ -338,7 +338,7 @@ test('解耦猫骑江叠层复用 13 帧表情、子代理计数、取消不开�
 })
 
 test('运行期输入框聚焦或打字：不解锁发夹、不误跳 happy/resting，显式空闲后才解锁并触发开心', () => {
-  const script = buildGlobalOverlayClientScript({ version: '1.2.0', initialRoleId: 'default', bridgeToken: 'tok-test' })
+  const script = buildGlobalOverlayClientScript({ version: '1.3.0', initialRoleId: 'default', bridgeToken: 'tok-test' })
   const exprStart = script.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE BEGIN =====')
   const exprEnd = script.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE END =====')
   const hpStart = script.indexOf('// ===== AntigravityW_HAIRPIN_ENGINE BEGIN =====')

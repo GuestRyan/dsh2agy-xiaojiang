@@ -160,11 +160,19 @@
       "prompt": "wearing the exact same clearly visible compact white-and-light-blue over-ear headphones framed well inside the canvas with a tiny floating musical note beside head, eyes happily closed in curved smile arcs, gentle open smile, head and upper body tilted slightly to the RIGHT grooving to music"
     },
     {
+      "id": "music_anim",
+      "key": "music_anim",
+      "name": "音乐律动动图",
+      "file": "default_music_anim.webp",
+      "timing": "左右摇摆律动时，播放8帧动图",
+      "prompt": "seamless 8-frame looping chibi animation wearing compact white-and-light-blue over-ear headphones, eyes happily closed in curved smile arcs, swaying smoothly left to right through center with gentle beat dip, pure transparent alpha background"
+    },
+    {
       "id": "chill",
       "key": "chill",
       "name": "端茶摸鱼",
       "file": "default_chill.webp",
-      "timing": "桌面空闲满90秒，端茶摸鱼歇息",
+      "timing": "无操作满30秒，端茶摸鱼歇息",
       "prompt": "cozy relaxed pose holding a clearly visible white ceramic teacup elevated near chin and upper chest with both hands (never clipped at bottom edge), a crisp tiny wisp of white steam rising from the cup, peaceful half-lidded eyes and a gentle content smile"
     },
     {
@@ -172,7 +180,7 @@
       "key": "sleep",
       "name": "安静打盹",
       "file": "default_sleep.webp",
-      "timing": "桌面空闲满180秒，打盹并轻呼吸",
+      "timing": "无操作满60秒，打盹并轻呼吸",
       "prompt": "peacefully dozing off with head resting down on folded arms, eyes gently closed in calm sleep, relaxed expression, two crisp pale-blue floating 'zZ' marks cleanly separated beside head"
     },
     {

@@ -137,7 +137,7 @@ function createCoreMiniSandbox({ nowStart = 100000 } = {}) {
     xjSyncHairpin: () => {},
     xjSyncSpriteLayout: () => {},
     xjSyncDesktopIdleStage: () => {
-      if (ctx.xjLastInteractAt && fakeNow - ctx.xjLastInteractAt > 180000) ctx.xjDesktopIdleStage = 'sleep'
+      if (ctx.xjLastInteractAt && fakeNow - ctx.xjLastInteractAt >= 60000) ctx.xjDesktopIdleStage = 'sleep'
     },
     xjLastPillSubCount: -1,
     xjLastInteractAt: nowStart,
@@ -201,7 +201,7 @@ print(json.dumps(out))
 
   const core = fs.readFileSync(CORE_PATH, 'utf8')
   assert.ok(core.includes('.xj-state-wrap.xj-state-sink{transform:scaleY(0.97)}'))
-  assert.ok(core.includes('stateWrap.appendChild(body)'))
+  assert.ok(core.includes('rhythmWrap.appendChild(body)') && core.includes('stateWrap.appendChild(rhythmWrap)'))
   assert.ok(core.includes('var sinkTarget = (typeof stateWrap !== \'undefined\' && stateWrap) ? stateWrap : body'))
 })
 
@@ -288,7 +288,7 @@ test('TECH-P1-04: 结束态清理 pendingAskQuestion、terminalIdleNow 拦截残
   }
 
   // overlay-client 门禁源码确认
-  const clientSrc = buildGlobalOverlayClientScript({ version: '1.2.0', initialRoleId: 'default', bridgeToken: 'tok-wait' })
+  const clientSrc = buildGlobalOverlayClientScript({ version: '1.3.0', initialRoleId: 'default', bridgeToken: 'tok-wait' })
   assert.ok(clientSrc.includes('const isExplicitTerminal = Boolean('))
   assert.ok(clientSrc.includes('const waiting = Boolean(!isExplicitTerminal &&'))
 
@@ -315,10 +315,10 @@ test('TECH-P1-04: 结束态清理 pendingAskQuestion、terminalIdleNow 拦截残
   assert.ok(core.includes('if (txSig !== xjTranscriptLastSig)'))
 })
 
-test('UI-P2-02: 预设 JSON 为单一真源，21 帧通俗文案对齐设置页且零黑话', () => {
+test('UI-P2-02: 预设 JSON 为单一真源，22 帧通俗文案对齐设置页且零黑话', () => {
   const presets = JSON.parse(fs.readFileSync(PRESETS_PATH, 'utf8'))
   const html = fs.readFileSync(HTML_PATH, 'utf8')
-  assert.equal(presets.states.length, 21)
+  assert.equal(presets.states.length, 22)
   const banned = ['契约', '落盘', '链路', '解耦', '承载', '命中', '幂等', '事务', '口径', '兜底', '闭环', '对齐', '拉齐', '沉淀', '底座', '护栏', '侧车', 'Work', 'Plan', 'ms', '非仅双手模式']
   for (const s of presets.states) {
     assert.equal(s.id, s.key, `id/key mismatch: ${s.id}`)

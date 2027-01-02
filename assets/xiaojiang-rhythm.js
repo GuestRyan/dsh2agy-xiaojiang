@@ -9,7 +9,9 @@
     return n === 0.5 || n === 2 ? n : 1;
   };
 
-  function createXiaojiangTempo() {
+  function createXiaojiangTempo(tempoOpts = {}) {
+    const resampleIntervalMs = clamp(Number(tempoOpts.resampleIntervalMs) || 10000, 2000, 60000);
+    const onResample = typeof tempoOpts.onResample === 'function' ? tempoOpts.onResample : null;
     const Score = (() => {
       function pace(period) {
         return period > 60000 / 52 ? 0.5 : period <= 60000 / 176 ? 2 : 1;
@@ -114,8 +116,9 @@
         current = harmonic = witness = null;
         lastCheck = harmonicAt = lastEvidence = -Infinity;
       }
-      function estimate(period, zero) {
-        const size = Math.min(296, n), start = n - size, last = next - hop;
+      function estimate(period, zero, maxFrames = 296) {
+        const limit = Math.min(N, Math.max(112, Number(maxFrames) || 296));
+        const size = Math.min(limit, n), start = n - size, last = next - hop;
         if (size < 112) return null;
         corr.fill(0); lowCorr.fill(0); accent.fill(0);
         let weights = 0, lowWeights = 0;
@@ -220,7 +223,7 @@
         const pitch = (ss * sxy - sx * sy) / (ss * sxx - sx * sx), y0 = (sy - pitch * sx) / ss;
         const rms = Math.sqrt(Math.max(0, (syy - y0 * sy - pitch * sxy) / ss));
         if (Math.abs(pitch / p - 1) > 0.028 || rms > Math.min(1.21, p * 0.08)) return null;
-        return { p: pitch * hop, weak: confidence < 0.18, root: last - (recent * pitch + y0) * hop, q: Math.min(1, 0.3 + confidence + count / span * 0.33) };
+        return { p: pitch * hop, weak: confidence < 0.18, confidence, root: last - (recent * pitch + y0) * hop, q: Math.min(1, 0.3 + confidence + count / span * 0.33) };
       }
       function read(now, period, zero) {
         if (now - lastCheck >= 230) {
@@ -455,7 +458,7 @@
         };
         return witness;
       }
-      return { reset, push, read, matches, trim, pulse, supports, evidence, articulated };
+      return { reset, push, read, estimate, matches, trim, pulse, supports, evidence, articulated };
     })();
 
     const Tempo = (() => {
@@ -473,12 +476,14 @@
       let batchAt, batchSize, stepMs, backlog, inputTime, approved, seedBeat, trialBeats;
       let freshAt, freshGap, mixedAt, sparse, sampleStep;
       let recoveryEnd, sparseUntil, gridId = 0;
-      let phaseLead, slide, slideAt;
+      let phaseLead, slide, slideAt, slideSpan = 0.65;
+      let lastResampleAt = -Infinity, resampleCount = 0, lastResample = null;
       const priorBins = new Float64Array(64), priorDiff = new Float64Array(64);
       function reset() {
         Meter.reset();
         recoveryEnd = sparseUntil = -Infinity;
-        phaseLead = slide = slideAt = 0;
+        phaseLead = slide = slideAt = 0; slideSpan = 0.65;
+        lastResampleAt = -Infinity; resampleCount = 0; lastResample = null;
         last.fill(0); avg.fill(0.001); events.length = 0;
         fast.fill(0); base.fill(0); colourAge = flatTime = 0;
         cursor = opposed = strongFit = 0; weakSince = Infinity; verified = false; parityAt = -Infinity;
@@ -581,6 +586,21 @@
         if (held(now) || steady(now) || repeating(now)) {
           if (n < 7 || events.slice(-7, -4).some((e, i) => Math.abs(a.t - e.t - (3 - i) * p) > 54)) return;
         }
+        if (approved && locked) {
+          const support = Meter.matches(p, 1.25);
+          const curFit = Meter.matches(period, 1.25) ?? 0;
+          const isHarmonic = Math.abs(p / (period * 2) - 1) < 0.045 || Math.abs(p / (period * 0.5) - 1) < 0.045;
+          if (support !== null && support >= 0.30 && (support >= curFit + 0.10 || curFit < 0.25) && !isHarmonic) {
+            applySeamlessSwitch(
+              now,
+              { p, root: d.t, q: Math.min(0.94, 0.78 + Math.max(0, support) * 0.16) },
+              support,
+              curFit,
+              'regrid_seamless'
+            );
+            return;
+          }
+        }
         const lead = events.slice(-4);
         Meter.reset(); events.length = 0; events.push(...lead); cursor = opposed = 0; verified = false;
         locked = false; pending = null; quality = 0; confirmed = lastFit = -Infinity;
@@ -592,24 +612,28 @@
         while (events.length && events[0].t < now - 1650) events.shift();
         Meter.trim(); cursor = opposed = 0; verified = false;
       }
-      function estimate(now) {
-        const a = events;
-        while (a.length && a[0].t < now - 7200) a.shift();
+      function estimate(now, unbiased = false) {
+        const a = unbiased
+          ? events.filter(e => e.t >= now - 6000).map(e => ({ t: e.t, power: e.power, w: 0 }))
+          : events;
+        if (!unbiased) {
+          while (a.length && a[0].t < now - 7200) a.shift();
+        }
         const n = a.length;
-        if (n < 4 || deviation < mean * (locked ? 0.36 : 0.50)) return null;
+        if (n < 4 || deviation < mean * (locked && !unbiased ? 0.36 : 0.50)) return null;
         let total = 0;
         const levels = a.map(e => e.power).sort((x, y) => x - y);
         const ceiling = levels[Math.floor((n - 1) * 0.75)] * 1.58;
         for (const e of a) { e.w = Math.min(e.power, ceiling) * Math.exp((e.t - now) / 5300); total += e.w; }
         const anchors = a.slice(-18).sort((x, y) => y.w - x.w).slice(0, 7);
-        if (locked) anchors.push({ t: zero });
+        if (locked && !unbiased) anchors.push({ t: zero });
         let best = 0, rootTime = 0, p = 0;
         const span = a[n - 1].t - a[0].t;
         for (let bpm = 54; bpm <= 186; bpm++) {
           const step = 60000 / bpm, slots = 1 + span / step;
           if (slots < 3.7) continue;
           const prior = 1 - 0.075 * Math.abs(Math.log2(bpm / 118));
-          const keep = locked && now - confirmed < 1280 && Math.abs(step / period - 1) < 0.038 ? 1.042 : 1;
+          const keep = locked && !unbiased && now - confirmed < 1280 && Math.abs(step / period - 1) < 0.038 ? 1.042 : 1;
           for (const anchor of anchors) {
             let sum = 0, side = 0, odd = 0, matched = 0;
             for (let i = 0; i < n; i++) {
@@ -648,7 +672,8 @@
         }
         const density = count / (latest - first + 1), precision = hit / total, rms = Math.sqrt(error / Math.max(hit, 0.001));
         const strong = density >= 0.73 && precision >= 0.42 || density >= 0.89 && precision >= 0.33 && count >= 7;
-        if (coherent / total < (locked ? 0.62 : 0.76) || !strong || count < 4) return null;
+        const cohMin = unbiased ? 0.72 : (locked ? 0.62 : 0.76);
+        if (coherent / total < cohMin || !strong || count < 4) return null;
         if (!locked && p < 455 && count < 7) return null;
         if (rms > 24 && precision < 0.56 && density < 0.88) return null;
         if (!locked && rms > 18 && density < 0.90) return null;
@@ -664,6 +689,7 @@
             if (fresh !== null && fresh < 0.28) return;
           }
           approved = true;
+          if (!Number.isFinite(lastResampleAt)) lastResampleAt = now;
         }
       }
       function recentBar(now) {
@@ -754,12 +780,114 @@
       function positionAt(now) {
         const u = Math.max(0, Math.min(1, (now - parityAt) / (period * 4.5)));
         const t = (now + Math.min(26, sampleStep * 0.5) - zero) / period + 0.5 * (1 - u * u * (3 - 2 * u));
-        return ordinal + t + phaseLead + slide * Math.max(0, 1 - (now - slideAt) / (period * 0.65)) ** 2;
+        return ordinal + t + phaseLead + slide * Math.max(0, 1 - (now - slideAt) / (period * slideSpan)) ** 2;
+      }
+      function applySeamlessSwitch(now, cand, candFit, curFit, source) {
+        if (!cand || !Number.isFinite(cand.p) || cand.p < 315 || cand.p > 1150) return false;
+        const prevPeriod = period;
+        const prevFold = Score.pace(firstPeriod || prevPeriod);
+        const prevPos = positionAt(now);
+        const prevOrigin = barOrigin ?? 0;
+        const prevEff = prevPos / prevFold - prevOrigin;
+        const newPeriod = cand.p;
+        const newFold = Score.pace(newPeriod);
+        let newZero = Number.isFinite(cand.root) ? cand.root : now;
+        newZero += Math.round((now - newZero) / newPeriod) * newPeriod;
+        period = newPeriod;
+        firstPeriod = newPeriod;
+        zero = newZero;
+        phaseLead = 0;
+        parityAt = -Infinity;
+        const tNew = (now + Math.min(26, sampleStep * 0.5) - zero) / period;
+        const targetRaw = (prevEff + prevOrigin) * newFold;
+        ordinal = Math.round(targetRaw - tNew);
+        slideSpan = 1.1;
+        slideAt = now;
+        slide = clamp(targetRaw - (ordinal + tNew), -0.48, 0.48);
+        confirmed = now;
+        quality = Math.max(0.75, Math.min(1, cand.q || 0.85));
+        strongFit = Math.max(Number.isFinite(candFit) ? candFit : 0, 0.45);
+        weakSince = Infinity;
+        pending = null;
+        verified = false;
+        opposed = 0;
+        lastResampleAt = now;
+        resampleCount++;
+        lastResample = {
+          at: now,
+          source,
+          fromBpm: 60000 / prevPeriod,
+          toBpm: 60000 / period,
+          confidence: cand.q || 0,
+          fit: Number.isFinite(candFit) ? candFit : 0,
+          prevFit: Number.isFinite(curFit) ? curFit : 0,
+        };
+        if (onResample) {
+          try { onResample({ ...lastResample }); } catch {}
+        }
+        return true;
+      }
+      function probeResample(now, force = false, source = 'periodic_10s') {
+        if (!locked || !approved || sparse || now - lastSound >= 240) return false;
+        if (!force) {
+          if (now - lastResampleAt < resampleIntervalMs) return false;
+          lastResampleAt = now;
+        }
+        if (!Meter.articulated() || deviation < mean * 0.34) return false;
+        const rawCands = [
+          Meter.estimate(0, 0, 180),
+          Meter.estimate(0, 0, 260),
+          estimate(now, true),
+        ];
+        const validCands = rawCands.filter(c => c && Number.isFinite(c.p) && c.p >= 315 && c.p <= 1150 && !c.weak && c.q >= 0.72);
+        if (!validCands.length) return false;
+        const curFitRaw = Meter.matches(period, 1.4);
+        const curFit = curFitRaw === null ? 0 : curFitRaw;
+        let bestCand = null, bestFit = null, bestRank = -Infinity;
+        for (const c of validCands) {
+          const cf = Meter.matches(c.p, 1.4);
+          const fitScore = cf === null ? 0 : Math.max(0, cf);
+          const rankVal = c.q + fitScore * 0.5;
+          if (rankVal > bestRank) {
+            bestRank = rankVal;
+            bestCand = c;
+            bestFit = cf;
+          }
+        }
+        if (!bestCand) return false;
+        const relDiff = Math.abs(bestCand.p / period - 1);
+        if (relDiff < 0.025) {
+          if (bestFit !== null && bestFit >= curFit) {
+            period += (bestCand.p - period) * 0.25;
+          }
+          return false;
+        }
+        const isHarmonicFlip = Math.abs(bestCand.p / (period * 2) - 1) < 0.045 || Math.abs(bestCand.p / (period * 0.5) - 1) < 0.045;
+        if (isHarmonicFlip && !(bestFit !== null && bestFit >= 0.55 && bestFit > curFit + 0.28)) {
+          return false;
+        }
+        if (bestCand.q < 0.74 || bestFit === null || bestFit < 0.42) return false;
+        if (!((bestFit >= curFit + 0.14) || (curFit < 0.22 && bestFit >= 0.48))) return false;
+        let agreeCount = 0;
+        for (const c of validCands) {
+          if (Math.abs(c.p / bestCand.p - 1) < 0.04) agreeCount++;
+        }
+        const e = Meter.evidence(now);
+        const eSupports = Boolean(e && equivalent(e.p, bestCand.p) < 0.035 && e.score >= 6.0);
+        const strongPeriodic = bestFit >= 0.62 && bestCand.q >= 0.80;
+        const collapsedOld = curFit < 0.15 && bestFit >= 0.55 && bestCand.q >= 0.90;
+        if (!(agreeCount >= 2 || eSupports || strongPeriodic || collapsedOld)) return false;
+        return applySeamlessSwitch(now, bestCand, bestFit, curFit, source);
       }
       function check(now) {
         const tracking = locked && approved, id = gridId, before = tracking ? positionAt(now) : 0;
+        const prevResampleCount = resampleCount;
         fitClock(now);
-        if (!tracking || !locked || gridId !== id) { phaseLead = slide = 0; return; }
+        if (resampleCount !== prevResampleCount) return;
+        if (locked && approved && probeResample(now)) return;
+        if (slideSpan > 0.65 && now - slideAt < period * slideSpan) return;
+        if (!tracking || !locked || gridId !== id) { phaseLead = slide = 0; slideSpan = 0.65; return; }
+        slideSpan = 0.65;
         phaseLead = localPhase(now); slide = 0; slideAt = now;
         slide = Math.max(-0.16, Math.min(0.16, before - positionAt(now)));
       }
@@ -768,6 +896,12 @@
           const fit = Meter.matches(period);
           const turn = newKick(now, fit);
           if (turn) {
+            const support = Meter.matches(turn.p, 1.25);
+            const isHarmonicTurn = Math.abs(turn.p / (period * 2) - 1) < 0.045 || Math.abs(turn.p / (period * 0.5) - 1) < 0.045;
+            if (approved && support !== null && support >= 0.55 && !isHarmonicTurn) {
+              applySeamlessSwitch(now, turn, support, fit ?? 0, 'kick_turn');
+              lastFit = now; return;
+            }
             release(now); reason = 'rhythm'; epoch++;
             pending = { ...turn, n: 1 };
             period = 0; lastFit = now; return;
@@ -785,7 +919,10 @@
               weakSince = Math.min(weakSince, now);
               if (now - weakSince > (steady(now) ? 1850 : 550)) {
                 if (approved && (held(now) || grace(now) || recentBar(now) || Meter.supports(now, period, zero))) weakSince = now;
-                else if (now >= recoveryEnd) { release(now); reason = 'drift'; epoch++; }
+                else if (now >= recoveryEnd) {
+                  if (approved && probeResample(now, true, 'drift_resample')) { lastFit = now; return; }
+                  release(now); reason = 'drift'; epoch++;
+                }
               }
             } else weakSince = Infinity;
           }
@@ -944,8 +1081,9 @@
         period = best.p; zero = confirmed = best.root; quality = best.q;
         seedBeat = confirmed; trialBeats = best.weak || quality < 0.76 ? 1.72 : 0.76;
         approved = quality > 0.95 && events.length >= 5 && !best.weak && confirmed - events[0].t > 3000;
+        lastResampleAt = approved ? now : -Infinity;
         ordinal = 0; firstPeriod = period; barOrigin = null; parityAt = -Infinity;
-        gridId++; recoveryEnd = -Infinity;
+        gridId++; recoveryEnd = -Infinity; slideSpan = 0.65;
         locked = true; pending = null; start = now; verified = side !== 0; opposed = 0;
         strongFit = 0; weakSince = Infinity;
       }
@@ -1141,7 +1279,15 @@
         }
         return { events, p: 0, root: 0, certainty: 0 };
       }
-      return { reset, restart, feed, read, trace, threshold, canBridge, get epoch() { return epoch; }, get reason() { return reason; } };
+      return {
+        reset, restart, feed, read, trace, threshold, canBridge,
+        isLocked: () => locked && approved,
+        currentBpm: () => (locked && approved && period > 0 ? 60000 / period : 0),
+        get epoch() { return epoch; },
+        get reason() { return reason; },
+        get resampleCount() { return resampleCount; },
+        get lastResample() { return lastResample ? { ...lastResample } : null; },
+      };
     })();
 
     const accents = [1, 0.79, 0.91, 0.79];
@@ -1196,7 +1342,15 @@
       if (!beat) return null;
       return { ...grid, rawBpm: beat.bpm, gridId: beat.gridId, accent, coast: beat.coast };
     }
-    return { frame, read, reset, accents };
+    function stats() {
+      return {
+        locked: Tempo.isLocked(),
+        bpm: Tempo.currentBpm(),
+        resampleCount: Tempo.resampleCount,
+        lastResample: Tempo.lastResample,
+      };
+    }
+    return { frame, read, reset, stats, accents };
   }
 
   function createXiaojiangBeatOutput(clock, opts = {}) {
@@ -1244,10 +1398,23 @@
   }
 
   function createXiaojiangStreamBeat(opts = {}) {
-    const clock = createXiaojiangTempo();
+    const clock = createXiaojiangTempo({
+      resampleIntervalMs: opts.resampleIntervalMs,
+      onResample: opts.onResample,
+    });
     const update = createXiaojiangBeatOutput(clock, opts);
+    const audioOnMs = clamp(Number.isFinite(Number(opts.audioOnMs)) ? Number(opts.audioOnMs) : 200, 0, 5000);
+    const audioOffMs = clamp(Number.isFinite(Number(opts.audioOffMs)) ? Number(opts.audioOffMs) : 1800, 100, 10000);
+    const audioPeakMin = Number.isFinite(Number(opts.audioPeakMin)) ? Number(opts.audioPeakMin) : 0.015;
+    const audioMeanMin = Number.isFinite(Number(opts.audioMeanMin)) ? Number(opts.audioMeanMin) : 0.0025;
     let running = false;
+    let announcedState = 'stopped';
     let announced = 0;
+    let announcedHasAudio = false;
+    let announcedError = '';
+    let hasAudio = false;
+    let highSince = -Infinity;
+    let lowSince = -Infinity;
     let leadMs = clamp(Number(opts.leadMs) || 0, -100, 150);
     let tempoScale = normalizeTempoScale(opts.tempoScale);
     let rafId = 0;
@@ -1255,9 +1422,61 @@
     let lastHostTime = 0;
     let lastWallMs = 0;
 
-    function status(state, bpm = 0, error = '') {
+    function measureFrameAudio(bins) {
+      let maxWeighted = 0;
+      let sum = 0;
+      for (let i = 0; i < 64; i++) {
+        const a = bins[i], b = bins[i + 64];
+        const level = ((Number.isFinite(a) ? clamp(a, 0, 32) : 0) + (Number.isFinite(b) ? clamp(b, 0, 32) : 0)) * 0.5;
+        sum += level;
+        const w = level * (1 + 0.025 * i);
+        if (w > maxWeighted) maxWeighted = w;
+      }
+      const mean = sum / 64;
+      return maxWeighted >= audioPeakMin && (mean >= audioMeanMin || maxWeighted >= 0.04);
+    }
+
+    function status(state, bpm = 0, nextHasAudio = false, error = '') {
+      const cleanHasAudio = Boolean(nextHasAudio);
+      const cleanError = String(error || '');
+      announcedState = state;
       announced = bpm;
-      if (typeof opts.onStatus === 'function') opts.onStatus({ state, bpm, error });
+      announcedHasAudio = cleanHasAudio;
+      announcedError = cleanError;
+      if (typeof opts.onStatus === 'function') {
+        opts.onStatus({ state, bpm, hasAudio: cleanHasAudio, error: cleanError });
+      }
+    }
+
+    function emitIfChanged(state, bpm, nextHasAudio, error = '') {
+      const cleanHasAudio = Boolean(nextHasAudio);
+      const cleanError = String(error || '');
+      if (
+        state !== announcedState ||
+        Math.round(bpm) !== Math.round(announced) ||
+        cleanHasAudio !== announcedHasAudio ||
+        cleanError !== announcedError
+      ) {
+        status(state, bpm, cleanHasAudio, cleanError);
+      }
+    }
+
+    function updateAudioHysteresis(bins, now) {
+      const signal = measureFrameAudio(bins);
+      if (signal) {
+        lowSince = -Infinity;
+        if (!Number.isFinite(highSince)) highSince = now;
+        if (!hasAudio && now - highSince >= audioOnMs) {
+          hasAudio = true;
+        }
+      } else {
+        highSince = -Infinity;
+        if (!Number.isFinite(lowSince)) lowSince = now;
+        if (hasAudio && now - lowSince >= audioOffMs) {
+          hasAudio = false;
+        }
+      }
+      return signal;
     }
 
     function nowClock() {
@@ -1269,19 +1488,37 @@
       if (!running) return;
       rafId = requestAnimationFrame(tick);
       if (!Number.isFinite(lastFrameTime)) return;
-      const bpm = update(nowClock(), leadMs, frameTime, tempoScale);
-      if (Math.round(bpm) !== Math.round(announced)) {
-        status('active', bpm);
+      const now = nowClock();
+      const bpm = update(now, leadMs, frameTime, tempoScale);
+      if (bpm > 0) {
+        hasAudio = true;
+        if (!Number.isFinite(highSince)) highSince = now;
+        lowSince = -Infinity;
+        emitIfChanged('active', bpm, true, '');
+        return;
+      }
+      if (hasAudio && now - lastFrameTime >= audioOffMs) {
+        hasAudio = false;
+        highSince = -Infinity;
+      }
+      if (hasAudio) {
+        emitIfChanged('detecting', 0, true, '');
+      } else {
+        emitIfChanged('listening', 0, false, '');
       }
     }
 
     function pushFrame(frame) {
-      if (!running || !frame || !Array.isArray(frame.bins) && !(frame.bins instanceof Float32Array)) return;
+      if (!running || !frame || (!Array.isArray(frame.bins) && !(frame.bins instanceof Float32Array))) return;
       if (frame.bins.length !== 128 || !Number.isFinite(frame.time)) return;
       lastFrameTime = frame.time;
       lastHostTime = frame.time;
       lastWallMs = performance.now();
+      updateAudioHysteresis(frame.bins, frame.time);
       clock.frame(frame);
+      if (announcedState !== 'active') {
+        emitIfChanged(hasAudio ? 'detecting' : 'listening', 0, hasAudio, '');
+      }
     }
 
     function setLeadMs(next) {
@@ -1296,7 +1533,10 @@
       if (running) return;
       running = true;
       lastFrameTime = -Infinity;
-      status('active', 0);
+      hasAudio = false;
+      highSince = -Infinity;
+      lowSince = -Infinity;
+      status('listening', 0, false, '');
       if (typeof requestAnimationFrame === 'function') {
         rafId = requestAnimationFrame(tick);
       }
@@ -1309,8 +1549,11 @@
       }
       rafId = 0;
       lastFrameTime = -Infinity;
+      hasAudio = false;
+      highSince = -Infinity;
+      lowSince = -Infinity;
       clock.reset();
-      status('stopped', 0);
+      status('stopped', 0, false, '');
     }
 
     return {
@@ -1319,8 +1562,26 @@
       pushFrame,
       setLeadMs,
       setTempoScale,
-      reset: () => clock.reset(),
-      state: () => ({ running, bpm: announced, leadMs, tempoScale }),
+      reset: () => {
+        hasAudio = false;
+        highSince = -Infinity;
+        lowSince = -Infinity;
+        clock.reset();
+        if (running) emitIfChanged('listening', 0, false, '');
+      },
+      state: () => {
+        const st = typeof clock.stats === 'function' ? clock.stats() : null;
+        return {
+          running,
+          state: announcedState,
+          bpm: announced,
+          hasAudio: announcedHasAudio,
+          leadMs,
+          tempoScale,
+          resampleCount: st ? st.resampleCount : 0,
+          lastResample: st ? st.lastResample : null,
+        };
+      },
     };
   }
 
@@ -1335,7 +1596,7 @@
     settings.tempoScale = normalizeTempoScale(settings.tempoScale);
     let releaseTimer = 0;
     let period = 0;
-    let lastStatus = { state: 'stopped', bpm: 0, error: '' };
+    let lastStatus = { state: 'stopped', bpm: 0, hasAudio: false, error: '' };
     const statusListeners = new Set();
 
     function syncFlags() {
@@ -1355,23 +1616,39 @@
     const stream = createXiaojiangStreamBeat({
       leadMs: settings.leadMs,
       tempoScale: settings.tempoScale,
+      resampleIntervalMs: opts.resampleIntervalMs,
+      audioOnMs: opts.audioOnMs,
+      audioOffMs: opts.audioOffMs,
+      audioPeakMin: opts.audioPeakMin,
+      audioMeanMin: opts.audioMeanMin,
+      onResample: opts.onResample,
       onLock() {
         if (typeof opts.onLock === 'function') opts.onLock();
       },
       onBeat(beat) {
-        if (!settings.audioBeat || releaseTimer) return;
+        if (!settings.audioBeat) return;
+        if (releaseTimer) {
+          clearTimeout(releaseTimer);
+          releaseTimer = 0;
+        }
         if (typeof opts.onPress === 'function' && opts.onPress(beat) === false) return;
-        releaseTimer = setTimeout(() => release(false), Math.max(16, Math.round(beat.duration || 80)));
+        releaseTimer = setTimeout(() => release(false), clamp(Math.round(beat.duration || 80), 16, 180));
       },
       onStatus(info) {
-        lastStatus = info;
-        period = info.state === 'active' && info.bpm > 0 ? 60000 / info.bpm : 0;
+        const normalized = {
+          state: String((info && info.state) || 'stopped'),
+          bpm: Number(info && info.bpm) || 0,
+          hasAudio: Boolean(info && info.hasAudio),
+          error: String((info && info.error) || ''),
+        };
+        lastStatus = normalized;
+        period = normalized.state === 'active' && normalized.bpm > 0 ? 60000 / normalized.bpm : 0;
         syncFlags();
         if (!period) release(true);
         for (const fn of statusListeners) {
-          try { fn(info); } catch {}
+          try { fn(normalized); } catch {}
         }
-        if (typeof opts.onStatus === 'function') opts.onStatus(info);
+        if (typeof opts.onStatus === 'function') opts.onStatus(normalized);
       },
     });
 
@@ -1386,8 +1663,8 @@
       stream.setLeadMs(settings.leadMs);
       stream.setTempoScale(settings.tempoScale);
       syncFlags();
-      if (settings.audioBeat && !prevAudio) stream.start();
-      else if (!settings.audioBeat && prevAudio) {
+      if (settings.audioBeat && (!prevAudio || !stream.state().running)) stream.start();
+      else if (!settings.audioBeat && (prevAudio || stream.state().running)) {
         stream.stop();
         release(true);
       }
@@ -1401,7 +1678,14 @@
       applyConfig,
       pushFrame: (frame) => stream.pushFrame(frame),
       getConfig: () => ({ ...settings }),
-      getStatus: () => ({ ...lastStatus }),
+      getStatus: () => {
+        const st = stream.state();
+        return {
+          ...lastStatus,
+          resampleCount: st.resampleCount || 0,
+          lastResample: st.lastResample || null,
+        };
+      },
       onStatus(fn) {
         statusListeners.add(fn);
         return () => statusListeners.delete(fn);

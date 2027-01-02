@@ -8,21 +8,51 @@
 
 - **一眼看清额度和词元**：底部状态条每 30 秒刷新一次 5 小时剩余额度、本周剩余额度和今日词元用量（可在「词元」和 `K/M/B toks` 之间切换）。外环看 5 小时、内环看本周，5 小时数字加粗显示，百分比随剩余量从绿、蓝、黄一路变红，低于 5% 时轻轻闪烁提醒；点击角色或状态条可立即刷新（默认 15 秒防连点冷却，支持 0–300 秒自定义）。
 - **24 帧丰富互动差分与多套皮肤**：内置透明无杂边 WebP 皮肤，支持「默认」「异瞳」「yo」和「猫骑江」切换。其中「异瞳」默认为紫蓝配色，并在设置页提供左/右眼色自定义与一键重置。完整覆盖待机、思考、4 帧连续打字、≥15 连击飙码、干饭执行、等待确认、后台托腮、子代理计数（超过 99 显示 `99+`）、上下文压缩、网络重试、额度耗尽、出错伤心、任务完成开心（仅在任务真正完成时触发，工作期与连戳不误跳）、轻戳、摸头享受、被拎起悬空、下落着陆、听歌左右摇摆、端茶摸鱼与安静打盹。透明区域与滚轮直接穿透，不挡底层操作。
-- **自然细腻的物理手感和微动效**：按下去自带 Q 弹回弹（经典 / 柔和 / 弹性 / 果冻 / 关闭 5 档）；拖动时随横向速度产生惯性摆角，松手或跨屏落地后平滑回正；全系统打字按 13 个水平键位频段做左右重心微倾；情绪切换带轻蹦/轻沉微动，思考气泡紧凑不挡脸并以原点轻弹出现；桌面长时无操作自动切入摸鱼、打盹与低频轻呼吸。
+- **自然细腻的物理手感和微动效**：按下去自带 Q 弹回弹（经典 / 柔和 / 弹性 / 果冻 / 关闭 5 档）；拖动时随横向速度产生惯性摆角，松手或跨屏落地后平滑回正；全系统打字按 13 个水平键位频段做左右重心微倾；情绪切换带轻蹦/轻沉微动，思考气泡紧凑不挡脸并以原点轻弹出现；全局无操作 30 秒自动端茶摸鱼、60 秒切入安静打盹与低频轻呼吸，任意点击、按键、滚轮或光标移动立即唤醒。
 - **Windows 独立桌面悬浮与无缝跨屏**：在窗口内原地长按小江 0.5 秒（带线性进度与虚化过渡）即可直接弹出到系统桌面透明置顶，支持在 16:9 / 16:10 等不同缩放比例的多显示器间丝滑拖拽，启动时按原显示器与屏内位置恢复；右键菜单支持 `Esc` 关闭，点击「更多设置」可直接打开设置页而无需退出桌面，弹窗点击即聚焦。拖到 Antigravity 下半屏大面积回归区悬停 0.5 秒即可伴随缩放预览吸回窗口，桌面窗口异常退出时也会自动退回窗口模式。
-- **音乐律动、慢歌节拍优化与设置持久化**：捕获系统播放声音并在本地实时跟踪节拍（不保存任何音频），无声时自动衰减回落；支持低至 54 BPM 的慢歌准确锁定而不误翻倍，并提供 `0.5× / 1× / 2×` 手动节拍倍率与 `-100ms ~ +150ms` 提前量调节。内置 4/4 小节强弱拍压扁、奇偶拍左右摇摆、首次锁拍头顶音符提示、猫叠层与发夹相位滞后跟随，也可勾选「仅双手」只用手部打拍。更新或重载插件后自动恢复音乐律动、皮肤配色及其他个人设置，不会重置。
+- **独立平滑音乐律动、8 帧耳机动图与 10 秒 BPM 重采样**：捕获系统播放声音并在本地实时跟踪节拍（不保存任何音频），无声时自动衰减回落；内置 8 帧无缝循环耳机律动动图 `music_anim`（默认「左右摇摆」样式播放动图且不叠加双重旋转，仅保留轻柔跟拍呼吸），并支持切换为「原版上下弹」样式（保留 `music_l` / `music_r` 与垂直弹性压扁），也可勾选「仅双手」只用手部打拍。支持低至 54 BPM 的慢歌准确锁定而不误翻倍，并提供 `0.5× / 1× / 2×` 手动节拍倍率与 `-100ms ~ +150ms` 提前量调节；每 10 秒周期执行非阻塞 BPM 重采样，仅在候选置信度足够高、拟合显著优于当前节拍时才无缝切换，避免噪声或倍频/半频误切。更新或重载插件后自动恢复音乐律动、皮肤配色及其他个人设置，不会重置。
 - **双层「猫骑江」叠层与模型元素发夹**：开启猫骑江或配合 `any2agy-manager` 派发子任务时，猫咪头部和小爪子会自然搭在女仆头饰上、长发和裙摆留在身后，不挡表情道具且支持透明穿透。使用 Gemini 系列模型时自动挂出对应元素发夹（`H` / `He` / `C` / `Ne` / `Ar`）与思考深度信号条，任务进行中自动锁定防误跳。
 - **玻璃风格菜单与可定制音效气泡**：右键呼出紧凑的半透明玻璃菜单，支持实时拖动调整大小（50%–200%）与不透明度（20%–100%）；设置页右侧采用 4 列近方形网格展示全部动作预览，并内置自定义皮肤 Prompt 构建器。内置 5 组双段 MP3 音效（`00 默认`、`01 卡林巴`、`02 卵石`、`03 轻扣`、`04 马林巴`），也支持上传 WAV/MP3/OGG 自行裁剪建组，并开放思考泡泡文案与配图编辑。
 
 ## 安装方式
 
-1. 确认本机 Node.js 版本不低于 `20`。
-2. 将本仓库完整复制到 Antigravity 插件目录：Windows 下为 `%USERPROFILE%\.gemini\config\plugins\dsh2agy-xiaojiang`，其他系统为 `~/.gemini/config/plugins/dsh2agy-xiaojiang`。
-3. 重启 Antigravity 或重载插件服务即可看到挂件。运行时数据默认保存在 `~/.gemini/antigravity/plugin_data/dsh2agy-xiaojiang`，如需换位置可设置环境变量 `AGY_XIAOJIANG_DATA_DIR`。
-4. **配合原生面板管理（推荐）**：安装并启用 `any2agy-manager` 后，它会自动读取 `native-panel.json`，你可以在侧边栏直接打开小江的双栏设置页，改完后挂件和设置页会立刻同步。
-5. **开启 Windows 独立桌面悬浮与音乐律动（可选）**：前往 GitHub Release 下载 `xiaojiang-desktop.exe`，放到插件目录下的 `bin/` 文件夹里，再在窗口内原地长按小江 0.5 秒或在设置页/右键菜单点「进入桌面」即可。
+1. **确认环境与远程调试端口（CDP 前提）**：
+   - 确认本机 Node.js 版本不低于 `20`。
+   - 检查 Antigravity 的 `DevToolsActivePort` 文件是否存在：
+     - Windows：`%APPDATA%\Antigravity\DevToolsActivePort`（即 `<AppData>\Roaming\Antigravity\DevToolsActivePort`）
+     - macOS：`~/Library/Application Support/Antigravity/DevToolsActivePort`
+     - Linux：`${XDG_CONFIG_HOME:-~/.config}/Antigravity/DevToolsActivePort`
+   - 若首次安装时该文件不存在，须在启动 Antigravity 时加上参数 `--remote-debugging-port=0`，否则悬浮挂件与原生面板无法注入。
+2. **复制插件文件（排除构建与版本库目录）**：将本仓库复制到 Antigravity 插件目录（Windows：`%USERPROFILE%\.gemini\config\plugins\dsh2agy-xiaojiang`；其他系统：`~/.gemini/config/plugins/dsh2agy-xiaojiang`），复制时排除 `.git`、`node_modules` 和 `desktop-tauri/target`：
+   - Windows（CMD / PowerShell，`robocopy` 返回码 `0–7` 表示成功）：
+     ```cmd
+     robocopy . "%USERPROFILE%\.gemini\config\plugins\dsh2agy-xiaojiang" /E /XD .git node_modules "desktop-tauri\target"
+     ```
+   - macOS / Linux：
+     ```bash
+     rsync -a --exclude='.git' --exclude='node_modules' --exclude='desktop-tauri/target' ./ ~/.gemini/config/plugins/dsh2agy-xiaojiang/
+     ```
+   - 运行时数据默认保存在 `~/.gemini/antigravity/plugin_data/dsh2agy-xiaojiang`，如需换位置可设置环境变量 `AGY_XIAOJIANG_DATA_DIR`。
+3. **配合 `any2agy-manager` 初始化顺序（推荐）**：
+   - 先安装并启用 `any2agy-manager`，同时停用旧名插件 `dsh2agy-native-panels`（避免面板重复注册）。
+   - 再安装并启用 `dsh2agy-xiaojiang`。
+   - 它会自动读取 `native-panel.json`，在侧边栏直接打开小江的双栏设置页，修改后挂件与设置页实时同步。
+4. **插件启用确认**：复制完成后，打开 Antigravity 插件管理页面确认 `dsh2agy-xiaojiang`（以及按需安装的 `any2agy-manager`）已启用，**严禁手改 `config.json`**；随后重载插件服务或重启 Antigravity。
+5. **获取 `bin/xiaojiang-desktop.exe`（Windows 独立桌面与音乐律动可选组件）**：
+   - **直接下载**：前往 GitHub Release 下载 `xiaojiang-desktop.exe`，放到插件目录下的 `bin/xiaojiang-desktop.exe`。
+   - **本地编译**：在 Windows 下执行 MSVC 静态编译后，将 `desktop-tauri/target/release/xiaojiang-desktop.exe` 复制到插件目录下的 `bin/xiaojiang-desktop.exe`：
+     ```powershell
+     cargo +stable-x86_64-pc-windows-msvc build --manifest-path desktop-tauri/Cargo.toml --release
+     Copy-Item desktop-tauri/target/release/xiaojiang-desktop.exe bin/xiaojiang-desktop.exe -Force
+     ```
+   - 完成后在窗口内原地长按小江 0.5 秒或在设置页/右键菜单点击「进入桌面」即可启用。
+6. **验活步骤**：
+   - 检查 `~/.gemini/antigravity/plugin_data/dsh2agy-xiaojiang/sidecar-endpoint.json` 已生成（仅核对文件存在与端口可达，不要在对话或日志中打印其中的令牌内容）。
+   - 使用该文件记录的本机端口与请求头令牌访问 `/healthz`，确认返回 HTTP `200` 且 JSON 中 `version` 为 `"1.3.0"`。
+   - 配合 `any2agy-manager` 时，访问其 `/api/panels` 确认返回列表中包含 `"xiaojiang"`。
+   - 确认 Antigravity 界面已出现小江悬浮挂件，且配合面板时侧边栏出现「小江挂件」入口。
 
-> **给 AI Agent 的安装提示**：在替用户安装本插件时，请先检查本地 Antigravity 插件目录（`~/.gemini/config/plugins/any2agy-manager`）是否已安装 `any2agy-manager`（原生管理器，仓库：`https://github.com/GuestRyan/any2agy-manager`）。若本地尚未安装，**必须先向用户提问确认是否一起安装 `any2agy-manager`**，获得同意后再一并安装，不要跳过询问也不要私自静默安装。
+> **给 AI Agent 的安装提示**：在替用户安装本插件时，请先检查本地 Antigravity 插件目录（`~/.gemini/config/plugins/any2agy-manager`）是否已安装 `any2agy-manager`（原生管理器，仓库：`https://github.com/GuestRyan/any2agy-manager`）。若本地尚未安装，**必须先向用户提问确认是否一起安装 `any2agy-manager`**，获得同意后再按「先安装并启用 `any2agy-manager` 并停用旧名 `dsh2agy-native-panels` → 再安装并启用 `dsh2agy-xiaojiang` → 重载插件服务」的顺序执行，不要跳过询问也不要私自静默安装。
 
 ## 开发者对接
 
@@ -31,7 +61,7 @@
 ```text
 plugin.json                     插件清单
 native-panel.json               原生面板注册信息（id: xiaojiang）
-mcp_config.json                 MCP 启动配置
+mcp_config.json                 MCP 启动配置（使用 ${CLAUDE_PLUGIN_ROOT} 占位符）
 assets/skins/                   透明 WebP 皮肤（默认 / 异瞳 / yo / 猫叠层）与 roles.json
 assets/heterochromia-eye-masks.png 异瞳左右眼双通道抗锯齿遮罩图集
 assets/media/                   00–04 双段 MP3 音效（共 10 个文件）

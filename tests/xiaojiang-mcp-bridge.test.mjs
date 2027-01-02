@@ -10,7 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 test('dist/xiaojiang-app.html 符合 TCB_Style_S1、设置默认展开且与挂件严格同步', () => {
   const html = fs.readFileSync(path.join(ROOT, 'dist', 'xiaojiang-app.html'), 'utf8')
-  assert.ok(html.includes('小江挂件 v1.2.0'))
+  assert.ok(html.includes('小江挂件 v1.3.0'))
   const style = /<style>([\s\S]*?)<\/style>/.exec(html)
   assert.ok(style)
   assert.doesNotMatch(style[1], /transition\s*:\s*all\b/i)
@@ -44,7 +44,7 @@ test('dist/xiaojiang-app.html 符合 TCB_Style_S1、设置默认展开且与挂�
   for (const cls of ['agy-pct-green', 'agy-pct-blue', 'agy-pct-yellow', 'agy-pct-red', 'agy-pct-crit', 'agy-v5h', 'agy-vwk', 'agy-vtok']) {
     assert.ok(html.includes(cls), `missing synced quota pill class: ${cls}`)
   }
-  for (const frame of ['idle', 'think', 'typing', 'eat', 'wait', 'chin', 'swarm', 'compact', 'retry', 'exhausted', 'grin', 'sad', 'xd', 'dragged', 'fall', 'music_l', 'music_r', 'chill', 'sleep', 'pat', 'typing_combo', 'cat_ride_jiang']) {
+  for (const frame of ['idle', 'think', 'typing', 'eat', 'wait', 'chin', 'swarm', 'compact', 'retry', 'exhausted', 'grin', 'sad', 'xd', 'dragged', 'fall', 'music_l', 'music_r', 'music_anim', 'chill', 'sleep', 'pat', 'typing_combo', 'cat_ride_jiang']) {
     assert.ok(html.includes(`key: '${frame}'`), `missing frame showcase spec: ${frame}`)
   }
   assert.ok(html.includes('data-preview-skin="heterochromia"'), 'missing heterochromia preview skin tab')
@@ -80,10 +80,10 @@ test('dist/xiaojiang-app.html 符合 TCB_Style_S1、设置默认展开且与挂�
   assert.ok(defMatch && yoMatch)
   assert.equal(defMatch[1].includes('cat_ride_jiang'), false)
   assert.equal(yoMatch[1].includes('cat_ride_jiang'), false)
-  assert.equal((defMatch[1].match(/key:\s*'/g) || []).length, 21)
+  assert.equal((defMatch[1].match(/key:\s*'/g) || []).length, 22)
   assert.equal((yoMatch[1].match(/key:\s*'/g) || []).length, 5)
   const presets = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'skin-prompt-presets.json'), 'utf8'))
-  assert.equal(presets.states.length, 21)
+  assert.equal(presets.states.length, 22)
   const parsedDef = new Function(`return [${defMatch[1]}]`)()
   assert.deepEqual(
     parsedDef.map((x) => ({ key: x.key, name: x.name, desc: x.desc })),
@@ -92,6 +92,21 @@ test('dist/xiaojiang-app.html 符合 TCB_Style_S1、设置默认展开且与挂�
   // Keep preview image above 610/8=76.25px mipmap cliff to prevent per-frame blur mismatch
   assert.ok(html.includes('.agy-frame-img{width:80px;height:80px;'))
   assert.equal(html.includes('.agy-frame-img{width:74px;height:74px;'), false)
+  // Rhythm style inline segmented pills (S19)
+  assert.ok(html.includes('id="agy-rhythm-style"'))
+  assert.ok(html.includes('data-rhythm-style="sway"'))
+  assert.ok(html.includes('data-rhythm-style="bounce"'))
+  // Preview images: clean shimmer placeholder + fade-in + no empty visible <img> + tab cache
+  assert.ok(html.includes('<div class="agy-overlay-stage is-loading"><img id="agy-cat-overlay-img" class="agy-frame-img anim-cat" alt="猫骑江" hidden></div>'))
+  assert.ok(html.includes('<div class="fp-stage is-loading"><img id="fp-img" alt="" hidden></div>'))
+  assert.ok(html.includes('opacity:0;transition:opacity 240ms var(--e)'))
+  assert.ok(html.includes('.agy-frame-img.is-loaded,#fp-img.is-loaded{opacity:1}'))
+  assert.ok(html.includes('.agy-frame-img:not(.is-loaded){animation:none!important}'))
+  assert.ok(html.includes('.agy-frame-stage.is-loading::before'))
+  assert.ok(html.includes('html[data-motion="off"]'))
+  assert.ok(html.includes('mountFrameImg('))
+  assert.equal(html.includes("fpImgEl.src=fpBlobs[fpIdx]||fpUrls[fpIdx]||''"), false)
+  assert.ok(html.includes('frameCache=new Map()'))
 })
 
 test('MCP server 暴露 3 个工具与 ui://xiaojiang/app.html 且无记账工具', async () => {
@@ -132,7 +147,7 @@ test('MCP server 暴露 3 个工具与 ui://xiaojiang/app.html 且无记账工�
     send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2026-01-26' } })
     const r1 = await waitId(1)
     assert.equal(r1.result.serverInfo.name, 'dsh2agy-xiaojiang')
-    assert.equal(r1.result.serverInfo.version, '1.2.0')
+    assert.equal(r1.result.serverInfo.version, '1.3.0')
 
     send({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })
     const r2 = await waitId(2)
@@ -146,7 +161,7 @@ test('MCP server 暴露 3 个工具与 ui://xiaojiang/app.html 且无记账工�
     send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'xiaojiang_open_widget', arguments: {} } })
     const r4 = await waitId(4)
     assert.equal(r4.result.structuredContent.ok, true)
-    assert.equal(r4.result.structuredContent.version, '1.2.0')
+    assert.equal(r4.result.structuredContent.version, '1.3.0')
     assert.equal(r4.result.structuredContent.pilotStatus.via, 'standalone')
 
     send({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'xiaojiang_balance_status', arguments: {} } })
