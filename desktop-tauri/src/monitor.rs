@@ -27,6 +27,7 @@ pub struct HostAnchor {
 mod imp {
     use super::*;
     use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, POINT, RECT};
+    use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
     use windows::Win32::Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO};
     use windows::Win32::System::Threading::{
         OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_FORMAT,
@@ -163,7 +164,15 @@ mod imp {
             return BOOL(1);
         }
         let mut r = RECT::default();
-        if GetWindowRect(hwnd, &mut r).is_ok() {
+        let got_rect = DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_EXTENDED_FRAME_BOUNDS,
+            (&mut r as *mut RECT) as *mut core::ffi::c_void,
+            std::mem::size_of::<RECT>() as u32,
+        )
+        .is_ok()
+            || GetWindowRect(hwnd, &mut r).is_ok();
+        if got_rect {
             let w = (r.right - r.left) as i64;
             let h = (r.bottom - r.top) as i64;
             if w >= 400 && h >= 300 {

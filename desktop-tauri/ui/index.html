@@ -435,7 +435,12 @@
       return;
     }
 
-    await invoke('place_bottom_right').catch(() => {});
+    const savedDesk = initialSnap && initialSnap.desktop;
+    if (savedDesk && typeof savedDesk.x === 'number' && typeof savedDesk.y === 'number') {
+      await invoke('restore_monitor_for_point', { x: Math.round(savedDesk.x) + 10, y: Math.round(savedDesk.y) + 10 }).catch(() => invoke('place_bottom_right').catch(() => {}));
+    } else {
+      await invoke('place_bottom_right').catch(() => {});
+    }
 
     await loadScriptFromHost('/xiaojiang/rhythm-engine.js');
     await loadScriptFromHost('/xiaojiang/widget-core.js');
@@ -486,6 +491,7 @@
 
     await listen('xj-drag-force-end', () => {
       try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
+      try { if (typeof window.__XJ_FORCE_DRAG_END__ === 'function') window.__XJ_FORCE_DRAG_END__(); } catch {}
     });
 
     window.addEventListener('pointerup', () => {
@@ -495,10 +501,12 @@
     }, true);
     window.addEventListener('pointercancel', () => {
       try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
+      try { if (typeof window.__XJ_FORCE_DRAG_END__ === 'function') window.__XJ_FORCE_DRAG_END__(); } catch {}
       invoke('set_dragging', { dragging: false }).catch(() => {});
     }, true);
     window.addEventListener('blur', () => {
       try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
+      try { if (typeof window.__XJ_FORCE_DRAG_END__ === 'function') window.__XJ_FORCE_DRAG_END__(); } catch {}
       invoke('set_dragging', { dragging: false }).catch(() => {});
     });
 

@@ -202,8 +202,8 @@ fn get_monitors() -> Vec<MonitorRect> {
 }
 
 fn apply_monitor_workarea(window: &tauri::WebviewWindow, m: &MonitorRect) -> Result<(), String> {
-    let w = (m.work_right - m.work_left).max(440) as u32;
-    let h = (m.work_bottom - m.work_top).max(460) as u32;
+    let w = (m.work_right - m.work_left).max(160) as u32;
+    let h = (m.work_bottom - m.work_top).max(160) as u32;
     window
         .set_position(PhysicalPosition::new(m.work_left, m.work_top))
         .map_err(|e| e.to_string())?;
@@ -218,6 +218,21 @@ fn apply_monitor_workarea(window: &tauri::WebviewWindow, m: &MonitorRect) -> Res
         }
     }
     Ok(())
+}
+
+#[tauri::command]
+fn restore_monitor_for_point(window: tauri::WebviewWindow, x: i32, y: i32) -> Result<bool, String> {
+    let monitors = monitor::list_monitors();
+    let target = monitors
+        .iter()
+        .find(|m| x >= m.left && x < m.right && y >= m.top && y < m.bottom)
+        .or_else(|| monitors.iter().find(|m| m.primary))
+        .or_else(|| monitors.first());
+    let Some(m) = target else {
+        return Ok(false);
+    };
+    apply_monitor_workarea(&window, m)?;
+    Ok(true)
 }
 
 #[tauri::command]
@@ -334,6 +349,7 @@ fn run_desktop(cfg: CliConfig) {
             get_monitors,
             move_to_monitor,
             place_bottom_right,
+            restore_monitor_for_point,
             get_host_anchor,
             request_exit,
         ])
@@ -403,8 +419,8 @@ fn run_desktop(cfg: CliConfig) {
                                             };
                                             let nx = ((cx - target_m.work_left) as f64) / safe_new_scale;
                                             let ny = ((cy - target_m.work_top) as f64) / safe_new_scale;
-                                            let work_w = ((target_m.work_right - target_m.work_left).max(440) as f64) / safe_new_scale;
-                                            let work_h = ((target_m.work_bottom - target_m.work_top).max(460) as f64) / safe_new_scale;
+                                            let work_w = ((target_m.work_right - target_m.work_left).max(160) as f64) / safe_new_scale;
+                                            let work_h = ((target_m.work_bottom - target_m.work_top).max(160) as f64) / safe_new_scale;
                                             let _ = h_cursor.emit(
                                                 "xj-monitor-crossed",
                                                 CrossMonitorPayload {
@@ -421,6 +437,8 @@ fn run_desktop(cfg: CliConfig) {
                                             thread::sleep(Duration::from_millis(16));
                                             continue;
                                         }
+                                        thread::sleep(Duration::from_millis(16));
+                                        continue;
                                     }
                                 }
                                 if is_drag || inside || last_inside {

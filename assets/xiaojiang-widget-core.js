@@ -2690,15 +2690,11 @@ desktopModeBtn.textContent = window.__XJ_DESKTOP_MODE__ ? '回到窗口' : '进�
 desktopModeBtn.addEventListener('click', function (e) {
   e.stopPropagation()
   var nextMode = !(window.__XJ_DESKTOP_MODE__ || (typeof state !== 'undefined' && state && state.desktopMode === true))
-  fetch('/xiaojiang/desktop-action.json', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ action: nextMode ? 'enter' : 'return' }),
-  }).then(function () {
-    if (!nextMode && window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_INVOKE__ === 'function') {
+  xjPostDesktopAction({ action: nextMode ? 'enter' : 'return' }).then(function (ok) {
+    if (ok && !nextMode && window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_INVOKE__ === 'function') {
       try { window.__XJ_DESKTOP_INVOKE__('request_exit') } catch (err) {}
     }
-  }).catch(function () {})
+  })
   try { closeMenu() } catch (err) {}
 })
 var rowRhythm = menuRow()
@@ -23543,6 +23539,31 @@ function onDocPointerDown(e) {
   document.addEventListener('pointercancel', onDocPointerCancel, true)
   if (!window.__XJ_DESKTOP_MODE__) xjStartDesktopLongPress(e, rect, vp)
 }
+function xjPostDesktopAction(payload) {
+  function attempt() {
+    return fetch('/xiaojiang/desktop-action.json', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload || {}),
+    }).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0))
+      return true
+    })
+  }
+  return attempt().catch(function () {
+    return new Promise(function (resolve) { setTimeout(resolve, 260) }).then(attempt)
+  }).catch(function () {
+    try { if (typeof xjToast === 'function') xjToast('切换独立桌面失败，请稍后重试', 'err', 2600) } catch (err) {}
+    return false
+  })
+}
+window.__XJ_FORCE_DRAG_END__ = function () {
+  try {
+    xjCancelDesktopLongPress()
+    xjResetCornerHold()
+    if (drag && drag.active) endDrag(null, false, true)
+  } catch (err) {}
+}
 var xjLongPressRevealTimer = 0
 var xjLongPressTimer = 0
 var xjLongPressAnim = null
@@ -23628,11 +23649,7 @@ function xjStartDesktopLongPress(e, rect, vp) {
     if (!drag || !drag.active || drag.moved || window.__XJ_DESKTOP_MODE__) { xjCancelDesktopLongPress(); return }
     xjCancelDesktopLongPress()
     try { endDrag(e, false, true) } catch (err) {}
-    fetch('/xiaojiang/desktop-action.json', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ action: 'enter', handoff: true, trigger: 'longpress' }),
-    }).catch(function () {})
+    xjPostDesktopAction({ action: 'enter', handoff: true, trigger: 'longpress' })
   }, 500)
 }
 var xjCornerHoldTimer = 0
@@ -23686,11 +23703,7 @@ function xjCheckCornerDesktopDrag(e, vp) {
     if (!drag || !drag.active || xjCornerHoldZone !== zone) { xjResetCornerHold(); return }
     xjResetCornerHold()
     try { endDrag(e, false, true) } catch (err) {}
-    fetch('/xiaojiang/desktop-action.json', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ action: 'enter', handoff: true, side: zone }),
-    }).catch(function () {})
+    xjPostDesktopAction({ action: 'enter', handoff: true, side: zone })
   }, 500)
 }
 window.__xiaojiangDesktopCrossMonitor = function (nx, ny, vw, vh) {
