@@ -166,12 +166,8 @@
     window.__XJ_DESKTOP_MODE__ = true;
     window.__XJ_MOUNT_ANYWHERE__ = true;
     window.__XJ_DESKTOP_INVOKE__ = invoke;
-    window.__XJ_DESKTOP_START_DRAG__ = function () {
-      if (!tauri || !tauri.window) return;
-      try {
-        invoke('set_dragging', { dragging: true }).catch(() => {});
-        tauri.window.getCurrentWindow().startDragging().catch(() => {});
-      } catch {}
+    window.__XJ_DESKTOP_SET_DRAGGING__ = function (on) {
+      try { invoke('set_dragging', { dragging: Boolean(on) }).catch(() => {}); } catch {}
     };
 
     const initialRes = await fetch('/xiaojiang/state-wait.json?since=0&timeoutMs=100', { cache: 'no-store' });
@@ -181,26 +177,7 @@
       return;
     }
 
-    let positioned = false;
-    if (initialSnap && initialSnap.desktop && typeof initialSnap.desktop.x === 'number' && typeof initialSnap.desktop.y === 'number' && tauri && tauri.window) {
-      try {
-        const monitors = await invoke('get_monitors').catch(() => []);
-        const sx = Math.round(initialSnap.desktop.x);
-        const sy = Math.round(initialSnap.desktop.y);
-        const inBounds = Array.isArray(monitors) && monitors.some((m) =>
-          sx >= m.work_left - 220 && sx <= m.work_right - 80 &&
-          sy >= m.work_top - 120 && sy <= m.work_bottom - 80
-        );
-        if (inBounds) {
-          const win = tauri.window.getCurrentWindow();
-          await win.setPosition({ type: 'Physical', x: sx, y: sy });
-          positioned = true;
-        }
-      } catch {}
-    }
-    if (!positioned) {
-      await invoke('place_bottom_right').catch(() => {});
-    }
+    await invoke('place_bottom_right').catch(() => {});
 
     await loadScriptFromHost('/xiaojiang/rhythm-engine.js');
     await loadScriptFromHost('/xiaojiang/widget-core.js');

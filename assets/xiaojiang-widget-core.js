@@ -21410,18 +21410,21 @@ function xjResolveEffectiveModel() {
     xjHairpinLastPollAt = 0
   }
   xjHairpinPrevWorking = working
-  // 任意会话（不限于 Orchestrator）都节流轮询上游 transcript.jsonl，供表情状态机（think/eat/wait/chin/sad/grin）驱动
-  if (cid) xjPollSessionActiveModel(cid)
+  // 任意会话（不限于 Orchestrator）都节流轮询上游 transcript.jsonl；桌面模式无 DOM cid 时自动追踪最新活跃会话
+  var pollCid = cid || (window.__XJ_DESKTOP_MODE__ ? '__latest__' : '')
+  if (pollCid) xjPollSessionActiveModel(pollCid)
 
   if (!working) {
     xjHairpinRunLock.active = false
+    var fallbackModel = selectorModel || (window.__XJ_DESKTOP_MODE__ ? xjHairpinSessionModel : '')
+    var fallbackOrch = selectorModel ? isOrch : Boolean(window.__XJ_DESKTOP_MODE__ && xjHairpinSessionIsOrch)
     return {
-      rawModel: selectorModel,
+      rawModel: fallbackModel,
       selectorModel: selectorModel,
       sessionModel: xjHairpinSessionModel,
-      isOrchestrator: isOrch,
+      isOrchestrator: fallbackOrch,
       isWorking: false,
-      phase: isOrch ? 'plan' : 'idle',
+      phase: fallbackOrch ? (xjHairpinSessionPhase || 'plan') : (xjHairpinSessionPhase || 'idle'),
     }
   }
 
@@ -23539,18 +23542,72 @@ function onDocPointerDown(e) {
   document.addEventListener('pointerup', onDocPointerUp, true)
   document.addEventListener('pointercancel', onDocPointerCancel, true)
 }
+var xjCornerHoldTimer = 0
+var xjCornerHoldZone = ''
+var xjCornerHintEl = null
+var xjCornerBarEl = null
+function xjEnsureCornerHint() {
+  if (xjCornerHintEl) return xjCornerHintEl
+  try {
+    var d = document.createElement('div')
+    d.style.cssText = 'position:fixed;z-index:2147483646;pointer-events:none;background:rgba(14,18,27,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);color:#f8fafc;border-radius:10px;font:550 12.5px/18px "Google Sans Flex","Noto Sans SC",system-ui,sans-serif;padding:8px 14px;overflow:hidden;transform:translate(-50%,-100%);box-shadow:0 10px 28px rgba(0,0,0,.42);display:none'
+    d.textContent = '保持 0.5 秒进入桌面'
+    var bar = document.createElement('div')
+    bar.style.cssText = 'position:absolute;bottom:0;left:0;width:100%;height:3px;background:#60a5fa;transform-origin:left;transform:scaleX(0)'
+    d.appendChild(bar)
+    document.body.appendChild(d)
+    xjCornerHintEl = d
+    xjCornerBarEl = bar
+  } catch (err) {}
+  return xjCornerHintEl
+}
+function xjResetCornerHold() {
+  xjCornerHoldZone = ''
+  if (xjCornerHoldTimer) { clearTimeout(xjCornerHoldTimer); xjCornerHoldTimer = 0 }
+  if (xjCornerHintEl) xjCornerHintEl.style.display = 'none'
+}
+function xjCheckCornerDesktopDrag(e, vp) {
+  if (window.__XJ_DESKTOP_MODE__ || !vp) { xjResetCornerHold(); return }
+  var zone = ''
+  if (e.clientY >= vp.h - 16) {
+    if (e.clientX <= 16) zone = 'left'
+    else if (e.clientX >= vp.w - 16) zone = 'right'
+  }
+  if (zone === xjCornerHoldZone) return
+  xjResetCornerHold()
+  xjCornerHoldZone = zone
+  if (!zone) return
+  var el = xjEnsureCornerHint()
+  if (el) {
+    el.style.left = Math.max(90, Math.min(vp.w - 90, e.clientX)) + 'px'
+    el.style.top = Math.max(56, e.clientY - 18) + 'px'
+    el.style.display = 'block'
+    try {
+      if (xjCornerBarEl && xjCornerBarEl.animate) {
+        xjCornerBarEl.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 500, fill: 'forwards' })
+      }
+    } catch (err) {}
+  }
+  xjCornerHoldTimer = setTimeout(function () {
+    if (!drag || !drag.active || xjCornerHoldZone !== zone) { xjResetCornerHold(); return }
+    xjResetCornerHold()
+    try { endDrag(e, false, true) } catch (err) {}
+    fetch('/xiaojiang/desktop-action.json', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'enter', handoff: true, side: zone }),
+    }).catch(function () {})
+  }, 500)
+}
 function onDocPointerMove(e) {
   if (!drag || !drag.active) return
   var dx = e.clientX - drag.startX
   var dy = e.clientY - drag.startY
   if (dx * dx + dy * dy >= CLICK_SQ) {
-    drag.moved = true
-    if (window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_START_DRAG__ === 'function' && !drag.nativeStarted) {
-      drag.nativeStarted = true
-      endDrag(e, false, true)
-      window.__XJ_DESKTOP_START_DRAG__()
-      return
+    if (!drag.moved && window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_SET_DRAGGING__ === 'function') {
+      window.__XJ_DESKTOP_SET_DRAGGING__(true)
     }
+    drag.moved = true
   }
   // Keep the pre-drag flip orientation while dragging (state.h/v stay as they
   // were); on release endDrag() recomputes the anchors and settle() flips the
@@ -23558,6 +23615,7 @@ function onDocPointerMove(e) {
   state.left = clamp(drag.origLeft + dx, 0, Math.max(0, drag.vp.w - drag.w))
   state.top = clampWidgetTop(drag.origTop + dy, Math.max(0, drag.vp.h - drag.h))
   express()
+  if (drag.moved) xjCheckCornerDesktopDrag(e, drag.vp)
 }
 function onDocPointerUp(e) {
   try { if (isXjHit(e)) { e.preventDefault(); e.stopPropagation() } } catch (err) {}
@@ -23781,6 +23839,10 @@ try { applyMenuBtnHideUI() } catch (err) {}
 function endDrag(e, clickAllowed, cancelled) {
   if (!drag || !drag.active) return
   drag.active = false
+  xjResetCornerHold()
+  if (window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_SET_DRAGGING__ === 'function') {
+    window.__XJ_DESKTOP_SET_DRAGGING__(false)
+  }
   document.removeEventListener('pointermove', onDocPointerMove, true)
   document.removeEventListener('pointerup', onDocPointerUp, true)
   document.removeEventListener('pointercancel', onDocPointerCancel, true)

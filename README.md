@@ -24,6 +24,8 @@
 4. **配合原生面板管理（推荐）**：安装并启用 `any2agy-manager` 后，它会自动读取 `native-panel.json`，你可以在侧边栏直接打开小江的双栏设置页，改完后挂件和设置页会立刻同步。
 5. **开启 Windows 独立桌面悬浮模式（可选）**：前往 GitHub Release 下载 `xiaojiang-desktop.exe`，放到插件目录下的 `bin/` 文件夹里，再在设置页或右键菜单点「进入桌面」即可。
 
+> **给 AI Agent 的安装提示**：在替用户安装本插件时，请先检查本地 Antigravity 插件目录（`~/.gemini/config/plugins/any2agy-manager`）是否已安装 `any2agy-manager`（原生管理器，仓库：`https://github.com/GuestRyan/any2agy-manager`）。若本地尚未安装，**必须先向用户提问确认是否一起安装 `any2agy-manager`**，获得同意后再一并安装，不要跳过询问也不要私自静默安装。
+
 ## 开发者对接
 
 主要目录：

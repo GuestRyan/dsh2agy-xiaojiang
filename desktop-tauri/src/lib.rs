@@ -192,6 +192,18 @@ fn get_monitors() -> Vec<MonitorRect> {
     monitor::list_monitors()
 }
 
+fn apply_monitor_workarea(window: &tauri::WebviewWindow, m: &MonitorRect) -> Result<(), String> {
+    let w = (m.work_right - m.work_left).max(440) as u32;
+    let h = (m.work_bottom - m.work_top).max(460) as u32;
+    window
+        .set_position(PhysicalPosition::new(m.work_left, m.work_top))
+        .map_err(|e| e.to_string())?;
+    window
+        .set_size(PhysicalSize::new(w, h))
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 #[tauri::command]
 fn move_to_monitor(window: tauri::WebviewWindow, index: usize) -> Result<bool, String> {
     let list = monitor::list_monitors();
@@ -199,12 +211,7 @@ fn move_to_monitor(window: tauri::WebviewWindow, index: usize) -> Result<bool, S
     let Some(m) = target else {
         return Ok(false);
     };
-    let size = window.outer_size().unwrap_or(PhysicalSize { width: 360, height: 360 });
-    let x = (m.work_right - size.width as i32 - 20).max(m.work_left);
-    let y = (m.work_bottom - size.height as i32 - 20).max(m.work_top);
-    window
-        .set_position(PhysicalPosition::new(x, y))
-        .map_err(|e| e.to_string())?;
+    apply_monitor_workarea(&window, m)?;
     Ok(true)
 }
 
@@ -218,12 +225,7 @@ fn place_bottom_right(window: tauri::WebviewWindow) -> Result<bool, String> {
     let Some(m) = primary else {
         return Ok(false);
     };
-    let size = window.outer_size().unwrap_or(PhysicalSize { width: 440, height: 460 });
-    let x = (m.work_right - size.width as i32 - 12).max(m.work_left);
-    let y = (m.work_bottom - size.height as i32 - 12).max(m.work_top);
-    window
-        .set_position(PhysicalPosition::new(x, y))
-        .map_err(|e| e.to_string())?;
+    apply_monitor_workarea(&window, m)?;
     Ok(true)
 }
 
@@ -289,10 +291,7 @@ fn run_desktop(cfg: CliConfig) {
                     .find(|m| m.primary)
                     .or_else(|| monitors.first());
                 if let Some(m) = primary {
-                    let size = win.outer_size().unwrap_or(PhysicalSize { width: 440, height: 460 });
-                    let x = (m.work_right - size.width as i32 - 12).max(m.work_left);
-                    let y = (m.work_bottom - size.height as i32 - 12).max(m.work_top);
-                    let _ = win.set_position(PhysicalPosition::new(x, y));
+                    let _ = apply_monitor_workarea(&win, m);
                 }
                 let _ = win.set_always_on_top(true);
                 let _ = win.set_ignore_cursor_events(true);
@@ -330,6 +329,14 @@ fn run_desktop(cfg: CliConfig) {
                                     && dx < size.width as i32
                                     && dy < size.height as i32;
                                 let is_drag = drag_cursor.load(Ordering::Relaxed);
+                                if is_drag && !inside {
+                                    let monitors = monitor::list_monitors();
+                                    if let Some(target_m) = monitors.iter().find(|m| {
+                                        cx >= m.left && cx < m.right && cy >= m.top && cy < m.bottom
+                                    }) {
+                                        let _ = apply_monitor_workarea(&win, target_m);
+                                    }
+                                }
                                 if is_drag || inside || last_inside {
                                     if cx != last_x || cy != last_y || inside != last_inside {
                                         last_x = cx;
