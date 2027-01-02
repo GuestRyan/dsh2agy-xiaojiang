@@ -101,13 +101,19 @@ test('桌面与律动配置路由、范围校验、脚本分发与 state-wait �
     const rstRes = JSON.parse((await host.invokeRoute({ method: 'POST', url: '/xiaojiang/desktop-action.json', body: JSON.stringify({ action: 'reset-pos' }) })).bodyText)
     assert.equal(rstRes.desktop.x, null)
 
-    // rhythm-config persistence + leadMs clamp [-100, +150]
+    // rhythm-config persistence + leadMs clamp [-100, +150] + tempoScale validation
     await putJson('/xiaojiang/rhythm-config.json', { audioBeat: true, typingHandsOnly: true, leadMs: 999 })
     const rc1 = await getJson('/xiaojiang/rhythm-config.json')
-    assert.deepEqual(rc1.rhythm, { audioBeat: true, typingHandsOnly: true, leadMs: 150 })
-    await putJson('/xiaojiang/rhythm-config.json', { leadMs: -500 })
+    assert.deepEqual(rc1.rhythm, { audioBeat: true, typingHandsOnly: true, leadMs: 150, tempoScale: 1 })
+    await putJson('/xiaojiang/rhythm-config.json', { leadMs: -500, tempoScale: 0.5 })
     const rc2 = await getJson('/xiaojiang/rhythm-config.json')
     assert.equal(rc2.rhythm.leadMs, -100)
+    assert.equal(rc2.rhythm.tempoScale, 0.5)
+    await putJson('/xiaojiang/rhythm-config.json', { tempoScale: 3.14 })
+    const rc3 = await getJson('/xiaojiang/rhythm-config.json')
+    assert.equal(rc3.rhythm.tempoScale, 1)
+    await putJson('/xiaojiang/rhythm-config.json', { tempoScale: 2 })
+    assert.equal((await getJson('/xiaojiang/rhythm-config.json')).rhythm.tempoScale, 2)
 
     // rhythm-frame validation + subscriber delivery
     const received = []
@@ -214,7 +220,7 @@ test('设置页新增桌面模式与律动控件、体积仍 < 64 KB，注入脚
   for (const id of [
     'agy-desktop-btn', 'agy-desktop-return-btn',
     'agy-rhythm-btn', 'agy-rhythm-status',
-    'agy-rhythm-hands-only', 'agy-rhythm-lead', 'agy-rhythm-lead-val',
+    'agy-rhythm-hands-only', 'agy-rhythm-scale', 'agy-rhythm-lead', 'agy-rhythm-lead-val',
   ]) {
     assert.ok(html.includes(`id="${id}"`), `missing new control: ${id}`)
   }
@@ -396,4 +402,48 @@ print(json.dumps(out))
     assert.ok(info.halo_light <= 160, `${fn} has light halo regression: halo_light=${info.halo_light}`)
     assert.ok(info.outer_light <= 130, `${fn} has outer light edge regression: outer_light=${info.outer_light}`)
   }
+})
+
+test('慢歌 72 BPM 节拍锁定不误翻倍，且 tempoScale 0.5x/2x 输出缩放生效', () => {
+  const sandbox = loadRhythmEngine()
+
+  const clock = sandbox.createXiaojiangTempo()
+  const beats1x = []
+  const out = sandbox.createXiaojiangBeatOutput(clock, { onBeat: (b) => beats1x.push(b) })
+
+  // 合成 72 BPM 慢歌（周期 833.33ms）：主拍低频鼓点 + 八分音符高频伴奏，验证不误锁 144 BPM
+  const periodMs = 60000 / 72
+  const stepMs = 1000 / 60
+  let lockedBpm = 0
+  let halfBpm = 0
+  let doubleBpm = 0
+  for (let i = 0; i < 660; i++) {
+    const t = i * stepMs
+    const phase = (t % periodMs) / periodMs
+    const eighthPhase = ((t + periodMs * 0.5) % periodMs) / periodMs
+    const kickEnv = Math.exp(-phase * 14)
+    const hatEnv = Math.exp(-eighthPhase * 18) * 0.45 + Math.exp(-phase * 16) * 0.55
+    const bins = new Float32Array(128)
+    for (let b = 0; b < 64; b++) {
+      let val = 0.04
+      if (b <= 7) val += kickEnv * 1.9
+      else if (b <= 20) val += kickEnv * 1.1 + hatEnv * 0.25
+      else val += hatEnv * 0.7
+      bins[b] = val
+      bins[b + 64] = val
+    }
+    clock.frame({ time: t, bins })
+    if (i > 420) {
+      const b1 = out(t, 0, t, 1)
+      if (b1 > 0) lockedBpm = b1
+    }
+  }
+  assert.ok(lockedBpm >= 68 && lockedBpm <= 76, `72 BPM 慢歌应锁定在 68~76 BPM，实际 ${lockedBpm.toFixed(2)}`)
+  assert.ok(beats1x.length >= 2, `慢歌锁定后应持续触发节拍，实际 ${beats1x.length}`)
+
+  const tLast = 659 * stepMs
+  halfBpm = out(tLast, 0, tLast, 0.5)
+  doubleBpm = out(tLast, 0, tLast, 2)
+  assert.ok(Math.abs(halfBpm - lockedBpm * 0.5) < 0.5, `0.5x 应输出约 ${(lockedBpm * 0.5).toFixed(1)} BPM，实际 ${halfBpm}`)
+  assert.ok(Math.abs(doubleBpm - lockedBpm * 2) < 0.5, `2x 应输出约 ${(lockedBpm * 2).toFixed(1)} BPM，实际 ${doubleBpm}`)
 })

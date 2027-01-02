@@ -4,11 +4,15 @@
   'use strict';
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+  const normalizeTempoScale = (v) => {
+    const n = Number(v);
+    return n === 0.5 || n === 2 ? n : 1;
+  };
 
   function createXiaojiangTempo() {
     const Score = (() => {
       function pace(period) {
-        return period > 60000 / 86 ? 0.5 : period <= 60000 / 172 ? 2 : 1;
+        return period > 60000 / 54 ? 0.5 : period <= 60000 / 176 ? 2 : 1;
       }
       function grid(b) {
         const multiple = pace(b.firstPeriod ?? b.period);
@@ -26,7 +30,7 @@
       const attacks = Array.from({ length: channels }, () => new Float32Array(N));
       const prevAttack = new Float32Array(channels), prevLevel = new Float32Array(channels);
       const dynamics = Array.from({ length: channels }, () => new Float32Array(N));
-      const prev = new Float32Array(channels), corr = new Float32Array(114);
+      const prev = new Float32Array(channels), corr = new Float32Array(144), lowCorr = new Float32Array(144);
       const buf = new Float32Array(N), accent = new Float32Array(N), fold = new Float32Array(24);
       let lastEvidence, witness;
       let n, at, next, lastCheck, current, checked, harmonicAt, harmonic;
@@ -68,9 +72,13 @@
         const max = Math.max(low / 6, mid / 24, high / 34);
         return b * len > a * a * (max > min * 1.45 ? 1.0002 : 1.0056);
       }
-      function sample(lag) {
+      function sampleFrom(arr, lag) {
         const i = Math.floor(lag), w = lag - i;
-        return (1 - w) * corr[i] + w * corr[i + 1];
+        if (i < 0 || i + 1 >= arr.length) return 0;
+        return (1 - w) * arr[i] + w * arr[i + 1];
+      }
+      function sample(lag) {
+        return sampleFrom(corr, lag);
       }
       function matches(p, seconds = 1.15) {
         const step = p / hop, len = Math.max(24, Math.round(seconds * 30));
@@ -109,8 +117,8 @@
       function estimate(period, zero) {
         const size = Math.min(296, n), start = n - size, last = next - hop;
         if (size < 112) return null;
-        corr.fill(0); accent.fill(0);
-        let weights = 0;
+        corr.fill(0); lowCorr.fill(0); accent.fill(0);
+        let weights = 0, lowWeights = 0;
         for (let j = 0; j < channels; j++) {
           const src = seq[j];
           let sum = 0;
@@ -128,19 +136,26 @@
             accent[i] += w * Math.max(0, x);
           }
           weights += w;
+          const isLow = j <= 1;
+          if (isLow) lowWeights += w;
           for (let k = 8; k < corr.length; k++) {
             let r = 0;
             for (let i = k; i < size; i++) r += buf[i] * buf[i - k];
-            corr[k] += w * r / energy * size / (size - k);
+            const contrib = w * r / energy * size / (size - k);
+            corr[k] += contrib;
+            if (isLow) lowCorr[k] += contrib;
           }
         }
         if (weights < 0.9) return null;
-        for (let k = 0; k < corr.length; k++) corr[k] /= weights;
+        for (let k = 0; k < corr.length; k++) {
+          corr[k] /= weights;
+          if (lowWeights > 0) lowCorr[k] /= lowWeights;
+        }
         let best = 0, p = 0, confidence = 0;
         const mature = size >= 200;
-        for (let bpm = 66; bpm <= 186; bpm++) {
+        for (let bpm = 54; bpm <= 186; bpm++) {
           const lag = 1800 / bpm;
-          if (size < lag * 6.1) continue;
+          if (size < lag * 5.2 || 4 * lag >= corr.length - 1) continue;
           const a = sample(lag), b = sample(2 * lag), c = sample(3 * lag), d = sample(4 * lag);
           const recurrence = a * 0.31 + b * 0.27 + c * 0.17 + d * 0.25;
           if (Math.min(a, b, c, d) < -0.078) continue;
@@ -148,8 +163,23 @@
             if (a < 0.035 || Math.max(b, d) < 0.085 || a + b + c < 0.13) continue;
           } else if (a < 0.07 || Math.max(b, d) < 0.10 || a + b + c < 0.19) continue;
           const close = period && Math.abs(lag * hop / period - 1) < 0.038;
-          const score = recurrence * (1 - 0.08 * Math.abs(Math.log2(bpm / 117))) * (close ? 1.28 : 1);
+          const score = recurrence * (1 - 0.035 * Math.abs(Math.log2(bpm / 117))) * (close ? 1.28 : 1);
           if (score > best) { best = score; p = lag; confidence = recurrence; }
+        }
+        if (p && lowWeights > 0.25) {
+          const bestBpm = 1800 / p;
+          const halfLag = 2 * p;
+          if (bestBpm >= 116 && bestBpm / 2 >= 54 && size >= halfLag * 5.2 && 4 * halfLag < corr.length - 1) {
+            const ha = sample(halfLag), hb = sample(2 * halfLag), hc = sample(3 * halfLag), hd = sample(4 * halfLag);
+            const halfRec = ha * 0.31 + hb * 0.27 + hc * 0.17 + hd * 0.25;
+            const low1 = sampleFrom(lowCorr, p);
+            const low2 = sampleFrom(lowCorr, halfLag);
+            const halfStrong = ha >= 0.08 && Math.min(ha, hb, hc, hd) >= -0.078 && halfRec >= confidence * 0.72 && halfRec >= 0.10;
+            if (halfStrong && ha > sample(p) * 1.15 && low2 > 0.16 && low2 > low1 * 1.55 + 0.10) {
+              p = halfLag;
+              confidence = Math.max(confidence, halfRec);
+            }
+          }
         }
         const follow = period && Math.abs(p * hop / period - 1) < 0.036;
         if (!p || confidence < (mature ? (follow ? 0.078 : 0.104) : (follow ? 0.122 : 0.20))) return null;
@@ -1170,41 +1200,45 @@
   }
 
   function createXiaojiangBeatOutput(clock, opts = {}) {
-    let gridId = null, last = -Infinity, locked = false;
-    return function update(now, lead = 0, frameTime = now) {
+    let gridId = null, last = -Infinity, locked = false, lastScale = 1;
+    return function update(now, lead = 0, frameTime = now, tempoScale = 1) {
       const grid = clock.read(now);
       if (!grid) {
         locked = false;
         return 0;
       }
+      const scale = normalizeTempoScale(tempoScale);
       if (grid.accent && !locked) {
         locked = true;
         if (typeof opts.onLock === 'function') opts.onLock();
       }
-      if (gridId !== grid.gridId) {
+      if (gridId !== grid.gridId || lastScale !== scale) {
         gridId = grid.gridId;
+        lastScale = scale;
         last = -Infinity;
       }
+      const effPeriod = grid.period / scale;
+      const effBpm = grid.bpm * scale;
       const pickup = 0.13;
       const safeLead = clamp(Number(lead) || 0, -100, 150);
-      const position = grid.position + safeLead / grid.period;
+      const position = grid.position * scale + safeLead / effPeriod;
       const beat = Math.floor(position + pickup);
       if (beat > last) {
         last = beat;
-        const until = (beat - position) * grid.period;
+        const until = (beat - position) * effPeriod;
         if (until > 0 && typeof opts.onBeat === 'function') {
           opts.onBeat({
-            bpm: grid.bpm,
+            bpm: effBpm,
             rawBpm: grid.rawBpm,
             beat,
             duration: until,
-            span: pickup * grid.period,
+            span: pickup * effPeriod,
             frameTime,
             strength: clock.accents[beat & 3] * grid.strength,
           });
         }
       }
-      return grid.rawBpm;
+      return effBpm;
     };
   }
 
@@ -1214,6 +1248,7 @@
     let running = false;
     let announced = 0;
     let leadMs = clamp(Number(opts.leadMs) || 0, -100, 150);
+    let tempoScale = normalizeTempoScale(opts.tempoScale);
     let rafId = 0;
     let lastFrameTime = -Infinity;
     let lastHostTime = 0;
@@ -1233,7 +1268,7 @@
       if (!running) return;
       rafId = requestAnimationFrame(tick);
       if (!Number.isFinite(lastFrameTime)) return;
-      const bpm = update(nowClock(), leadMs, frameTime);
+      const bpm = update(nowClock(), leadMs, frameTime, tempoScale);
       if (Math.round(bpm) !== Math.round(announced)) {
         status('active', bpm);
       }
@@ -1250,6 +1285,10 @@
 
     function setLeadMs(next) {
       leadMs = clamp(Number(next) || 0, -100, 150);
+    }
+
+    function setTempoScale(next) {
+      tempoScale = normalizeTempoScale(next);
     }
 
     function start() {
@@ -1278,8 +1317,9 @@
       stop,
       pushFrame,
       setLeadMs,
+      setTempoScale,
       reset: () => clock.reset(),
-      state: () => ({ running, bpm: announced, leadMs }),
+      state: () => ({ running, bpm: announced, leadMs, tempoScale }),
     };
   }
 
@@ -1288,8 +1328,10 @@
       audioBeat: false,
       typingHandsOnly: false,
       leadMs: 0,
+      tempoScale: 1,
       ...(opts.initial || {}),
     };
+    settings.tempoScale = normalizeTempoScale(settings.tempoScale);
     let releaseTimer = 0;
     let period = 0;
     let lastStatus = { state: 'stopped', bpm: 0, error: '' };
@@ -1311,6 +1353,7 @@
 
     const stream = createXiaojiangStreamBeat({
       leadMs: settings.leadMs,
+      tempoScale: settings.tempoScale,
       onLock() {
         if (typeof opts.onLock === 'function') opts.onLock();
       },
@@ -1337,8 +1380,10 @@
         audioBeat: typeof next.audioBeat === 'boolean' ? next.audioBeat : settings.audioBeat,
         typingHandsOnly: typeof next.typingHandsOnly === 'boolean' ? next.typingHandsOnly : settings.typingHandsOnly,
         leadMs: next.leadMs !== undefined ? clamp(Number(next.leadMs) || 0, -100, 150) : settings.leadMs,
+        tempoScale: next.tempoScale !== undefined ? normalizeTempoScale(next.tempoScale) : settings.tempoScale,
       };
       stream.setLeadMs(settings.leadMs);
+      stream.setTempoScale(settings.tempoScale);
       syncFlags();
       if (settings.audioBeat && !prevAudio) stream.start();
       else if (!settings.audioBeat && prevAudio) {

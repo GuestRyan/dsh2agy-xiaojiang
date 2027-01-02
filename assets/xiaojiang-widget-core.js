@@ -25516,7 +25516,7 @@ function xjEnsureRhythmController() {
   if (xjRhythmCtrl) return xjRhythmCtrl
   if (typeof window.createXiaojiangRhythmController !== 'function') return null
   xjRhythmCtrl = window.createXiaojiangRhythmController({
-    initial: window.__xjRhythmCfg || { audioBeat: false, typingHandsOnly: false, leadMs: 0 },
+    initial: window.__xjRhythmCfg || { audioBeat: false, typingHandsOnly: false, leadMs: 0, tempoScale: 1 },
     onPress: function (beat) { return window.__xiaojiangRhythmPress(beat) },
     onRelease: function (cancel) { return window.__xiaojiangRhythmRelease(cancel) },
     onStatus: function (info) {
@@ -25592,10 +25592,12 @@ window.__xiaojiangRhythmRelease = function (cancel) {
 window.__xiaojiangApplyRhythmConfig = function (cfg) {
   try {
     if (!cfg || typeof cfg !== 'object') return false
+    var rawScale = Number(cfg.tempoScale)
     var next = {
       audioBeat: Boolean(cfg.audioBeat === true),
       typingHandsOnly: Boolean(cfg.typingHandsOnly === true),
       leadMs: Math.max(-100, Math.min(150, Math.round(Number(cfg.leadMs) || 0))),
+      tempoScale: rawScale === 0.5 || rawScale === 2 ? rawScale : 1,
     }
     window.__xjRhythmCfg = next
     var ctrl = next.audioBeat ? xjEnsureRhythmController() : xjRhythmCtrl
