@@ -229,6 +229,30 @@ fn place_bottom_right(window: tauri::WebviewWindow) -> Result<bool, String> {
     Ok(true)
 }
 
+#[derive(Serialize)]
+struct LogicalAnchor {
+    x: f64,
+    y: f64,
+}
+
+#[tauri::command]
+fn get_host_anchor(window: tauri::WebviewWindow) -> Option<LogicalAnchor> {
+    let raw = monitor::find_host_anchor()?;
+    let pos = window.outer_position().ok()?;
+    let size = window.outer_size().ok()?;
+    let scale = window.scale_factor().ok().unwrap_or(1.0);
+    let safe_scale = if scale > 0.1 { scale } else { 1.0 };
+    let dx = raw.x - pos.x;
+    let dy = raw.y - pos.y;
+    if dx < 0 || dy < 0 || dx > size.width as i32 || dy > size.height as i32 {
+        return None;
+    }
+    Some(LogicalAnchor {
+        x: (dx as f64) / safe_scale,
+        y: (dy as f64) / safe_scale,
+    })
+}
+
 #[tauri::command]
 fn request_exit(app: tauri::AppHandle, state: State<'_, DesktopState>) {
     state.stop.store(true, Ordering::Relaxed);
@@ -279,6 +303,7 @@ fn run_desktop(cfg: CliConfig) {
             get_monitors,
             move_to_monitor,
             place_bottom_right,
+            get_host_anchor,
             request_exit,
         ])
         .setup(move |app| {
@@ -334,7 +359,25 @@ fn run_desktop(cfg: CliConfig) {
                                     if let Some(target_m) = monitors.iter().find(|m| {
                                         cx >= m.left && cx < m.right && cy >= m.top && cy < m.bottom
                                     }) {
-                                        let _ = apply_monitor_workarea(&win, target_m);
+                                        if apply_monitor_workarea(&win, target_m).is_ok() {
+                                            let new_scale = win.scale_factor().ok().unwrap_or(scale);
+                                            let safe_new_scale = if new_scale > 0.1 { new_scale } else { 1.0 };
+                                            let nx = ((cx - target_m.work_left) as f64) / safe_new_scale;
+                                            let ny = ((cy - target_m.work_top) as f64) / safe_new_scale;
+                                            let _ = h_cursor.emit(
+                                                "xj-monitor-crossed",
+                                                CursorPayload {
+                                                    x: nx,
+                                                    y: ny,
+                                                    inside: true,
+                                                },
+                                            );
+                                            last_x = cx;
+                                            last_y = cy;
+                                            last_inside = true;
+                                            thread::sleep(Duration::from_millis(16));
+                                            continue;
+                                        }
                                     }
                                 }
                                 if is_drag || inside || last_inside {

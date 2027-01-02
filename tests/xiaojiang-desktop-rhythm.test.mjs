@@ -88,7 +88,9 @@ test('桌面与律动配置路由、范围校验、脚本分发与 state-wait �
     assert.equal(dc0.desktop.x, null)
     await putJson('/xiaojiang/desktop-config.json', { x: 123.6, y: 456.2, scaleFactor: 1.5 })
     const dc1 = await getJson('/xiaojiang/desktop-config.json')
-    assert.deepEqual(dc1.desktop, { x: 124, y: 456, scaleFactor: 1.5 })
+    assert.deepEqual(dc1.desktop, { x: 124, y: 456, scaleFactor: 1.5, guideSeen: false })
+    await putJson('/xiaojiang/desktop-config.json', { guideSeen: true })
+    assert.equal((await getJson('/xiaojiang/desktop-config.json')).desktop.guideSeen, true)
 
     // desktop-action enter / return / reset-pos
     const enterRes = JSON.parse((await host.invokeRoute({ method: 'POST', url: '/xiaojiang/desktop-action.json', body: JSON.stringify({ action: 'enter' }) })).bodyText)

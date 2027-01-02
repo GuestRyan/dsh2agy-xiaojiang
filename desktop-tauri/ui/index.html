@@ -20,10 +20,122 @@
     inset: 0;
     pointer-events: none;
   }
+  #xj-return-dot {
+    position: fixed;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    border: 2px solid rgba(96, 165, 250, 0.72);
+    background: rgba(14, 18, 27, 0.72);
+    box-shadow: 0 0 0 6px rgba(96, 165, 250, 0.16), 0 6px 20px rgba(0, 0, 0, 0.38);
+    pointer-events: none;
+    z-index: 2147483644;
+    transition: transform 180ms cubic-bezier(.23,1,.32,1), border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #xj-return-dot::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #60a5fa;
+  }
+  #xj-return-dot.near {
+    transform: scale(1.24);
+    border-color: #93c5fd;
+    background: rgba(37, 99, 235, 0.85);
+    box-shadow: 0 0 0 12px rgba(96, 165, 250, 0.28), 0 0 24px rgba(59, 130, 246, 0.65);
+  }
+  #xj-return-hint {
+    position: fixed;
+    z-index: 2147483645;
+    pointer-events: none;
+    background: rgba(14, 18, 27, 0.92);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+    border-radius: 10px;
+    font: 550 12.5px/18px "Google Sans Flex", "Noto Sans SC", system-ui, sans-serif;
+    padding: 8px 14px;
+    overflow: hidden;
+    transform: translate(-50%, -100%);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  #xj-return-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: #60a5fa;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  #xj-desktop-guide {
+    position: fixed;
+    right: 28px;
+    bottom: 276px;
+    width: 284px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(14, 18, 27, 0.92);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    color: #e6edf3;
+    font-family: "Google Sans Flex", "Noto Sans SC", system-ui, sans-serif;
+    z-index: 2147483640;
+    pointer-events: auto;
+  }
+  #xj-desktop-guide h4 {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #f8fafc;
+  }
+  #xj-desktop-guide ul {
+    margin: 0 0 12px;
+    padding: 0 0 0 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #cbd5e1;
+  }
+  #xj-desktop-guide li {
+    margin-bottom: 4px;
+  }
+  #xj-desktop-guide button {
+    width: 100%;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid rgba(59, 130, 246, 0.85);
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #ffffff;
+    font: 550 12px/1 "Google Sans Flex", "Noto Sans SC", system-ui, sans-serif;
+    cursor: pointer;
+    transition: transform 160ms cubic-bezier(.23,1,.32,1), filter 160ms ease;
+  }
+  #xj-desktop-guide button:hover { filter: brightness(1.08); }
+  #xj-desktop-guide button:active { transform: scale(0.96); }
 </style>
 </head>
 <body>
 <div id="xj-desktop-stage" class="xj-desktop-fallback"></div>
+<div id="xj-return-dot" hidden></div>
+<div id="xj-return-hint" hidden>保持 0.5 秒回到 Antigravity 窗口<div id="xj-return-bar"></div></div>
+<div id="xj-desktop-guide" hidden>
+  <h4>已进入独立桌面模式</h4>
+  <ul>
+    <li><b>自由拖动</b>：按住小江拖到桌面任意位置，拖过屏幕边缘自动切屏。</li>
+    <li><b>拖回窗口</b>：拖动时靠近 Antigravity 底部蓝色圆点停留 0.5 秒即可回家。</li>
+    <li><b>随时切换</b>：右键小江可调大小、透明度或一键回到窗口。</li>
+  </ul>
+  <button id="xj-desktop-guide-ok" type="button">知道了</button>
+</div>
 <script>
 (function () {
   'use strict';
@@ -166,9 +278,125 @@
     window.__XJ_DESKTOP_MODE__ = true;
     window.__XJ_MOUNT_ANYWHERE__ = true;
     window.__XJ_DESKTOP_INVOKE__ = invoke;
+    const returnDot = document.getElementById('xj-return-dot');
+    const returnHint = document.getElementById('xj-return-hint');
+    const returnBar = document.getElementById('xj-return-bar');
+    const guideEl = document.getElementById('xj-desktop-guide');
+    const guideOkBtn = document.getElementById('xj-desktop-guide-ok');
+    let hostAnchor = null;
+    let lastAnchorAt = 0;
+    let returnNear = false;
+    let returnHoldTimer = 0;
+    let returningHome = false;
+
+    function clearReturnHold() {
+      returnNear = false;
+      if (returnHoldTimer) { clearTimeout(returnHoldTimer); returnHoldTimer = 0; }
+      if (returnHint) returnHint.hidden = true;
+      if (returnDot) returnDot.classList.remove('near');
+    }
+
+    async function triggerReturnHome() {
+      if (returningHome) return;
+      returningHome = true;
+      clearReturnHold();
+      if (returnDot) returnDot.hidden = true;
+      if (guideEl) guideEl.hidden = true;
+      const rootEl = document.querySelector('.xj-root');
+      if (rootEl) {
+        rootEl.style.transition = 'opacity 160ms ease';
+        rootEl.style.opacity = '0';
+      }
+      try {
+        await fetch('/xiaojiang/desktop-action.json', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'return' }),
+        });
+      } catch {}
+      setTimeout(() => { invoke('request_exit').catch(() => {}); }, 170);
+    }
+
+    async function refreshHostAnchor(force) {
+      const now = Date.now();
+      if (!force && now - lastAnchorAt < 180) return;
+      lastAnchorAt = now;
+      try {
+        hostAnchor = await invoke('get_host_anchor');
+      } catch {
+        hostAnchor = null;
+      }
+    }
+
     window.__XJ_DESKTOP_SET_DRAGGING__ = function (on) {
       try { invoke('set_dragging', { dragging: Boolean(on) }).catch(() => {}); } catch {}
+      if (on) {
+        refreshHostAnchor(true);
+      } else {
+        clearReturnHold();
+        if (returnDot) returnDot.hidden = true;
+      }
     };
+
+    window.__XJ_DESKTOP_DRAG_MOVE__ = function (rect) {
+      if (returningHome || !rect) return;
+      refreshHostAnchor(false);
+      if (!hostAnchor || typeof hostAnchor.x !== 'number' || typeof hostAnchor.y !== 'number') {
+        clearReturnHold();
+        if (returnDot) returnDot.hidden = true;
+        return;
+      }
+      const ax = hostAnchor.x;
+      const ay = hostAnchor.y;
+      if (returnDot) {
+        returnDot.style.left = ax + 'px';
+        returnDot.style.top = ay + 'px';
+        returnDot.hidden = false;
+      }
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.bottom;
+      const inside = Math.hypot(cx - ax, cy - ay) <= 90;
+      if (inside === returnNear) return;
+      clearReturnHold();
+      returnNear = inside;
+      if (returnDot) returnDot.classList.toggle('near', inside);
+      if (inside) {
+        if (returnHint) {
+          returnHint.style.left = Math.max(120, Math.min(window.innerWidth - 120, ax)) + 'px';
+          returnHint.style.top = Math.max(54, ay - 24) + 'px';
+          returnHint.hidden = false;
+          try {
+            if (returnBar && returnBar.animate) {
+              returnBar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 500, fill: 'forwards' });
+            }
+          } catch {}
+        }
+        returnHoldTimer = setTimeout(() => {
+          if (returnNear && !returningHome) triggerReturnHome();
+        }, 500);
+      }
+    };
+
+    window.__XJ_DESKTOP_DRAG_END__ = function () {
+      clearReturnHold();
+      if (returnDot) returnDot.hidden = true;
+    };
+
+    function dismissGuide() {
+      if (guideEl) guideEl.hidden = true;
+      try { localStorage.setItem('xj_desktop_guide_seen_v1', '1'); } catch {}
+      fetch('/xiaojiang/desktop-config.json', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ guideSeen: true }),
+      }).catch(() => {});
+    }
+    if (guideOkBtn) {
+      guideOkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dismissGuide();
+      });
+    }
 
     const initialRes = await fetch('/xiaojiang/state-wait.json?since=0&timeoutMs=100', { cache: 'no-store' });
     const initialSnap = initialRes.ok ? await initialRes.json() : null;
@@ -183,6 +411,22 @@
     await loadScriptFromHost('/xiaojiang/widget-core.js');
 
     if (initialSnap) await applyDesktopSnapshot(initialSnap);
+
+    try {
+      const seenLocal = localStorage.getItem('xj_desktop_guide_seen_v1') === '1';
+      const seenDisk = Boolean(initialSnap && initialSnap.desktop && initialSnap.desktop.guideSeen === true);
+      if (!seenLocal && !seenDisk && guideEl) {
+        guideEl.hidden = false;
+      }
+    } catch {}
+
+    await listen('xj-monitor-crossed', (ev) => {
+      const p = ev && ev.payload;
+      if (p && typeof window.__xiaojiangDesktopCrossMonitor === 'function') {
+        try { window.__xiaojiangDesktopCrossMonitor(p.x, p.y); } catch {}
+      }
+      refreshHostAnchor(true);
+    });
 
     await listen('xj-cursor', (ev) => {
       const p = ev && ev.payload;

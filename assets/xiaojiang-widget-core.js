@@ -23599,6 +23599,24 @@ function xjCheckCornerDesktopDrag(e, vp) {
     }).catch(function () {})
   }, 500)
 }
+window.__xiaojiangDesktopCrossMonitor = function (nx, ny) {
+  try {
+    if (!drag || !drag.active || !isFinite(Number(nx)) || !isFinite(Number(ny))) return
+    var gripX = drag.startX - drag.origLeft
+    var gripY = drag.startY - drag.origTop
+    var vp = viewport()
+    drag.vp = vp
+    var r = root.getBoundingClientRect()
+    if (r && r.width > 0) { drag.w = r.width; drag.h = r.height }
+    state.left = clamp(Number(nx) - gripX, 0, Math.max(0, vp.w - drag.w))
+    state.top = clampWidgetTop(Number(ny) - gripY, Math.max(0, vp.h - drag.h))
+    drag.startX = Number(nx)
+    drag.startY = Number(ny)
+    drag.origLeft = state.left
+    drag.origTop = state.top
+    express()
+  } catch (err) {}
+}
 function onDocPointerMove(e) {
   if (!drag || !drag.active) return
   var dx = e.clientX - drag.startX
@@ -23615,7 +23633,13 @@ function onDocPointerMove(e) {
   state.left = clamp(drag.origLeft + dx, 0, Math.max(0, drag.vp.w - drag.w))
   state.top = clampWidgetTop(drag.origTop + dy, Math.max(0, drag.vp.h - drag.h))
   express()
-  if (drag.moved) xjCheckCornerDesktopDrag(e, drag.vp)
+  if (drag.moved) {
+    if (window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_DRAG_MOVE__ === 'function') {
+      try { window.__XJ_DESKTOP_DRAG_MOVE__(root.getBoundingClientRect()) } catch (err) {}
+    } else {
+      xjCheckCornerDesktopDrag(e, drag.vp)
+    }
+  }
 }
 function onDocPointerUp(e) {
   try { if (isXjHit(e)) { e.preventDefault(); e.stopPropagation() } } catch (err) {}
@@ -23842,6 +23866,9 @@ function endDrag(e, clickAllowed, cancelled) {
   xjResetCornerHold()
   if (window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_SET_DRAGGING__ === 'function') {
     window.__XJ_DESKTOP_SET_DRAGGING__(false)
+  }
+  if (window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_DRAG_END__ === 'function') {
+    try { window.__XJ_DESKTOP_DRAG_END__() } catch (err) {}
   }
   document.removeEventListener('pointermove', onDocPointerMove, true)
   document.removeEventListener('pointerup', onDocPointerUp, true)
@@ -25452,7 +25479,7 @@ window.__xiaojiangDesktopHit = function (x, y) {
       (typeof catFrontImg !== 'undefined' && el === catFrontImg) ||
       (el.classList && (el.classList.contains('xj-img') || el.classList.contains('xj-cat-overlay'))))
     if (isSpriteEl) return Boolean(isXjHit({ clientX: x, clientY: y }))
-    return Boolean(el.closest('.xj-root, .xj-menu, .xj-dialog, .xj-audiolist, .xj-rolelist, .xj-custmenu, [role="dialog"]'))
+    return Boolean(el.closest('.xj-root, .xj-menu, .xj-dialog, .xj-audiolist, .xj-rolelist, .xj-custmenu, #xj-desktop-guide, [role="dialog"]'))
   } catch (err) { return false }
 }
 window.__xjDisposeHooks = window.__xjDisposeHooks || []
