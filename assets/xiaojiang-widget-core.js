@@ -574,7 +574,7 @@ var css = [
   '.xj-root.xj-cursor-grabbing .xj-img,.xj-root.xj-cat-riding.xj-cursor-grabbing .xj-cat-overlay{pointer-events:auto;cursor:grabbing}',
   // 拖动期间握点相对挂件固定，让整个盒接过指针以保持 grabbing（类由按下时加、endDrag 摘）
   '.xj-root.xj-dragging .xj-body{pointer-events:auto;cursor:grabbing}',
-  '.xj-pop{position:absolute;left:0;top:0;width:100%;aspect-ratio:1026/700;pointer-events:none;z-index:6;--xj-u:calc(var(--xj-base) / 1026)}',
+  '.xj-pop{position:absolute;left:0;top:-6%;width:78%;aspect-ratio:1026/700;pointer-events:none;z-index:6;--xj-u:calc(var(--xj-base) * 0.78 / 1026)}',
   '.xj-shapewrap{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}',
   // 纵深防御：泡泡容器必须透明，形状由内部 SVG 绘制；用 !important 压掉外部
   // 插件“类名子串匹配”选择器（如 aqua 的 [class*=bubble]）注入的玻璃/边框样式
@@ -23546,11 +23546,39 @@ function onDocPointerDown(e) {
 var xjLongPressRevealTimer = 0
 var xjLongPressTimer = 0
 var xjLongPressAnim = null
+var xjLongPressFadeAnim = null
+var xjLongPressBlurAnim = null
+var xjLongPressOverlayEl = null
+var xjLongPressBarFillEl = null
+function xjEnsureLongPressOverlay() {
+  if (xjLongPressOverlayEl) return xjLongPressOverlayEl
+  try {
+    var wrap = document.createElement('div')
+    wrap.id = 'xj-longpress-overlay'
+    wrap.style.cssText = 'position:fixed;z-index:2147483646;pointer-events:none;border-radius:18px;background:rgba(14,18,27,.56);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(96,165,250,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 28px rgba(0,0,0,.38);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;box-sizing:border-box;opacity:0'
+    var label = document.createElement('div')
+    label.style.cssText = 'color:#f8fafc;font:600 12px/1.2 "Google Sans Flex","Noto Sans SC",system-ui,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.5);white-space:nowrap'
+    label.textContent = '继续按住进入桌面'
+    var track = document.createElement('div')
+    track.style.cssText = 'width:76%;max-width:136px;height:5px;border-radius:999px;background:rgba(255,255,255,.20);overflow:hidden'
+    var fill = document.createElement('div')
+    fill.style.cssText = 'width:100%;height:100%;border-radius:999px;background:linear-gradient(90deg,#60a5fa,#93c5fd);transform-origin:left;transform:scaleX(0)'
+    track.appendChild(fill)
+    wrap.appendChild(label)
+    wrap.appendChild(track)
+    document.body.appendChild(wrap)
+    xjLongPressOverlayEl = wrap
+    xjLongPressBarFillEl = fill
+  } catch (err) {}
+  return xjLongPressOverlayEl
+}
 function xjCancelDesktopLongPress() {
   if (xjLongPressRevealTimer) { clearTimeout(xjLongPressRevealTimer); xjLongPressRevealTimer = 0 }
   if (xjLongPressTimer) { clearTimeout(xjLongPressTimer); xjLongPressTimer = 0 }
   if (xjLongPressAnim) { try { xjLongPressAnim.cancel() } catch (err) {} xjLongPressAnim = null }
-  if (!xjCornerHoldZone && xjCornerHintEl) xjCornerHintEl.style.display = 'none'
+  if (xjLongPressFadeAnim) { try { xjLongPressFadeAnim.cancel() } catch (err) {} xjLongPressFadeAnim = null }
+  if (xjLongPressBlurAnim) { try { xjLongPressBlurAnim.cancel() } catch (err) {} xjLongPressBlurAnim = null }
+  if (xjLongPressOverlayEl) xjLongPressOverlayEl.style.display = 'none'
 }
 function xjStartDesktopLongPress(e, rect, vp) {
   xjCancelDesktopLongPress()
@@ -23558,20 +23586,43 @@ function xjStartDesktopLongPress(e, rect, vp) {
   xjLongPressRevealTimer = setTimeout(function () {
     xjLongPressRevealTimer = 0
     if (!drag || !drag.active || drag.moved || window.__XJ_DESKTOP_MODE__) return
-    var el = xjEnsureCornerHint()
-    if (el) {
-      el.firstChild && (el.firstChild.nodeValue = '继续按住进入桌面')
-      var cx = rect.left + rect.width / 2
-      el.style.left = Math.max(90, Math.min(vp.w - 90, cx)) + 'px'
-      el.style.top = Math.max(52, rect.top - 10) + 'px'
-      el.style.display = 'block'
+    var ov = xjEnsureLongPressOverlay()
+    var targetRect = rect
+    try {
+      if (typeof img !== 'undefined' && img && img.getBoundingClientRect) {
+        var ir = img.getBoundingClientRect()
+        if (ir && ir.width > 30 && ir.height > 30) targetRect = ir
+      }
+    } catch (err) {}
+    if (ov) {
+      ov.style.left = Math.round(targetRect.left) + 'px'
+      ov.style.top = Math.round(targetRect.top) + 'px'
+      ov.style.width = Math.round(targetRect.width) + 'px'
+      ov.style.height = Math.round(targetRect.height) + 'px'
+      ov.style.display = 'flex'
       try {
-        if (xjCornerBarEl && xjCornerBarEl.animate) {
-          xjLongPressAnim = xjCornerBarEl.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 380, fill: 'forwards' })
+        if (ov.animate) {
+          xjLongPressFadeAnim = ov.animate(
+            [{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, transform: 'scale(1)' }],
+            { duration: 140, easing: 'linear', fill: 'forwards' }
+          )
+        }
+        if (xjLongPressBarFillEl && xjLongPressBarFillEl.animate) {
+          xjLongPressAnim = xjLongPressBarFillEl.animate(
+            [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+            { duration: 400, easing: 'linear', fill: 'forwards' }
+          )
+        }
+        var bodyEl = root && root.querySelector ? root.querySelector('.xj-body') : null
+        if (bodyEl && bodyEl.animate) {
+          xjLongPressBlurAnim = bodyEl.animate(
+            [{ filter: 'blur(0px)', opacity: 1 }, { filter: 'blur(6px)', opacity: 0.42 }],
+            { duration: 400, easing: 'linear', fill: 'forwards' }
+          )
         }
       } catch (err) {}
     }
-  }, 120)
+  }, 100)
   xjLongPressTimer = setTimeout(function () {
     xjLongPressTimer = 0
     if (!drag || !drag.active || drag.moved || window.__XJ_DESKTOP_MODE__) { xjCancelDesktopLongPress(); return }

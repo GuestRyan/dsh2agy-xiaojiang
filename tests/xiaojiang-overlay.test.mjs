@@ -58,7 +58,7 @@ test('完整挂件引擎保留菜单/泡泡/发夹锚点/5帧表情/穿透/回�
   assert.ok(script.includes('.xj-cat-back{z-index:0}'))
   assert.ok(script.includes('.xj-cat-front{z-index:2}'))
   assert.ok(script.includes('z-index:1'))
-  assert.ok(script.includes('z-index:6;--xj-u:calc(var(--xj-base) / 1026)'))
+  assert.ok(script.includes('z-index:6;--xj-u:calc(var(--xj-base) * 0.78 / 1026)'))
   assert.ok(script.includes('.xj-root.xj-cat-riding .xj-pop{top:calc(var(--xj-base) * -0.50) !important;left:calc(var(--xj-base) * -0.06) !important}'))
   assert.ok(script.includes('.xj-root.xj-role-cat .xj-pop{top:calc(var(--xj-base) * -0.50) !important;left:calc(var(--xj-base) * -0.06) !important}'))
   assert.ok(script.includes('.xj-root.xj-cat-riding .xj-cat-overlay{opacity:1;pointer-events:auto}'))

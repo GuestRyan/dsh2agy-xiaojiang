@@ -330,8 +330,12 @@ test('拖回 Antigravity 锚点：按进程名 antigravity.exe 识别宿主窗�
 
   const coreSrc = fs.readFileSync(path.join(ROOT, 'assets', 'xiaojiang-widget-core.js'), 'utf8')
   assert.ok(coreSrc.includes('function xjStartDesktopLongPress('), 'widget-core must support in-place 0.5s long-press to enter desktop mode')
+  assert.ok(coreSrc.includes('xj-longpress-overlay'), 'long-press progress must overlay widget body directly')
+  assert.ok(coreSrc.includes("blur(6px)"), 'long-press must apply linear blur animation on widget body')
+  assert.ok(coreSrc.includes("easing: 'linear'"), 'long-press entrance, blur and progress bar must use linear easing')
   assert.ok(coreSrc.includes("trigger: 'longpress'"), 'long-press must dispatch desktop-action enter with trigger longpress')
   assert.ok(coreSrc.includes('xjCancelDesktopLongPress()'), 'dragging or releasing early must cancel desktop long-press timer')
+  assert.ok(coreSrc.includes('width:78%;aspect-ratio:1026/700'), 'thought bubble .xj-pop must be scaled down to avoid covering sprite body')
 })
 
 test('打字动画 4 帧透明背景一致性校验（无白毛半透明杂边、四角全透明、尺寸一致）', () => {
