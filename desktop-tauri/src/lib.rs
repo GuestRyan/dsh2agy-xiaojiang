@@ -249,6 +249,8 @@ fn place_bottom_right(window: tauri::WebviewWindow) -> Result<bool, String> {
 struct LogicalAnchor {
     x: f64,
     y: f64,
+    width: f64,
+    height: f64,
 }
 
 #[tauri::command]
@@ -265,14 +267,20 @@ fn get_host_anchor(window: tauri::WebviewWindow) -> Option<LogicalAnchor> {
         .map(|m| m.scale_factor)
         .unwrap_or_else(|| window.scale_factor().ok().unwrap_or(1.0));
     let safe_scale = if mon_scale > 0.1 { mon_scale } else { 1.0 };
-    let dx = raw.x - pos.x;
-    let dy = raw.y - pos.y;
-    if dx < 0 || dy < 0 || dx > size.width as i32 || dy > size.height as i32 {
+    let win_right = pos.x + size.width as i32;
+    let win_bottom = pos.y + size.height as i32;
+    let ix1 = raw.x.max(pos.x);
+    let iy1 = raw.y.max(pos.y);
+    let ix2 = (raw.x + raw.width).min(win_right);
+    let iy2 = (raw.y + raw.height).min(win_bottom);
+    if ix2 - ix1 < 40 || iy2 - iy1 < 40 {
         return None;
     }
     Some(LogicalAnchor {
-        x: (dx as f64) / safe_scale,
-        y: (dy as f64) / safe_scale,
+        x: ((ix1 - pos.x) as f64) / safe_scale,
+        y: ((iy1 - pos.y) as f64) / safe_scale,
+        width: ((ix2 - ix1) as f64) / safe_scale,
+        height: ((iy2 - iy1) as f64) / safe_scale,
     })
 }
 

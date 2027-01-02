@@ -19,6 +19,8 @@ pub struct MonitorRect {
 pub struct HostAnchor {
     pub x: i32,
     pub y: i32,
+    pub width: i32,
+    pub height: i32,
 }
 
 #[cfg(windows)]
@@ -164,9 +166,21 @@ mod imp {
                 let state = &mut *(data.0 as *mut AnchorSearch);
                 if area > state.best_area {
                     state.best_area = area;
-                    let ax = r.left + ((r.right - r.left) / 2);
-                    let ay = (r.bottom - 116).max(r.top + 80);
-                    state.anchor = Some(HostAnchor { x: ax, y: ay });
+                    let win_w = r.right - r.left;
+                    let win_h = r.bottom - r.top;
+                    let pad_x = ((win_w as f64) * 0.035).round() as i32;
+                    let pad_x = pad_x.clamp(16, 48);
+                    let zw = (win_w - pad_x * 2).max(240);
+                    let zh = ((win_h as f64) * 0.38).round() as i32;
+                    let zh = zh.clamp(220, (win_h / 2).max(220));
+                    let zx = r.left + pad_x;
+                    let zy = (r.bottom - zh - 10).max(r.top + 80);
+                    state.anchor = Some(HostAnchor {
+                        x: zx,
+                        y: zy,
+                        width: zw,
+                        height: zh,
+                    });
                 }
             }
         }

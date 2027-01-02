@@ -324,7 +324,8 @@ test('拖回 Antigravity 锚点：按进程名 antigravity.exe 识别宿主窗�
   assert.ok(libSrc.includes('mon_scale'), 'get_host_anchor must project using current monitor scale_factor')
 
   const uiSrc = fs.readFileSync(path.join(ROOT, 'desktop-tauri', 'ui', 'index.html'), 'utf8')
-  assert.ok(uiSrc.includes('function renderReturnDot()'), 'index.html must render return dot immediately after anchor resolves')
+  assert.ok(uiSrc.includes('function renderReturnZone()'), 'index.html must render bottom return drop zone immediately after anchor resolves')
+  assert.ok(uiSrc.includes('xj-return-zone'), 'index.html must expose bottom-half return drop zone element')
   assert.ok(uiSrc.includes("action: 'return'"), 'index.html must trigger return action after 500ms hold')
 })
 

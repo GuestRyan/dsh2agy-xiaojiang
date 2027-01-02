@@ -20,58 +20,49 @@
     inset: 0;
     pointer-events: none;
   }
-  #xj-return-dot {
+  #xj-return-zone {
     position: fixed;
-    width: 34px;
-    height: 34px;
-    margin: -17px 0 0 -17px;
-    border-radius: 50%;
-    border: 2px solid rgba(96, 165, 250, 0.72);
-    background: rgba(14, 18, 27, 0.72);
-    box-shadow: 0 0 0 6px rgba(96, 165, 250, 0.16), 0 6px 20px rgba(0, 0, 0, 0.38);
+    border-radius: 18px;
+    border: 2px dashed rgba(96, 165, 250, 0.62);
+    background: linear-gradient(180deg, rgba(37, 99, 235, 0.10), rgba(14, 18, 27, 0.42));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.28);
     pointer-events: none;
     z-index: 2147483644;
-    transition: transform 180ms cubic-bezier(.23,1,.32,1), border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
     display: flex;
     align-items: center;
     justify-content: center;
-  }
-  #xj-return-dot::after {
-    content: '';
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #60a5fa;
-  }
-  #xj-return-dot.near {
-    transform: scale(1.24);
-    border-color: #93c5fd;
-    background: rgba(37, 99, 235, 0.85);
-    box-shadow: 0 0 0 12px rgba(96, 165, 250, 0.28), 0 0 24px rgba(59, 130, 246, 0.65);
-  }
-  #xj-return-hint {
-    position: fixed;
-    z-index: 2147483645;
-    pointer-events: none;
-    background: rgba(14, 18, 27, 0.92);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #f8fafc;
-    border-radius: 10px;
-    font: 550 12.5px/18px "Google Sans Flex", "Noto Sans SC", system-ui, sans-serif;
-    padding: 8px 14px;
     overflow: hidden;
-    transform: translate(-50%, -100%);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+  }
+  #xj-return-zone .xj-return-badge {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(14, 18, 27, 0.86);
+    border: 1px solid rgba(96, 165, 250, 0.42);
+    color: #e2e8f0;
+    font: 550 13px/1.2 "Google Sans Flex", "Noto Sans SC", system-ui, sans-serif;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+    transition: transform 180ms cubic-bezier(.23,1,.32,1), border-color 180ms ease, background 180ms ease, color 180ms ease;
+  }
+  #xj-return-zone.near {
+    border-style: solid;
+    border-color: #93c5fd;
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.22), rgba(30, 64, 175, 0.42));
+    box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.35), 0 0 28px rgba(59, 130, 246, 0.36);
+  }
+  #xj-return-zone.near .xj-return-badge {
+    transform: scale(1.04);
+    border-color: #93c5fd;
+    background: rgba(37, 99, 235, 0.92);
+    color: #ffffff;
   }
   #xj-return-bar {
     position: absolute;
     left: 0;
     bottom: 0;
     width: 100%;
-    height: 3px;
-    background: #60a5fa;
+    height: 4px;
+    background: linear-gradient(90deg, #60a5fa, #93c5fd);
     transform-origin: left;
     transform: scaleX(0);
   }
@@ -125,13 +116,15 @@
 </head>
 <body>
 <div id="xj-desktop-stage" class="xj-desktop-fallback"></div>
-<div id="xj-return-dot" hidden></div>
-<div id="xj-return-hint" hidden>保持 0.5 秒回到 Antigravity 窗口<div id="xj-return-bar"></div></div>
+<div id="xj-return-zone" hidden>
+  <span class="xj-return-badge" id="xj-return-label">拖入此区域停留 0.5 秒回到 Antigravity 窗口</span>
+  <div id="xj-return-bar"></div>
+</div>
 <div id="xj-desktop-guide" hidden>
   <h4>已进入独立桌面模式</h4>
   <ul>
     <li><b>自由拖动</b>：按住小江拖到桌面任意位置，拖过屏幕边缘自动切屏。</li>
-    <li><b>拖回窗口</b>：拖动时靠近 Antigravity 底部蓝色圆点停留 0.5 秒即可回家。</li>
+    <li><b>拖回窗口</b>：拖动时移入 Antigravity 下半屏蓝色区域停留 0.5 秒即可回家。</li>
     <li><b>随时切换</b>：右键小江可调大小、透明度或一键回到窗口。</li>
   </ul>
   <button id="xj-desktop-guide-ok" type="button">知道了</button>
@@ -278,8 +271,8 @@
     window.__XJ_DESKTOP_MODE__ = true;
     window.__XJ_MOUNT_ANYWHERE__ = true;
     window.__XJ_DESKTOP_INVOKE__ = invoke;
-    const returnDot = document.getElementById('xj-return-dot');
-    const returnHint = document.getElementById('xj-return-hint');
+    const returnZone = document.getElementById('xj-return-zone');
+    const returnLabel = document.getElementById('xj-return-label');
     const returnBar = document.getElementById('xj-return-bar');
     const guideEl = document.getElementById('xj-desktop-guide');
     const guideOkBtn = document.getElementById('xj-desktop-guide-ok');
@@ -288,24 +281,29 @@
     let isDraggingDesktop = false;
     let returnNear = false;
     let returnHoldTimer = 0;
+    let returnBarAnim = null;
     let returningHome = false;
 
-    function renderReturnDot() {
-      if (!returnDot) return;
-      if (!isDraggingDesktop || returningHome || !hostAnchor || typeof hostAnchor.x !== 'number' || typeof hostAnchor.y !== 'number') {
-        returnDot.hidden = true;
+    function renderReturnZone() {
+      if (!returnZone) return;
+      if (!isDraggingDesktop || returningHome || !hostAnchor || typeof hostAnchor.x !== 'number' || typeof hostAnchor.width !== 'number') {
+        returnZone.hidden = true;
         return;
       }
-      returnDot.style.left = hostAnchor.x + 'px';
-      returnDot.style.top = hostAnchor.y + 'px';
-      returnDot.hidden = false;
+      returnZone.style.left = hostAnchor.x + 'px';
+      returnZone.style.top = hostAnchor.y + 'px';
+      returnZone.style.width = hostAnchor.width + 'px';
+      returnZone.style.height = hostAnchor.height + 'px';
+      returnZone.hidden = false;
     }
 
     function clearReturnHold() {
       returnNear = false;
       if (returnHoldTimer) { clearTimeout(returnHoldTimer); returnHoldTimer = 0; }
-      if (returnHint) returnHint.hidden = true;
-      if (returnDot) returnDot.classList.remove('near');
+      if (returnBarAnim) { try { returnBarAnim.cancel(); } catch {} returnBarAnim = null; }
+      if (returnBar) returnBar.style.transform = 'scaleX(0)';
+      if (returnZone) returnZone.classList.remove('near');
+      if (returnLabel) returnLabel.textContent = '拖入此区域停留 0.5 秒回到 Antigravity 窗口';
     }
 
     async function triggerReturnHome() {
@@ -313,7 +311,7 @@
       returningHome = true;
       isDraggingDesktop = false;
       clearReturnHold();
-      if (returnDot) returnDot.hidden = true;
+      if (returnZone) returnZone.hidden = true;
       if (guideEl) guideEl.hidden = true;
       const rootEl = document.querySelector('.xj-root');
       if (rootEl) {
@@ -339,7 +337,7 @@
       } catch {
         hostAnchor = null;
       }
-      renderReturnDot();
+      renderReturnZone();
     }
 
     window.__XJ_DESKTOP_SET_DRAGGING__ = function (on) {
@@ -349,7 +347,7 @@
         refreshHostAnchor(true);
       } else {
         clearReturnHold();
-        renderReturnDot();
+        renderReturnZone();
       }
     };
 
@@ -357,32 +355,32 @@
       if (returningHome || !rect) return;
       isDraggingDesktop = true;
       refreshHostAnchor(false);
-      if (!hostAnchor || typeof hostAnchor.x !== 'number' || typeof hostAnchor.y !== 'number') {
+      if (!hostAnchor || typeof hostAnchor.x !== 'number' || typeof hostAnchor.width !== 'number') {
         clearReturnHold();
-        renderReturnDot();
+        renderReturnZone();
         return;
       }
-      const ax = hostAnchor.x;
-      const ay = hostAnchor.y;
-      renderReturnDot();
+      renderReturnZone();
+      const x1 = hostAnchor.x;
+      const y1 = hostAnchor.y;
+      const x2 = x1 + hostAnchor.width;
+      const y2 = y1 + hostAnchor.height;
       const cx = rect.left + rect.width / 2;
-      const cy = rect.bottom;
-      const inside = Math.hypot(cx - ax, cy - ay) <= 90;
+      const cyMid = rect.top + rect.height / 2;
+      const cyBot = rect.bottom;
+      const inside = (cx >= x1 && cx <= x2 && cyMid >= y1 && cyMid <= y2)
+        || (cx >= x1 && cx <= x2 && cyBot >= y1 && cyBot <= y2);
       if (inside === returnNear) return;
       clearReturnHold();
       returnNear = inside;
-      if (returnDot) returnDot.classList.toggle('near', inside);
+      if (returnZone) returnZone.classList.toggle('near', inside);
       if (inside) {
-        if (returnHint) {
-          returnHint.style.left = Math.max(120, Math.min(window.innerWidth - 120, ax)) + 'px';
-          returnHint.style.top = Math.max(54, ay - 24) + 'px';
-          returnHint.hidden = false;
-          try {
-            if (returnBar && returnBar.animate) {
-              returnBar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 500, fill: 'forwards' });
-            }
-          } catch {}
-        }
+        if (returnLabel) returnLabel.textContent = '保持 0.5 秒回到 Antigravity 窗口…';
+        try {
+          if (returnBar && returnBar.animate) {
+            returnBarAnim = returnBar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 500, fill: 'forwards' });
+          }
+        } catch {}
         returnHoldTimer = setTimeout(() => {
           if (returnNear && !returningHome) triggerReturnHome();
         }, 500);
@@ -390,8 +388,9 @@
     };
 
     window.__XJ_DESKTOP_DRAG_END__ = function () {
+      isDraggingDesktop = false;
       clearReturnHold();
-      if (returnDot) returnDot.hidden = true;
+      if (returnZone) returnZone.hidden = true;
     };
 
     function dismissGuide() {
