@@ -37,7 +37,11 @@ windows = { version = "0.61", features = [
 
 [profile.release]
 opt-level = "s"
-lto = true
-codegen-units = 1
+lto = "thin"
 panic = "abort"
 strip = true
+
+[profile.dist]
+inherits = "release"
+lto = true
+codegen-units = 1
