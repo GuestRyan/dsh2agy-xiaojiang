@@ -33,6 +33,7 @@ mod imp {
         PROCESS_QUERY_LIMITED_INFORMATION,
     };
     use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
     use windows::Win32::UI::WindowsAndMessaging::{
         EnumWindows, GetCursorPos, GetWindowRect, GetWindowTextLengthW, GetWindowTextW,
         GetWindowThreadProcessId, IsIconic, IsWindowVisible,
@@ -98,6 +99,10 @@ mod imp {
                 None
             }
         }
+    }
+
+    pub fn is_left_button_down() -> bool {
+        unsafe { (GetAsyncKeyState(VK_LBUTTON.0 as i32) as u16 & 0x8000) != 0 }
     }
 
     struct AnchorSearch {
@@ -209,9 +214,12 @@ mod imp {
     pub fn cursor_pos() -> Option<(i32, i32)> {
         None
     }
+    pub fn is_left_button_down() -> bool {
+        false
+    }
     pub fn find_host_anchor() -> Option<HostAnchor> {
         None
     }
 }
 
-pub use imp::{cursor_pos, find_host_anchor, list_monitors};
+pub use imp::{cursor_pos, find_host_anchor, is_left_button_down, list_monitors};

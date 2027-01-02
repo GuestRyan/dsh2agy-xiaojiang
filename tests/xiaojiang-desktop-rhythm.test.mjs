@@ -326,7 +326,11 @@ test('拖回 Antigravity 锚点：按进程名 antigravity.exe 识别宿主窗�
   const uiSrc = fs.readFileSync(path.join(ROOT, 'desktop-tauri', 'ui', 'index.html'), 'utf8')
   assert.ok(uiSrc.includes('function renderReturnZone()'), 'index.html must render bottom return drop zone immediately after anchor resolves')
   assert.ok(uiSrc.includes('xj-return-zone'), 'index.html must expose bottom-half return drop zone element')
+  assert.ok(uiSrc.includes('opacity 180ms linear'), 'return drop zone must use linear entrance/exit animation')
+  assert.ok(uiSrc.includes('xj-drag-force-end'), 'index.html must force-hide return zone when mouse button is released')
   assert.ok(uiSrc.includes("action: 'return'"), 'index.html must trigger return action after 500ms hold')
+  assert.ok(monSrc.includes('fn is_left_button_down'), 'monitor.rs must poll VK_LBUTTON to prevent stuck return zone')
+  assert.ok(libSrc.includes('xj-drag-force-end'), 'lib.rs must emit xj-drag-force-end when left mouse button is released')
 
   const coreSrc = fs.readFileSync(path.join(ROOT, 'assets', 'xiaojiang-widget-core.js'), 'utf8')
   assert.ok(coreSrc.includes('function xjStartDesktopLongPress('), 'widget-core must support in-place 0.5s long-press to enter desktop mode')
@@ -351,12 +355,24 @@ for fn in frames:
     px = im.load()
     corners = [px[0,0][3], px[w-1,0][3], px[0,h-1][3], px[w-1,h-1][3]]
     semi_white = 0
+    halo_light = 0
+    outer_light = 0
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
-            if 0 < a < 180 and r > 200 and g > 200 and b > 200:
+            if a == 0: continue
+            lum = 0.299*r + 0.587*g + 0.114*b
+            if a < 180 and r > 200 and g > 200 and b > 200:
                 semi_white += 1
-    out[fn] = {'w': w, 'h': h, 'corners': corners, 'semi_white': semi_white}
+            if a < 250 and lum > 150:
+                halo_light += 1
+            if lum > 160:
+                for dx, dy in ((-1,0),(1,0),(0,-1),(0,1)):
+                    nx, ny = x+dx, y+dy
+                    if 0 <= nx < w and 0 <= ny < h and px[nx, ny][3] == 0:
+                        outer_light += 1
+                        break
+    out[fn] = {'w': w, 'h': h, 'corners': corners, 'semi_white': semi_white, 'halo_light': halo_light, 'outer_light': outer_light}
 print(json.dumps(out))
 `
   const skinDir = path.join(ROOT, 'assets', 'skins')
@@ -367,5 +383,7 @@ print(json.dumps(out))
     assert.equal(info.h, 610, `${fn} height must be 610`)
     assert.deepEqual(info.corners, [0, 0, 0, 0], `${fn} corners must be fully transparent`)
     assert.ok(info.semi_white <= 120, `${fn} has white fringe regression: semi_white=${info.semi_white}`)
+    assert.ok(info.halo_light <= 160, `${fn} has light halo regression: halo_light=${info.halo_light}`)
+    assert.ok(info.outer_light <= 130, `${fn} has outer light edge regression: outer_light=${info.outer_light}`)
   }
 })

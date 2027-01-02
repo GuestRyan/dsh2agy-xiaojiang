@@ -32,7 +32,15 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.97);
+    transition: opacity 180ms linear, transform 180ms linear, visibility 180ms linear, border-color 160ms linear, background 160ms linear, box-shadow 160ms linear;
+  }
+  #xj-return-zone.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
   }
   #xj-return-zone .xj-return-badge {
     padding: 8px 16px;
@@ -116,7 +124,7 @@
 </head>
 <body>
 <div id="xj-desktop-stage" class="xj-desktop-fallback"></div>
-<div id="xj-return-zone" hidden>
+<div id="xj-return-zone">
   <span class="xj-return-badge" id="xj-return-label">拖入此区域停留 0.5 秒回到 Antigravity 窗口</span>
   <div id="xj-return-bar"></div>
 </div>
@@ -287,14 +295,14 @@
     function renderReturnZone() {
       if (!returnZone) return;
       if (!isDraggingDesktop || returningHome || !hostAnchor || typeof hostAnchor.x !== 'number' || typeof hostAnchor.width !== 'number') {
-        returnZone.hidden = true;
+        returnZone.classList.remove('is-visible');
         return;
       }
       returnZone.style.left = hostAnchor.x + 'px';
       returnZone.style.top = hostAnchor.y + 'px';
       returnZone.style.width = hostAnchor.width + 'px';
       returnZone.style.height = hostAnchor.height + 'px';
-      returnZone.hidden = false;
+      returnZone.classList.add('is-visible');
     }
 
     function clearReturnHold() {
@@ -311,7 +319,7 @@
       returningHome = true;
       isDraggingDesktop = false;
       clearReturnHold();
-      if (returnZone) returnZone.hidden = true;
+      if (returnZone) returnZone.classList.remove('is-visible');
       if (guideEl) guideEl.hidden = true;
       const rootEl = document.querySelector('.xj-root');
       if (rootEl) {
@@ -329,11 +337,21 @@
     }
 
     async function refreshHostAnchor(force) {
+      if (!isDraggingDesktop || returningHome) {
+        hostAnchor = null;
+        renderReturnZone();
+        return;
+      }
       const now = Date.now();
       if (!force && now - lastAnchorAt < 180) return;
       lastAnchorAt = now;
       try {
-        hostAnchor = await invoke('get_host_anchor');
+        const nextAnchor = await invoke('get_host_anchor');
+        if (!isDraggingDesktop || returningHome) {
+          hostAnchor = null;
+        } else {
+          hostAnchor = nextAnchor;
+        }
       } catch {
         hostAnchor = null;
       }
@@ -389,8 +407,9 @@
 
     window.__XJ_DESKTOP_DRAG_END__ = function () {
       isDraggingDesktop = false;
+      hostAnchor = null;
       clearReturnHold();
-      if (returnZone) returnZone.hidden = true;
+      if (returnZone) returnZone.classList.remove('is-visible');
     };
 
     function dismissGuide() {
@@ -465,9 +484,22 @@
       }
     });
 
+    await listen('xj-drag-force-end', () => {
+      try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
+    });
+
     window.addEventListener('pointerup', () => {
+      try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
       invoke('set_dragging', { dragging: false }).catch(() => {});
       schedulePosSave();
+    }, true);
+    window.addEventListener('pointercancel', () => {
+      try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
+      invoke('set_dragging', { dragging: false }).catch(() => {});
+    }, true);
+    window.addEventListener('blur', () => {
+      try { window.__XJ_DESKTOP_DRAG_END__(); } catch {}
+      invoke('set_dragging', { dragging: false }).catch(() => {});
     });
 
     stateWaitLoop();

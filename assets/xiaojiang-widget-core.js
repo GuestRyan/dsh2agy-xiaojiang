@@ -23794,6 +23794,7 @@ function onDocContextMenu(e) {
 document.addEventListener('pointerdown', onDocPointerDown, true)
 document.addEventListener('click', onDocClickStopper, true)
 document.addEventListener('contextmenu', onDocContextMenu, true)
+window.addEventListener('blur', function () { try { xjCancelDesktopLongPress(); xjResetCornerHold() } catch (err) {} })
 
 // 浏览器会把这次手势当成页面滚动 → 派发 pointercancel 掐断拖拽,表现为"手机上拖不动"。
 // 桌面鼠标不产生 touch 事件,原有 pointerdown/move/up 逻辑与透明区穿透完全不受影响。

@@ -384,7 +384,12 @@ fn run_desktop(cfg: CliConfig) {
                                     && dy >= 0
                                     && dx < size.width as i32
                                     && dy < size.height as i32;
-                                let is_drag = drag_cursor.load(Ordering::Relaxed);
+                                let mut is_drag = drag_cursor.load(Ordering::Relaxed);
+                                if is_drag && !monitor::is_left_button_down() {
+                                    drag_cursor.store(false, Ordering::Relaxed);
+                                    is_drag = false;
+                                    let _ = h_cursor.emit("xj-drag-force-end", true);
+                                }
                                 if is_drag && !inside {
                                     let monitors = monitor::list_monitors();
                                     if let Some(target_m) = monitors.iter().find(|m| {
