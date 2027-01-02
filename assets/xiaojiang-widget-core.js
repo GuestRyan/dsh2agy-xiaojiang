@@ -1359,7 +1359,7 @@ var css = [
   '.xj-resimp{flex:0 0 auto;border:1px solid rgba(32,49,112,.4);border-radius:5px;background:rgba(32,49,112,.08);color:#203170;font-size:11px;padding:1px 9px;cursor:pointer}',
   '.xj-resimp:hover{background:rgba(32,49,112,.16)}',
   '.xj-resempty{color:#9fb0d9;font-size:12px;padding:2px 6px}',
-"\n/* ===== v1.2.0 增强样式 ===== */\n.xj-root{opacity:var(--xj-opacity,1);transition:left .16s ease,top .16s ease,transform .3s ease,opacity .25s ease}\n.xj-root.xj-ho:hover,.xj-root.xj-awake{opacity:1}\n.xj-root.xj-dragging{transition:none}\n.xj-cat-overlay.xj-cat-sway{animation:xjCatTwitch .52s ease-out .06s 1}\n@keyframes xjCatTwitch{0%,100%{transform:translate(0,0) rotate(0deg)}28%{transform:translate(-1.2%,-1.8%) rotate(-1.4deg)}62%{transform:translate(0.9%,0.7%) rotate(0.9deg)}}\n@keyframes xjEntryJelly{0%{opacity:.2;transform:scale(1.08,0.9)}40%{opacity:1;transform:scale(1,1.05)}70%{transform:scale(1.03,0.98)}100%{opacity:1;transform:scale(1,1)}}\n@keyframes xjEntryRipple{0%{opacity:.35;transform:scale(0.9)}60%{opacity:1;transform:scale(1.03)}100%{transform:scale(1,1)}}\n@keyframes xjEntryFloat{0%{opacity:0;transform:translateY(14px)}60%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}\n@keyframes xjEntrySpin{0%{opacity:.3;transform:rotate(-16deg) scale(0.9)}60%{opacity:1;transform:rotate(6deg) scale(1.03)}100%{transform:rotate(0deg) scale(1,1)}}\n.xj-body.xj-entry-jelly{animation:xjEntryJelly .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-body.xj-entry-ripple{animation:xjEntryRipple .6s ease-out}\n.xj-body.xj-entry-float{animation:xjEntryFloat .6s cubic-bezier(.22,1,.36,1)}\n.xj-body.xj-entry-spin{animation:xjEntrySpin .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-root.xj-th-press .xj-body{transform:scale(0.988,0.985)}\n.xj-body.xj-state-sink{transform:scaleY(0.97)}\n@keyframes xjIdleBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}\n.xj-root.xj-idle-breath .xj-body{animation:xjIdleBreath 4s cubic-bezier(.37,0,.63,1) infinite}\n@keyframes xjNoteFloat{0%{opacity:0;transform:translate3d(0,0,0) scale(0.75)}20%{opacity:1}100%{opacity:0;transform:translate3d(var(--xj-nx,8px),-38px,0) scale(1.05)}}\n.xj-note-particle{position:absolute;top:6%;left:50%;width:18px;height:18px;pointer-events:none;z-index:8;color:#93c5fd;animation:xjNoteFloat 600ms cubic-bezier(.22,1,.36,1) forwards}\n.xj-colwrap{display:grid;gap:0;width:100%;align-items:stretch;justify-items:stretch}\n.xj-col{min-width:0;overflow:hidden;padding:calc(var(--xj-u) * 3) calc(var(--xj-u) * 7);border-radius:calc(var(--xj-u) * 14);background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--xj-u) * 2)}\n.xj-coldiv{width:8px;cursor:col-resize;touch-action:none;position:relative;pointer-events:auto}\n.xj-pop:not(.xj-pop-open) .xj-coldiv{pointer-events:none}\n.xj-coldiv::after{content:'';position:absolute;left:3px;top:12%;bottom:12%;width:2px;border-radius:2px;background:rgba(255,255,255,.28)}\n.xj-coldiv:hover::before,.xj-coldiv:active::before{content:'';position:absolute;left:1px;top:22%;bottom:22%;width:6px;border-radius:4px;background:rgba(255,255,255,.45)}\n"
+"\n/* ===== v1.2.0 增强样式 ===== */\n.xj-root{opacity:var(--xj-opacity,1);transition:left .16s ease,top .16s ease,transform .3s ease,opacity .25s ease}\n.xj-root.xj-ho:hover,.xj-root.xj-awake{opacity:1}\n.xj-root.xj-dragging{transition:none}\n.xj-state-wrap{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.34,1.56,.64,1)}\n.xj-state-wrap.xj-state-sink{transform:scaleY(0.97)}\n.xj-cat-overlay.xj-cat-sway{animation:xjCatTwitch .52s ease-out .06s 1}\n@keyframes xjCatTwitch{0%,100%{transform:translate(0,0) rotate(0deg)}28%{transform:translate(-1.2%,-1.8%) rotate(-1.4deg)}62%{transform:translate(0.9%,0.7%) rotate(0.9deg)}}\n@keyframes xjEntryJelly{0%{opacity:.2;transform:scale(1.08,0.9)}40%{opacity:1;transform:scale(1,1.05)}70%{transform:scale(1.03,0.98)}100%{opacity:1;transform:scale(1,1)}}\n@keyframes xjEntryRipple{0%{opacity:.35;transform:scale(0.9)}60%{opacity:1;transform:scale(1.03)}100%{transform:scale(1,1)}}\n@keyframes xjEntryFloat{0%{opacity:0;transform:translateY(14px)}60%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}\n@keyframes xjEntrySpin{0%{opacity:.3;transform:rotate(-16deg) scale(0.9)}60%{opacity:1;transform:rotate(6deg) scale(1.03)}100%{transform:rotate(0deg) scale(1,1)}}\n.xj-body.xj-entry-jelly{animation:xjEntryJelly .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-body.xj-entry-ripple{animation:xjEntryRipple .6s ease-out}\n.xj-body.xj-entry-float{animation:xjEntryFloat .6s cubic-bezier(.22,1,.36,1)}\n.xj-body.xj-entry-spin{animation:xjEntrySpin .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-root.xj-th-press .xj-body{transform:scale(0.988,0.985)}\n.xj-body.xj-state-sink{transform:scaleY(0.97)}\n@keyframes xjIdleBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}\n.xj-root.xj-idle-breath .xj-body{animation:xjIdleBreath 4s cubic-bezier(.37,0,.63,1) infinite}\n@keyframes xjNoteFloat{0%{opacity:0;transform:translate3d(0,0,0) scale(0.75)}20%{opacity:1}100%{opacity:0;transform:translate3d(var(--xj-nx,8px),-38px,0) scale(1.05)}}\n.xj-note-particle{position:absolute;top:6%;left:50%;width:18px;height:18px;pointer-events:none;z-index:8;color:#93c5fd;animation:xjNoteFloat 600ms cubic-bezier(.22,1,.36,1) forwards}\n.xj-colwrap{display:grid;gap:0;width:100%;align-items:stretch;justify-items:stretch}\n.xj-col{min-width:0;overflow:hidden;padding:calc(var(--xj-u) * 3) calc(var(--xj-u) * 7);border-radius:calc(var(--xj-u) * 14);background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--xj-u) * 2)}\n.xj-coldiv{width:8px;cursor:col-resize;touch-action:none;position:relative;pointer-events:auto}\n.xj-pop:not(.xj-pop-open) .xj-coldiv{pointer-events:none}\n.xj-coldiv::after{content:'';position:absolute;left:3px;top:12%;bottom:12%;width:2px;border-radius:2px;background:rgba(255,255,255,.28)}\n.xj-coldiv:hover::before,.xj-coldiv:active::before{content:'';position:absolute;left:1px;top:22%;bottom:22%;width:6px;border-radius:4px;background:rgba(255,255,255,.45)}\n.xj-dbg-box-outer{position:absolute;inset:0;border:1.5px dashed rgba(96,165,250,.92);pointer-events:none;z-index:12;box-sizing:border-box}\n.xj-dbg-box-inner{position:absolute;border:1.5px solid rgba(52,211,153,.92);pointer-events:none;z-index:13;box-sizing:border-box}\n.xj-dbg-box-tag{position:absolute;left:2px;top:2px;font:600 9px/1.2 monospace;color:#93c5fd;background:rgba(15,23,42,.82);padding:1px 4px;border-radius:3px}\n.xj-debug-hud{position:fixed;left:20px;top:64px;z-index:2147483000;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 88px);display:flex;flex-direction:column;border-radius:12px;background:rgba(15,23,42,.94);color:#e2e8f0;border:1px solid rgba(148,163,184,.28);box-shadow:0 16px 40px rgba(0,0,0,.55);backdrop-filter:blur(16px);font:11.5px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei UI',sans-serif;overflow:hidden}\n.xj-dbg-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:rgba(30,41,59,.9);border-bottom:1px solid rgba(148,163,184,.2);cursor:move;user-select:none}\n.xj-dbg-title{font-weight:600;font-size:12px;color:#f8fafc}\n.xj-dbg-bd{padding:8px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}\n.xj-dbg-sec{padding:7px 8px;border-radius:8px;background:rgba(30,41,59,.56);border:1px solid rgba(148,163,184,.16);display:flex;flex-direction:column;gap:6px}\n.xj-dbg-st{font-size:10.5px;font-weight:600;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:6px}\n.xj-dbg-kv{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px;font-variant-numeric:tabular-nums}\n.xj-dbg-k{color:#94a3b8}.xj-dbg-v{color:#f1f5f9;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}\n.xj-dbg-link{color:#93c5fd;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font:inherit;text-align:left}\n.xj-dbg-lights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}\n.xj-dbg-light{padding:2px 5px;border-radius:5px;border:1px solid rgba(148,163,184,.18);background:rgba(15,23,42,.55);color:#94a3b8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.xj-dbg-light.is-on{border-color:rgba(52,211,153,.55);background:rgba(16,185,129,.18);color:#6ee7b7}\n.xj-dbg-light.is-warn{border-color:rgba(251,191,36,.6);background:rgba(245,158,11,.18);color:#fde68a}\n.xj-dbg-grid{display:flex;flex-wrap:wrap;gap:4px}\n.xj-dbg-btn{height:22px;padding:0 7px;border-radius:6px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.72);color:#e2e8f0;font:inherit;font-size:10.5px;cursor:pointer}\n.xj-dbg-btn:hover{border-color:rgba(96,165,250,.7);background:rgba(59,130,246,.2)}\n.xj-dbg-btn.is-on{border-color:#60a5fa;background:rgba(59,130,246,.28);color:#bfdbfe}\n.xj-dbg-log{max-height:140px;overflow-y:auto;font:10px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:#cbd5e1;display:flex;flex-direction:column;gap:2px}\n.xj-dbg-hl{outline:2px solid #ef4444 !important;outline-offset:2px !important;box-shadow:0 0 0 4px rgba(239,68,68,.28) !important}\n"
 ].join('\n')
 
 var styleEl = document.createElement('style')
@@ -13934,6 +13934,8 @@ function clampWidgetTop(v, maxT) {
   if (maxT !== undefined && isFinite(Number(maxT))) hi = Math.max(min, Number(maxT))
   return Math.max(min, Math.min(t, hi))
 }
+var stateWrap = document.createElement('div')
+stateWrap.className = 'xj-state-wrap'
 var body = document.createElement('div')
 body.className = 'xj-body'
 var catBackImg = document.createElement('img')
@@ -13963,7 +13965,8 @@ swarmCountEl.appendChild(swarmCountTextEl)
 swarmLayer.appendChild(swarmCountEl)
 body.appendChild(swarmLayer)
 body.appendChild(bubbleBox)
-root.appendChild(body)
+stateWrap.appendChild(body)
+root.appendChild(stateWrap)
 var agyPillEl = document.createElement('button')
 agyPillEl.type = 'button'
 agyPillEl.className = 'xj-agy-pill'
@@ -14129,9 +14132,11 @@ try {
         fetch('/xiaojiang/agy-config.json', { cache: 'no-store' }).then(function (r) { return r && r.ok ? r.json() : null }).catch(function () { return null }),
         fetch('/xiaojiang/roles.json', { cache: 'no-store' }).then(function (r) { return r && r.ok ? r.json() : null }).catch(function () { return null }),
         fetch(USAGE_SET_URL, { cache: 'no-store' }).then(function (r) { return r && r.ok ? r.json() : null }).catch(function () { return null }),
+        fetch('/xiaojiang/rhythm-config.json', { cache: 'no-store' }).then(function (r) { return r && r.ok ? r.json() : null }).catch(function () { return null }),
       ]).then(function (res) {
-        var sz = res[0], cfg = res[1], rl = res[2], us = res[3]
+        var sz = res[0], cfg = res[1], rl = res[2], us = res[3], rh = res[4]
         var s = cfg && cfg.settings ? cfg.settings : null
+        var rhCfg = rh && rh.rhythm && typeof rh.rhythm === 'object' ? rh.rhythm : null
         var curRoleObj = null
         if (rl && Array.isArray(rl.roles) && typeof currentRole !== 'undefined' && currentRole) {
           var wantRoleId = rl.selectedRole || currentRole.id
@@ -14141,11 +14146,15 @@ try {
         }
         var sig = JSON.stringify([
           sz ? [sz.scale, sz.sound, sz.pressOn, sz.vol, sz.soundSet, sz.bubbleOn, sz.turnCostOn, sz.scrollGapOn, sz.scrollGapPx, sz.menuBtnHide, sz.opacity, sz.hoverOpaque, sz.snap, sz.typingHands] : null,
-          s ? [s.tokenUnit, s.linkedSkinAutoSwitch, s.modelHairpin, s.clickRefreshCooldownSec] : null,
-          rl ? [rl.selectedRole, curRoleObj ? [curRoleObj.collisionBox, curRoleObj.qBounce, curRoleObj.entryEffect] : null] : null,
+          s ? [s.tokenUnit, s.linkedSkinAutoSwitch, s.modelHairpin, s.debugMode === true, s.clickRefreshCooldownSec] : null,
+          rl ? [rl.selectedRole, curRoleObj ? [curRoleObj.collisionBox, curRoleObj.qBounce, curRoleObj.entryEffect, curRoleObj.eyeColors || null] : null] : null,
+          rhCfg ? [Boolean(rhCfg.audioBeat), Boolean(rhCfg.typingHandsOnly), Number(rhCfg.leadMs) || 0, Number(rhCfg.tempoScale) || 1] : null,
         ])
         if (!force && sig === xjLastSyncSig) return false
         xjLastSyncSig = sig
+        if (rhCfg && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
+          try { window.__xiaojiangApplyRhythmConfig(rhCfg) } catch (err) {}
+        }
         if (us && us.settings && typeof usageSet !== 'undefined') usageSet = us.settings
         if (sz && typeof sizeCfgApply === 'function') {
           var sizeChanged = (typeof sz.scale === 'number' && sz.scale !== state.scale) ||
@@ -14180,6 +14189,10 @@ try {
             state.modelHairpin = s.modelHairpin
             try { if (typeof xjSyncHairpinBtn === 'function') xjSyncHairpinBtn() } catch (err) {}
             try { if (typeof xjSyncHairpin === 'function') xjSyncHairpin() } catch (err) {}
+          }
+          if (typeof s.debugMode === 'boolean' && typeof xjSetDebugHudOpen === 'function') {
+            state.debugMode = s.debugMode
+            try { xjSetDebugHudOpen(s.debugMode, false) } catch (err) {}
           }
           if (s.clickRefreshCooldownSec !== undefined) {
             var cd = xjNormalizeClickCooldown(s.clickRefreshCooldownSec)
@@ -14229,6 +14242,10 @@ try {
           try { if (typeof xjSyncHairpinBtn === 'function') xjSyncHairpinBtn() } catch (err) {}
           try { if (typeof xjSyncHairpin === 'function') xjSyncHairpin() } catch (err) {}
         }
+        if (typeof s.debugMode === 'boolean' && typeof xjSetDebugHudOpen === 'function') {
+          state.debugMode = s.debugMode
+          try { xjSetDebugHudOpen(s.debugMode, false) } catch (err) {}
+        }
         if (s.clickRefreshCooldownSec !== undefined) {
           var cd = xjNormalizeClickCooldown(s.clickRefreshCooldownSec)
           if (cd !== state.clickRefreshCooldownSec) {
@@ -14257,8 +14274,8 @@ try {
         try { loadRoles() } catch (err) {}
       } else if (Array.isArray(snap.roles)) {
         var curList = (typeof roleList !== 'undefined' && Array.isArray(roleList)) ? roleList : []
-        var curSig = JSON.stringify(curList.map(function (r) { return r ? [r.id, r.pinned ? 1 : 0, r.collisionBox || null, r.qBounce || null, r.entryEffect || ''] : null }))
-        var nextSig = JSON.stringify(snap.roles.map(function (r) { return r ? [r.id, r.pinned ? 1 : 0, r.collisionBox || null, r.qBounce || null, r.entryEffect || ''] : null }))
+        var curSig = JSON.stringify(curList.map(function (r) { return r ? [r.id, r.pinned ? 1 : 0, r.collisionBox || null, r.qBounce || null, r.entryEffect || '', r.eyeColors || null] : null }))
+        var nextSig = JSON.stringify(snap.roles.map(function (r) { return r ? [r.id, r.pinned ? 1 : 0, r.collisionBox || null, r.qBounce || null, r.entryEffect || '', r.eyeColors || null] : null }))
         if (curSig !== nextSig) { try { loadRoles() } catch (err) {} }
       }
       return true
@@ -14271,6 +14288,7 @@ try {
       if (kind === 'bubble' && typeof openBubbleEditor === 'function') { openBubbleEditor(); return true }
       if (kind === 'snap' && typeof openSnapModal === 'function') { openSnapModal(); return true }
       if (kind === 'res' && typeof openResManager === 'function') { openResManager(); return true }
+      if (kind === 'debug-toggle' && typeof window.__xiaojiangSetDebugHud === 'function') { window.__xiaojiangSetDebugHud('toggle', true); return true }
     } catch (err) {}
     return false
   }
@@ -19696,6 +19714,10 @@ function refresh(manual) {
         if (typeof data.linkedSkinAutoSwitch === 'boolean') state.linkedSkinAutoSwitch = data.linkedSkinAutoSwitch
         else if (data.pilotDispatch && typeof data.pilotDispatch.linkedSkinAutoSwitch === 'boolean') state.linkedSkinAutoSwitch = data.pilotDispatch.linkedSkinAutoSwitch
         if (typeof data.modelHairpin === 'boolean') state.modelHairpin = data.modelHairpin
+        if (typeof data.debugMode === 'boolean') {
+          state.debugMode = data.debugMode
+          try { if (typeof xjSetDebugHudOpen === 'function') xjSetDebugHudOpen(data.debugMode, false) } catch (err) {}
+        }
         if (data.clickRefreshCooldownSec !== undefined && typeof xjNormalizeClickCooldown === 'function') {
           state.clickRefreshCooldownSec = xjNormalizeClickCooldown(data.clickRefreshCooldownSec)
         }
@@ -20596,6 +20618,7 @@ function xjExpressionIsDefaultRole() {
   return !!(typeof currentRole !== 'undefined' && currentRole && (currentRole.id === 'default' || currentRole.id === 'heterochromia' || currentRole.id === 'cat_ride_jiang'))
 }
 function xjIsCatOverlayActive() {
+  if (typeof xjDebugForceCat !== 'undefined' && xjDebugForceCat === true) return true
   return !!(typeof currentRole !== 'undefined' && currentRole && (
     ((currentRole.id === 'default' || currentRole.id === 'heterochromia') && typeof xjPilotCatActive !== 'undefined' && xjPilotCatActive) ||
     currentRole.id === 'cat_ride_jiang'
@@ -20619,11 +20642,37 @@ var xjExpression = {
 }
 var XJ_TYPING_FRAMES = ['typing', 'typing_1', 'typing_2', 'typing_3']
 var XJ_TYPING_COMBO_THRESHOLD = 15
+var XJ_TYPING_COMBO_WINDOW_MS = 2500
 var XJ_USER_TYPING_HOLD_MS = 900
 var xjUserTypingUntil = 0
 var xjUserTypingIdx = 0
 var xjUserTypingCombo = 0
+var xjUserTypingComboTimes = []
+var xjLastKeydownStepAt = 0
+var xjLastInputStepAt = 0
 var xjUserTypingTimer = null
+var xjDebugLockedFrame = ''
+var xjDebugForceCat = false
+var xjDebugForceHairpin = false
+var xjDebugShowBoxes = false
+var xjDebugSimQuota = null
+var xjDebugSimWait = false
+var xjDebugSimActive = ''
+var xjDebugSimTimer = 0
+var xjDebugSimBeatTimer = 0
+var xjDebugLastWaitSource = ''
+var xjDebugLastWaitHitEl = null
+var xjDebugHudOpen = false
+function xjPruneTypingCombo(now) {
+  var ref = (typeof now === 'number' && isFinite(now)) ? now : Date.now()
+  var kept = []
+  for (var i = 0; i < xjUserTypingComboTimes.length; i++) {
+    if (ref - xjUserTypingComboTimes[i] <= XJ_TYPING_COMBO_WINDOW_MS) kept.push(xjUserTypingComboTimes[i])
+  }
+  xjUserTypingComboTimes = kept
+  xjUserTypingCombo = kept.length
+  return xjUserTypingCombo
+}
 var xjTypingPreloaded = false
 var xjTypingPreloadedRole = ''
 var xjDraggingFrameActive = false
@@ -20679,7 +20728,7 @@ function xjHasExplicitPostRunIdle(live, txFresh, domStopVisible) {
   if (xjIsLiveRunning(live)) return false
   if (txFresh && (xjTranscriptActivity === 'running' || xjTranscriptActivity === 'waiting')) return false
   if (xjIsLiveExplicitIdle(live)) return true
-  if (txFresh && xjTranscriptActivity === 'idle' && xjLastRunningAt > 0 && xjTranscriptActivityAt >= xjLastRunningAt) return true
+  if (txFresh && xjTranscriptActivity === 'idle' && (xjTranscriptTurnCompleted || xjTranscriptIsCanceled || xjTranscriptHasError) && xjLastRunningAt > 0 && xjTranscriptActivityAt >= xjLastRunningAt) return true
   return false
 }
 function xjExpressionActive() {
@@ -20688,6 +20737,7 @@ function xjExpressionActive() {
 }
 function xjExpressionFrame() {
   if (!xjExpressionActive()) return 'idle'
+  if (xjDebugLockedFrame) return xjDebugLockedFrame
   if (xjExpression.override) return xjExpression.override
   if (xjExpressionIsDefaultRole() && xjDraggingFrameActive) return 'dragged'
   if (xjExpressionIsDefaultRole() && xjUserTypingUntil > Date.now()) {
@@ -20719,7 +20769,7 @@ function xjExpressionPat() {
   if (!xjExpressionActive()) return
   if (xjExpression.persistentGrin) xjExpression.persistentGrin = false
   if (typeof xjMarkInteraction === 'function') xjMarkInteraction()
-  xjExpressionFlash(xjExpressionIsDefaultRole() ? 'pat' : 'grin', AntigravityW_EXPRESSION_PAT_MS)
+  xjExpressionFlash(xjExpressionIsDefaultRole() ? 'pat' : 'xd', AntigravityW_EXPRESSION_PAT_MS)
 }
 function xjExpressionTap() {
   if (!xjExpressionActive()) return
@@ -20732,10 +20782,7 @@ function xjExpressionTap() {
   }
   taps.push(now)
   xjExpression.taps = taps
-  if (taps.length >= 3) {
-    xjExpression.taps = []
-    xjExpressionFlash('grin', AntigravityW_EXPRESSION_GRIN_MS)
-  } else if (taps.length === 2 && xjExpressionIsDefaultRole()) {
+  if (taps.length >= 2 && xjExpressionIsDefaultRole()) {
     xjExpressionFlash('pat', AntigravityW_EXPRESSION_PAT_MS)
   } else {
     xjExpressionFlash('xd', AntigravityW_EXPRESSION_XD_MS)
@@ -20759,7 +20806,10 @@ var xjTranscriptIsTyping = false
 var xjTranscriptSubagentCount = 0
 var xjTranscriptHasGenericBg = false
 var xjTranscriptHasBgWork = false
+var xjTranscriptTurnCompleted = false
 var xjTranscriptTurnKey = ''
+var xjTranscriptLastSig = ''
+var xjTranscriptLastMtimeMs = 0
 var xjActiveSubagentCount = 0
 var xjLastTurnCanceled = false
 var AntigravityW_EXPRESSION_EAT_SELECTORS = [
@@ -20767,9 +20817,35 @@ var AntigravityW_EXPRESSION_EAT_SELECTORS = [
   'button[aria-label*="Stop" i]', 'button[aria-label*="停止"]', 'button[aria-label*="取消生成"]',
 ]
 var AntigravityW_EXPRESSION_CHAT_SCOPE_SELECTOR = '[data-testid="agent-input-box"], [data-testid="chat-panel"], [data-testid="composer"], .chat-panel, .agent-input-box'
+var AntigravityW_EXPRESSION_MSG_SELECTOR = '[data-testid*="message"], [data-message-id], .chat-message, article'
 function xjExpressionInWidget(el) {
   if (!el || typeof el.closest !== 'function') return false
-  try { return !!el.closest('.xj-root') } catch (err) { return false }
+  try { return !!el.closest('.xj-root, .xj-debug-hud') } catch (err) { return false }
+}
+function xjIsResolvedWaitNode(el) {
+  if (!el || typeof el.closest !== 'function') return false
+  try {
+    return !!el.closest('[data-status="done"], [data-status="completed"], [data-status="resolved"], [data-resolved="true"], .resolved, .completed')
+  } catch (err) { return false }
+}
+function xjWaitScanContainers() {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return []
+  var roots = xjExpressionRoots(true)
+  var picked = []
+  var foundMsgContainer = false
+  for (var r = 0; r < roots.length; r++) {
+    var root = roots[r]
+    if (!root || typeof root.querySelectorAll !== 'function') continue
+    var msgs = null
+    try { msgs = root.querySelectorAll(AntigravityW_EXPRESSION_MSG_SELECTOR) } catch (err) { msgs = null }
+    if (msgs && msgs.length > 0 && typeof msgs[msgs.length - 1].querySelectorAll === 'function') {
+      foundMsgContainer = true
+      picked.push(msgs[msgs.length - 1])
+    } else {
+      picked.push(root)
+    }
+  }
+  return picked.length > 0 ? picked : (foundMsgContainer ? [] : [document])
 }
 function xjExpressionInGenericDialog(el) {
   if (!el || typeof el.closest !== 'function') return false
@@ -20833,9 +20909,29 @@ function xjExpressionMatches(selectors, opts) {
   }
   return false
 }
-function xjExpressionActionButtonsVisible() {
-  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return false
-  var roots = xjExpressionRoots(true)
+function xjFindWaitSelectorHit() {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return null
+  var roots = xjWaitScanContainers()
+  for (var r = 0; r < roots.length; r++) {
+    var root = roots[r]
+    if (!root || typeof root.querySelectorAll !== 'function') continue
+    for (var s = 0; s < AntigravityW_EXPRESSION_WAIT_SELECTORS.length; s++) {
+      var sel = AntigravityW_EXPRESSION_WAIT_SELECTORS[s]
+      var found
+      try { found = root.querySelectorAll(sel) } catch (err) { continue }
+      for (var i = 0; i < found.length; i++) {
+        var el = found[i]
+        if (el.closest && el.closest('[data-testid*="background-task"]')) continue
+        if (xjIsResolvedWaitNode(el)) continue
+        if (xjExpressionVisible(el)) return { el: el, source: 'dom_selector:' + sel }
+      }
+    }
+  }
+  return null
+}
+function xjFindActionButtonWaitHit() {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return null
+  var roots = xjWaitScanContainers()
   var words = /^(allow|approve|run command|always allow|允许|批准|同意执行)$/i
   for (var r = 0; r < roots.length; r++) {
     var root = roots[r]
@@ -20844,21 +20940,30 @@ function xjExpressionActionButtonsVisible() {
     try { found = root.querySelectorAll('button') } catch (err) { continue }
     for (var i = 0; i < found.length; i++) {
       var btn = found[i]
-      if (btn.disabled || btn.getAttribute && btn.getAttribute('aria-disabled') === 'true') continue
-      if (xjExpressionInWidget(btn)) continue
+      if (btn.disabled || (btn.getAttribute && btn.getAttribute('aria-disabled') === 'true')) continue
+      if (xjExpressionInWidget(btn) || xjIsResolvedWaitNode(btn)) continue
       if (btn.closest && btn.closest('[data-composer-input], form, [data-testid*="composer"], [data-testid*="thinking"], [data-testid*="reasoning"]')) continue
       if (!xjExpressionVisible(btn)) continue
       var txt = String((btn.textContent || btn.innerText || btn.value || '')).trim()
-      if (words.test(txt)) return true
+      if (words.test(txt)) return { el: btn, source: 'dom_action_btn:' + txt }
     }
   }
-  return false
+  return null
 }
-var XJ_DEBUG_HISTORY_MAX = 15
+function xjExpressionActionButtonsVisible() {
+  return Boolean(xjFindActionButtonWaitHit())
+}
+var XJ_DEBUG_HISTORY_MAX = 20
 var xjDebugHistory = []
 var xjDebugLastSignals = null
 var xjDebugLastReason = 'idle'
 function xjReadQuotaSnapshot() {
+  if (xjDebugSimQuota && typeof xjDebugSimQuota === 'object') {
+    return {
+      h5: (xjDebugSimQuota.h5 !== null && xjDebugSimQuota.h5 !== undefined && isFinite(Number(xjDebugSimQuota.h5))) ? Number(xjDebugSimQuota.h5) : null,
+      wk: (xjDebugSimQuota.wk !== null && xjDebugSimQuota.wk !== undefined && isFinite(Number(xjDebugSimQuota.wk))) ? Number(xjDebugSimQuota.wk) : null,
+    }
+  }
   var qn = (typeof xjAgyQuotaNums === 'function') ? xjAgyQuotaNums() : null
   var h5 = (qn && qn.h5 !== null && qn.h5 !== undefined && isFinite(Number(qn.h5))) ? Number(qn.h5) : null
   var wk = (qn && qn.wk !== null && qn.wk !== undefined && isFinite(Number(qn.wk))) ? Number(qn.wk) : null
@@ -20905,7 +21010,7 @@ function xjFindDomCompactingHit() {
       var el = hits[i].parentElement
       if (!el) continue
       if (el.isContentEditable === true) continue
-      if (el.closest && el.closest('.xj-root, .xj-menu, .xj-pop, aside, [contenteditable], textarea, input')) continue
+      if (el.closest && el.closest('.xj-root, .xj-debug-hud, .xj-menu, .xj-pop, aside, [contenteditable], textarea, input')) continue
       if (typeof window !== 'undefined' && window && typeof window.getComputedStyle === 'function') {
         var st = window.getComputedStyle(el)
         if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) continue
@@ -20937,6 +21042,7 @@ function xjBuildDebugSnapshot() {
   var roleObj = (typeof currentRole !== 'undefined' && currentRole)
     ? { id: currentRole.id, name: currentRole.name || '' }
     : null
+  var liveCombo = xjUserTypingComboTimes.length > 0 ? xjPruneTypingCombo(Date.now()) : (xjUserTypingCombo || 0)
   var outSignals
   if (sig) {
     outSignals = {
@@ -20945,12 +21051,18 @@ function xjBuildDebugSnapshot() {
       isCompacting: Boolean(sig.isCompacting),
       domCompactingHit: xjCloneCompactingHit(sig.domCompactingHit),
       isWaiting: Boolean(sig.isWaiting),
+      waitSource: String(sig.waitSource || ''),
       isRetrying: Boolean(sig.isRetrying),
       isFatalErr: Boolean(sig.isFatalErr),
       subCount: Number(sig.subCount || 0),
       rawRunning: Boolean(sig.rawRunning),
       isStreaming: Boolean(sig.isStreaming),
       inPlanMode: Boolean(sig.inPlanMode),
+      turnCompleted: Boolean(sig.turnCompleted),
+      isCanceled: Boolean(sig.isCanceled),
+      hasBg: Boolean(sig.hasBg),
+      txFresh: Boolean(sig.txFresh),
+      typingCombo: Number(liveCombo || 0),
     }
   } else {
     var fallbackHit = xjFindDomCompactingHit()
@@ -20961,18 +21073,31 @@ function xjBuildDebugSnapshot() {
       isCompacting: Boolean(fallbackHit),
       domCompactingHit: xjCloneCompactingHit(fallbackHit),
       isWaiting: false,
+      waitSource: '',
       isRetrying: false,
       isFatalErr: false,
       subCount: Number(xjActiveSubagentCount || 0),
       rawRunning: false,
       isStreaming: false,
       inPlanMode: false,
+      turnCompleted: Boolean(xjTranscriptTurnCompleted),
+      isCanceled: Boolean(xjTranscriptIsCanceled),
+      hasBg: Boolean(xjTranscriptHasGenericBg || xjTranscriptHasBgWork),
+      txFresh: Boolean(xjTranscriptActivityAt > 0 && (Date.now() - xjTranscriptActivityAt) < 15000),
+      typingCombo: Number(liveCombo || 0),
     }
   }
   return {
     frame: xjExpressionFrame(),
     base: xjExpression.base,
     override: xjExpression.override,
+    reason: String(xjDebugLastReason || 'idle'),
+    lockedFrame: String(xjDebugLockedFrame || ''),
+    waitSource: String(xjDebugLastWaitSource || ''),
+    typingCombo: Number(liveCombo || 0),
+    typingComboWindowMs: XJ_TYPING_COMBO_WINDOW_MS,
+    debugMode: Boolean(xjDebugHudOpen),
+    simActive: String(xjDebugSimActive || ''),
     persistentGrin: Boolean(xjExpression.persistentGrin),
     role: roleObj,
     quota: { h5: q.h5, wk: q.wk },
@@ -21017,7 +21142,6 @@ function xjExpressionDetect() {
   var quotaLowExhausted = Boolean((quotaSnap.h5 !== null && quotaSnap.h5 <= 1) || (quotaSnap.wk !== null && quotaSnap.wk <= 1))
   var hardExhausted = Boolean((live && live.quotaExhausted) || (txFresh && xjTranscriptQuotaExhausted))
   var isExhausted = Boolean(hardExhausted || quotaLowExhausted)
-  var isWaiting = Boolean((live && live.waiting) || (txFresh && xjTranscriptActivity === 'waiting') || xjExpressionMatches(AntigravityW_EXPRESSION_WAIT_SELECTORS) || xjExpressionActionButtonsVisible())
   var isRetrying = Boolean((live && live.hasRetryError) || (txFresh && xjTranscriptIsRetrying))
   var domCompactingHit = xjFindDomCompactingHit()
   var isCompacting = Boolean((live && live.isCompacting) || (txFresh && xjTranscriptIsCompacting) || domCompactingHit)
@@ -21026,6 +21150,31 @@ function xjExpressionDetect() {
   var isStreaming = Boolean((live && live.hasResponse && !live.hasActiveTool && !live.hasThinking) || (txFresh && xjTranscriptIsTyping))
   var domStopVisible = xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true })
   var rawRunning = Boolean(xjIsLiveRunning(live) || (txFresh && xjTranscriptActivity === 'running') || domStopVisible)
+  var explicitPostRunIdle = xjHasExplicitPostRunIdle(live, txFresh, domStopVisible)
+  var terminalIdleNow = Boolean(explicitPostRunIdle || (!rawRunning && !domStopVisible && (xjIsLiveExplicitIdle(live) || (txFresh && xjTranscriptActivity === 'idle' && (xjTranscriptTurnCompleted || xjTranscriptIsCanceled || xjTranscriptHasError)))))
+  var waitSource = ''
+  xjDebugLastWaitHitEl = null
+  if (xjDebugSimWait) {
+    waitSource = 'sim_wait'
+  } else if (!terminalIdleNow && live && live.waiting) {
+    waitSource = 'live_waiting'
+  } else if (!terminalIdleNow && txFresh && xjTranscriptActivity === 'waiting') {
+    waitSource = 'tx_waiting'
+  } else if (!terminalIdleNow) {
+    var selHit = xjFindWaitSelectorHit()
+    if (selHit) {
+      waitSource = selHit.source
+      xjDebugLastWaitHitEl = selHit.el
+    } else {
+      var btnHit = xjFindActionButtonWaitHit()
+      if (btnHit) {
+        waitSource = btnHit.source
+        xjDebugLastWaitHitEl = btnHit.el
+      }
+    }
+  }
+  xjDebugLastWaitSource = waitSource
+  var isWaiting = Boolean(waitSource)
   var isFatalErr = Boolean(!rawRunning && !isCompacting && ((live && live.hasTerminalError) || (txFresh && xjTranscriptHasError && !xjTranscriptIsRetrying && !xjTranscriptQuotaExhausted)))
   var hasSessionPhase = Boolean(cidNow && xjHairpinSessionCid === cidNow && (xjHairpinSessionPhase === 'plan' || xjHairpinSessionPhase === 'work'))
   var inPlanMode = false
@@ -21042,7 +21191,7 @@ function xjExpressionDetect() {
     xjExpression.running &&
     (!cidNow || !xjLastRunningCid || xjLastRunningCid === cidNow) &&
     xjIsComposerTypingOrFocused() &&
-    !xjHasExplicitPostRunIdle(live, txFresh, domStopVisible)
+    !explicitPostRunIdle
   )
   var isRunning = rawRunning || shieldRunning
   if (rawRunning) {
@@ -21061,12 +21210,23 @@ function xjExpressionDetect() {
     isCompacting: isCompacting,
     domCompactingHit: xjCloneCompactingHit(domCompactingHit),
     isWaiting: isWaiting,
+    waitSource: waitSource,
     isRetrying: isRetrying,
     isFatalErr: isFatalErr,
     subCount: subCount,
     rawRunning: rawRunning,
     isStreaming: isStreaming,
     inPlanMode: inPlanMode,
+    turnCompleted: Boolean(xjTranscriptTurnCompleted),
+    isCanceled: isCanceled,
+    hasBg: hasGenericBg,
+    txFresh: txFresh,
+    typingCombo: xjUserTypingComboTimes.length > 0 ? xjPruneTypingCombo(Date.now()) : (xjUserTypingCombo || 0),
+  }
+
+  if (xjDebugLockedFrame) {
+    xjDebugLastReason = 'locked:' + xjDebugLockedFrame
+    return isDef ? xjDebugLockedFrame : 'idle'
   }
 
   if (isDef) {
@@ -21118,14 +21278,20 @@ function xjExpressionTick() {
   if (next !== 'idle' || xjLastTurnCanceled) {
     xjExpression.persistentGrin = false
   }
+  var txFreshNow = xjTranscriptActivityAt > 0 && (Date.now() - xjTranscriptActivityAt) < 15000
+  var liveNowForGrin = null
+  try { liveNowForGrin = typeof xjReadLiveStateSafe === 'function' ? xjReadLiveStateSafe(xjEffectiveCidNow()) : null } catch (err) {}
+  var txBlocksGrin = Boolean(txFreshNow && (xjTranscriptActivity === 'running' || xjTranscriptActivity === 'waiting' || (!xjTranscriptTurnCompleted && !xjIsLiveExplicitIdle(liveNowForGrin))))
+  var bgBlocksGrin = Boolean(txFreshNow && (xjTranscriptHasGenericBg || xjTranscriptHasBgWork))
+  var canTriggerGrin = Boolean(!xjLastTurnCanceled && !xjTranscriptHasError && !txBlocksGrin && !bgBlocksGrin && !(liveNowForGrin && (liveNowForGrin.waiting || liveNowForGrin.hasTerminalError || liveNowForGrin.isCanceled || (typeof liveNowForGrin.subagentCount === 'number' && liveNowForGrin.subagentCount > 0))))
   if (xjExpressionIsDefaultRole()) {
-    // 默认皮肤：仅真实运行结束（含流式 chin -> idle）或 swarm/compact 正常结束时持续保持开心；空闲后台 chin -> idle 与取消中断不触发开心
-    if (!xjLastTurnCanceled && (prevWasRunning || prev === 'swarm' || prev === 'compact') && !xjExpression.running && next === 'idle') {
+    // 默认/异瞳皮肤：仅在任务真正完成（运行或协作/压缩正常收尾且转录/实时态确认完成）时持续保持开心
+    if (canTriggerGrin && (prevWasRunning || prev === 'swarm' || prev === 'compact') && !xjExpression.running && next === 'idle') {
       xjExpression.persistentGrin = true
     }
     xjExpressionApply(false)
   } else {
-    if (!xjLastTurnCanceled && prev === 'eat' && next === 'idle' && !xjExpression.override) {
+    if (canTriggerGrin && prev === 'eat' && next === 'idle' && !xjExpression.override) {
       xjExpressionFlash('grin', AntigravityW_EXPRESSION_EAT_TO_IDLE_GRIN_MS)
     } else {
       xjExpressionApply(false)
@@ -21153,6 +21319,7 @@ function xjExpressionReset() {
   if (xjPatHoldTimer) { try { clearTimeout(xjPatHoldTimer) } catch (err) {} xjPatHoldTimer = 0 }
   xjUserTypingUntil = 0
   xjUserTypingCombo = 0
+  xjUserTypingComboTimes = []
   xjDraggingFrameActive = false
   xjRhythmFrame = ''
   xjRhythmBeatParity = 0
@@ -21172,6 +21339,17 @@ function xjExpressionReset() {
   xjDebugHistory = []
   xjDebugLastSignals = null
   xjDebugLastReason = 'idle'
+  xjDebugLockedFrame = ''
+  xjDebugForceCat = false
+  xjDebugForceHairpin = false
+  xjDebugShowBoxes = false
+  xjDebugSimQuota = null
+  xjDebugSimWait = false
+  xjDebugSimActive = ''
+  xjDebugLastWaitSource = ''
+  xjDebugLastWaitHitEl = null
+  if (xjDebugSimTimer) { try { clearTimeout(xjDebugSimTimer) } catch (err) {} xjDebugSimTimer = 0 }
+  if (xjDebugSimBeatTimer) { try { clearInterval(xjDebugSimBeatTimer) } catch (err) {} xjDebugSimBeatTimer = 0 }
   try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(0, 'idle') } catch (err) {}
 }
 function xjExpressionState() {
@@ -21195,6 +21373,10 @@ function xjExpressionInit() {
     window.__xiaojiangExpressionPat = function () { return xjExpressionPat() }
     window.__xiaojiangExpressionReset = function () { return xjExpressionReset() }
     window.__xiaojiangDebug = function () { return xjBuildDebugSnapshot() }
+    window.__xiaojiangSetDebugHud = function (mode, persist) { return (typeof xjSetDebugHudOpen === 'function') ? xjSetDebugHudOpen(mode, persist) : false }
+    window.__xiaojiangDebugLockFrame = function (frame) { return (typeof xjDebugLockFrame === 'function') ? xjDebugLockFrame(frame) : '' }
+    window.__xiaojiangDebugSimulate = function (kind) { return (typeof xjDebugSimulate === 'function') ? xjDebugSimulate(kind) : false }
+    window.__xiaojiangHighlightWaitDom = function () { return (typeof xjHighlightWaitDom === 'function') ? xjHighlightWaitDom() : false }
     var pendingTick = null
     var scheduleTick = function () {
       if (pendingTick) return
@@ -21223,6 +21405,10 @@ function xjExpressionInit() {
       delete window.__xiaojiangExpressionPat
       delete window.__xiaojiangExpressionReset
       delete window.__xiaojiangDebug
+      delete window.__xiaojiangSetDebugHud
+      delete window.__xiaojiangDebugLockFrame
+      delete window.__xiaojiangDebugSimulate
+      delete window.__xiaojiangHighlightWaitDom
     })
   } catch (err) {}
 }
@@ -21361,7 +21547,10 @@ function xjResetHairpinSessionState(nextCid) {
   xjTranscriptSubagentCount = 0
   xjTranscriptHasGenericBg = false
   xjTranscriptHasBgWork = false
+  xjTranscriptTurnCompleted = false
   xjTranscriptTurnKey = ''
+  xjTranscriptLastSig = ''
+  xjTranscriptLastMtimeMs = 0
   xjActiveSubagentCount = 0
   xjLastTurnCanceled = false
   if (typeof xjLastRunningAt !== 'undefined') xjLastRunningAt = 0
@@ -21502,8 +21691,33 @@ function xjPollSessionActiveModel(cid) {
         xjTranscriptSubagentCount = Math.max(0, Math.floor(Number(d.activeSubagentCount) || 0))
         xjTranscriptHasGenericBg = d.hasGenericBgWork === true
         xjTranscriptHasBgWork = d.hasBackgroundWork === true
+        xjTranscriptTurnCompleted = d.turnCompleted === true
         if (typeof d.turnKey === 'string') xjTranscriptTurnKey = d.turnKey
-        xjTranscriptActivityAt = Date.now()
+        var mtimeVal = Number(d.transcriptMtimeMs != null ? d.transcriptMtimeMs : (d.mtimeMs || 0)) || 0
+        var txSig = JSON.stringify([
+          d.activity || '',
+          d.turnKey || '',
+          d.turnCompleted === true,
+          d.isCanceled === true,
+          d.hasError === true,
+          d.isRetrying === true,
+          d.isCompacting === true,
+          d.isTyping === true,
+          d.inPlanMode === true,
+          Math.max(0, Math.floor(Number(d.activeSubagentCount) || 0)),
+          d.hasBackgroundWork === true,
+          mtimeVal,
+        ])
+        if (txSig !== xjTranscriptLastSig) {
+          var isFirstPoll = !xjTranscriptLastSig
+          xjTranscriptLastSig = txSig
+          xjTranscriptLastMtimeMs = mtimeVal
+          if (isFirstPoll && mtimeVal > 0 && (Date.now() - mtimeVal) >= 15000) {
+            xjTranscriptActivityAt = mtimeVal
+          } else {
+            xjTranscriptActivityAt = Date.now()
+          }
+        }
         xjSyncHairpin()
         try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (err) {}
       })
@@ -21730,14 +21944,15 @@ function xjSyncHairpin() {
   try {
     var target = xjEnsureHairpinDom()
     if (!target) return
-    var enabled = !(typeof state !== 'undefined' && state && state.modelHairpin === false)
+    var forceHp = Boolean(typeof xjDebugForceHairpin !== 'undefined' && xjDebugForceHairpin)
+    var enabled = Boolean(forceHp || !(typeof state !== 'undefined' && state && state.modelHairpin === false))
     var resolved = xjResolveEffectiveModel()
     xjHairpinLastRawModel = resolved.rawModel
     xjHairpinLastSelectorModel = resolved.selectorModel
     xjHairpinLastPhase = resolved.phase
     xjHairpinLastIsOrch = resolved.isOrchestrator
     xjHairpinLastIsWorking = resolved.isWorking
-    var el = enabled ? xjResolveGeminiElement(resolved.rawModel) : null
+    var el = enabled ? (xjResolveGeminiElement(resolved.rawModel) || (forceHp ? AntigravityW_GEMINI_ELEMENTS[3] : null)) : null
     xjSyncHairpinPosition()
     if (target.setAttribute) target.setAttribute('data-phase', resolved.phase || 'idle')
     if (target.dataset) target.dataset.phase = resolved.phase || 'idle'
@@ -21892,13 +22107,178 @@ function xjSyncSpriteLayout(url) {
   try { if (typeof xjSyncSpriteCenter === 'function') xjSyncSpriteCenter() } catch (err) {}
   return isCat || riding
 }
+var XJ_HET_DEF = { left: '#8B5CF6', right: '#3B82F6' }
+var XJ_HET_FRAMES = ['idle', 'chill', 'chin', 'compact', 'dragged', 'eat', 'exhausted', 'fall', 'grin', 'retry', 'sad', 'swarm', 'think', 'typing', 'typing_1', 'typing_2', 'typing_3', 'typing_combo']
+var XJ_HET_ROI = { x: 156, y: 300, w: 272, h: 128, cols: 3 }
+var xjHetMaskPromise = null
+var xjHetMaskData = null
+var xjHetCache = Object.create(null)
+var xjHetCacheKeys = []
+var xjHetInFlight = Object.create(null)
+function xjNormHex(v, def) {
+  var s = typeof v === 'string' ? v.trim() : ''
+  if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toUpperCase()
+  var m = /^#([0-9a-fA-F]{3})$/.exec(s)
+  if (m) { var c = m[1].toUpperCase(); return '#' + c[0] + c[0] + c[1] + c[1] + c[2] + c[2] }
+  return def
+}
+function xjGetHetEyeColors() {
+  var ec = (typeof currentRole !== 'undefined' && currentRole && currentRole.eyeColors && typeof currentRole.eyeColors === 'object') ? currentRole.eyeColors : null
+  if (!ec && typeof roleList !== 'undefined' && Array.isArray(roleList)) {
+    for (var i = 0; i < roleList.length; i++) {
+      if (roleList[i] && roleList[i].id === 'heterochromia' && roleList[i].eyeColors) { ec = roleList[i].eyeColors; break }
+    }
+  }
+  return { left: xjNormHex(ec && ec.left, XJ_HET_DEF.left), right: xjNormHex(ec && ec.right, XJ_HET_DEF.right) }
+}
+function xjHexToRgb(hex) {
+  var h = hex.replace('#', '')
+  return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255]
+}
+function xjRgbToHsl(r, g, b) {
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) * 0.5, s = 0, h = 0
+  if (d > 1e-6) {
+    s = d / (l > 0.5 ? (2 - mx - mn) : (mx + mn))
+    if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0))
+    else if (mx === g) h = (b - r) / d + 2
+    else h = (r - g) / d + 4
+    h /= 6
+  }
+  return [h, s, l]
+}
+function xjHslToRgb(h, s, l) {
+  var c = (1 - Math.abs(2 * l - 1)) * s, hp = (h * 6) % 6, x = c * (1 - Math.abs((hp % 2) - 1)), m = l - c * 0.5
+  var r = 0, g = 0, b = 0
+  if (hp < 1) { r = c; g = x } else if (hp < 2) { r = x; g = c } else if (hp < 3) { g = c; b = x }
+  else if (hp < 4) { g = x; b = c } else if (hp < 5) { r = x; b = c } else { r = c; b = x }
+  return [Math.max(0, Math.min(1, r + m)) * 255, Math.max(0, Math.min(1, g + m)) * 255, Math.max(0, Math.min(1, b + m)) * 255]
+}
+function xjExtractFrameFromUrl(u) {
+  var m = /[?&]frame=([a-z0-9_]+)/.exec(String(u || ''))
+  return m ? m[1] : 'idle'
+}
+function xjLoadBlobImg(url) {
+  return fetch(url, { cache: 'no-store' }).then(function (r) {
+    if (!r || !r.ok) throw new Error('img ' + url)
+    return r.blob()
+  }).then(function (blob) {
+    return new Promise(function (resolve, reject) {
+      var bu = URL.createObjectURL(blob)
+      var im = new Image()
+      im.onload = function () { URL.revokeObjectURL(bu); resolve(im) }
+      im.onerror = function (e) { URL.revokeObjectURL(bu); reject(e) }
+      im.src = bu
+    })
+  })
+}
+function xjEnsureHetMaskData() {
+  if (xjHetMaskData) return Promise.resolve(xjHetMaskData)
+  if (!xjHetMaskPromise) {
+    xjHetMaskPromise = xjLoadBlobImg('/xiaojiang/heterochromia-masks.png').then(function (im) {
+      var cv = document.createElement('canvas')
+      cv.width = im.naturalWidth || im.width
+      cv.height = im.naturalHeight || im.height
+      var ctx = cv.getContext('2d')
+      ctx.drawImage(im, 0, 0)
+      xjHetMaskData = { w: cv.width, data: ctx.getImageData(0, 0, cv.width, cv.height).data }
+      return xjHetMaskData
+    }).catch(function () { xjHetMaskPromise = null; return null })
+  }
+  return xjHetMaskPromise
+}
+function xjHetRender(frame, leftHex, rightHex) {
+  var idx = XJ_HET_FRAMES.indexOf(frame)
+  if (idx < 0) return Promise.resolve(null)
+  var key = frame + '|' + leftHex + '|' + rightHex
+  if (xjHetCache[key]) return Promise.resolve(xjHetCache[key])
+  if (xjHetInFlight[key]) return xjHetInFlight[key]
+  var baseUrl = frame === 'idle' ? '/xiaojiang/image.webp' : ('/xiaojiang/image.webp?frame=' + encodeURIComponent(frame))
+  var p = Promise.all([xjLoadBlobImg(baseUrl), xjEnsureHetMaskData()]).then(function (arr) {
+    var im = arr[0], maskObj = arr[1]
+    if (!im || !maskObj) return null
+    var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height
+    var cv = document.createElement('canvas')
+    cv.width = iw; cv.height = ih
+    var ctx = cv.getContext('2d')
+    ctx.drawImage(im, 0, 0)
+    var R = XJ_HET_ROI
+    var imgData = ctx.getImageData(R.x, R.y, R.w, R.h)
+    var px = imgData.data
+    var mx0 = (idx % R.cols) * R.w, my0 = Math.floor(idx / R.cols) * R.h
+    var mw = maskObj.w, md = maskObj.data
+    var lRgb = xjHexToRgb(leftHex), rRgb = xjHexToRgb(rightHex)
+    var lHsl = xjRgbToHsl(lRgb[0], lRgb[1], lRgb[2]), rHsl = xjRgbToHsl(rRgb[0], rRgb[1], rRgb[2])
+    for (var y = 0; y < R.h; y++) {
+      var mRow = ((my0 + y) * mw + mx0) * 4
+      var pRow = y * R.w * 4
+      for (var x = 0; x < R.w; x++) {
+        var mi = mRow + x * 4
+        var wL = md[mi] / 255, wR = md[mi + 1] / 255
+        if (wL <= 0 && wR <= 0) continue
+        var pi = pRow + x * 4
+        var r0 = px[pi] / 255, g0 = px[pi + 1] / 255, b0 = px[pi + 2] / 255
+        var sh = xjRgbToHsl(r0, g0, b0)
+        var outR = px[pi], outG = px[pi + 1], outB = px[pi + 2]
+        if (wL > 0) {
+          var nsL = lHsl[1] > 0.08 ? Math.min(1, sh[1] * 0.45 + lHsl[1] * 0.65) : (sh[1] * lHsl[1] * 2)
+          var nlL = Math.max(0, Math.min(1, sh[2] + (lHsl[2] - 0.55) * 0.35 * Math.sin(Math.PI * sh[2])))
+          var nrL = xjHslToRgb(lHsl[0], nsL, nlL)
+          outR = outR * (1 - wL) + nrL[0] * wL
+          outG = outG * (1 - wL) + nrL[1] * wL
+          outB = outB * (1 - wL) + nrL[2] * wL
+        }
+        if (wR > 0) {
+          var nsR = rHsl[1] > 0.08 ? Math.min(1, sh[1] * 0.45 + rHsl[1] * 0.65) : (sh[1] * rHsl[1] * 2)
+          var nlR = Math.max(0, Math.min(1, sh[2] + (rHsl[2] - 0.55) * 0.35 * Math.sin(Math.PI * sh[2])))
+          var nrR = xjHslToRgb(rHsl[0], nsR, nlR)
+          outR = outR * (1 - wR) + nrR[0] * wR
+          outG = outG * (1 - wR) + nrR[1] * wR
+          outB = outB * (1 - wR) + nrR[2] * wR
+        }
+        px[pi] = Math.round(outR); px[pi + 1] = Math.round(outG); px[pi + 2] = Math.round(outB)
+      }
+    }
+    ctx.putImageData(imgData, R.x, R.y)
+    var outUrl = cv.toDataURL('image/webp', 0.92)
+    xjHetCache[key] = outUrl
+    xjHetCacheKeys.push(key)
+    while (xjHetCacheKeys.length > 36) { delete xjHetCache[xjHetCacheKeys.shift()] }
+    return outUrl
+  }).catch(function () { return null }).then(function (u) { delete xjHetInFlight[key]; return u })
+  xjHetInFlight[key] = p
+  return p
+}
 function xjSetSprite(url, force) {
   var nextUrl = String(url || IMG_URL)
   xjSyncSpriteLayout(nextUrl)
   if (!force && xjLogicalSpriteUrl === nextUrl && xjSpriteMatches(nextUrl)) return false
   xjLogicalSpriteUrl = nextUrl
-  if (typeof xjSetImgCrossOrigin === 'function') xjSetImgCrossOrigin(img, nextUrl)
-  img.src = nextUrl
+  var customHetKey = ''
+  var customHetFrame = ''
+  var customHetEc = null
+  if (typeof currentRole !== 'undefined' && currentRole && currentRole.id === 'heterochromia' && nextUrl.indexOf('id=heterochromia') >= 0) {
+    customHetEc = xjGetHetEyeColors()
+    if (customHetEc.left !== XJ_HET_DEF.left || customHetEc.right !== XJ_HET_DEF.right) {
+      customHetFrame = xjExtractFrameFromUrl(nextUrl)
+      if (XJ_HET_FRAMES.indexOf(customHetFrame) >= 0) {
+        customHetKey = customHetFrame + '|' + customHetEc.left + '|' + customHetEc.right
+      }
+    }
+  }
+  if (customHetKey && xjHetCache[customHetKey]) {
+    img.src = xjHetCache[customHetKey]
+  } else {
+    if (typeof xjSetImgCrossOrigin === 'function') xjSetImgCrossOrigin(img, nextUrl)
+    img.src = nextUrl
+    if (customHetKey) {
+      xjHetRender(customHetFrame, customHetEc.left, customHetEc.right).then(function (dataUrl) {
+        if (!dataUrl || xjLogicalSpriteUrl !== nextUrl) return
+        var nowEc = xjGetHetEyeColors()
+        if (nowEc.left !== customHetEc.left || nowEc.right !== customHetEc.right) return
+        img.src = dataUrl
+      })
+    }
+  }
   var nextRoleKey = xjHitTestRoleKey(nextUrl)
   if (force || !xjLastHitRoleKey || nextRoleKey !== xjLastHitRoleKey) {
     xjLastHitRoleKey = nextRoleKey
@@ -21935,6 +22315,7 @@ function applyRole(id, name, url, skipPersist) {
     if (meta.collisionBox && typeof meta.collisionBox === 'object') currentRole.collisionBox = Object.assign({}, meta.collisionBox)
     if (meta.qBounce && typeof meta.qBounce === 'object') currentRole.qBounce = Object.assign({}, meta.qBounce)
     if (meta.entryEffect) currentRole.entryEffect = meta.entryEffect
+    if (meta.eyeColors && typeof meta.eyeColors === 'object') currentRole.eyeColors = Object.assign({}, meta.eyeColors)
   }
   if (prevId !== id || prevUrl !== url) {
     try { xjNotifyIconCache = '' } catch (err) {}
@@ -24495,7 +24876,24 @@ function loadSizeCfg() {
       xjToast('⚠ 设置读取失败，已暂停保存以免覆盖你的原有设置<br>请刷新页面重试')
     })
 }
+function loadRhythmCfg() {
+  return fetch('/xiaojiang/rhythm-config.json', { cache: 'no-store' })
+    .then(function (r) { return r && r.ok ? r.json() : null })
+    .then(function (d) {
+      if (d && d.rhythm && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
+        window.__xiaojiangApplyRhythmConfig(d.rhythm)
+      }
+      if (d && d.status && typeof d.status === 'object') window.__xjRhythmLastStatus = d.status
+      if (typeof xjSyncMenuPills === 'function') xjSyncMenuPills()
+    })
+    .catch(function () {})
+}
 loadSizeCfg()
+if (typeof window !== 'undefined' && window.__XJ_INITIAL_RHYTHM_CFG__ && typeof window.__xiaojiangApplyRhythmConfig === 'function') {
+  try { window.__xiaojiangApplyRhythmConfig(window.__XJ_INITIAL_RHYTHM_CFG__) } catch (err) {}
+}
+loadRhythmCfg()
+setTimeout(function () { try { if (typeof window.__xiaojiangResyncAll === 'function') window.__xiaojiangResyncAll(true) } catch (err) {} }, 250)
 var sizeCfgAt = 0
 function resyncSizeCfg() {
   try {
@@ -24504,6 +24902,7 @@ function resyncSizeCfg() {
     if (now - last < 2000) return
     sizeCfgAt = now
     loadSizeCfg()
+    loadRhythmCfg()
   } catch (err) {}
 }
 try {
@@ -24675,14 +25074,24 @@ function xjSyncRoleExtras(roleObj) {
   try {
     if (!roleObj || !currentRole || roleObj.id !== currentRole.id) return
     var prevCb = JSON.stringify(currentRole.collisionBox || null)
+    var prevEc = JSON.stringify(currentRole.eyeColors || null)
     if (roleObj.collisionBox && typeof roleObj.collisionBox === 'object') currentRole.collisionBox = Object.assign({}, roleObj.collisionBox)
     else delete currentRole.collisionBox
     if (roleObj.qBounce && typeof roleObj.qBounce === 'object') currentRole.qBounce = Object.assign({}, roleObj.qBounce)
     else delete currentRole.qBounce
     if (roleObj.entryEffect) currentRole.entryEffect = roleObj.entryEffect
     else delete currentRole.entryEffect
+    if (roleObj.eyeColors && typeof roleObj.eyeColors === 'object') currentRole.eyeColors = Object.assign({}, roleObj.eyeColors)
+    else delete currentRole.eyeColors
     var nextCb = JSON.stringify(currentRole.collisionBox || null)
+    var nextEc = JSON.stringify(currentRole.eyeColors || null)
     if (nextCb !== prevCb && root) express()
+    if (nextEc !== prevEc) {
+      try { xjHetCache = Object.create(null); xjHetCacheKeys = [] } catch (e) {}
+      if (currentRole.id === 'heterochromia' && typeof xjResolveSpriteUrl === 'function' && typeof xjSetSprite === 'function') {
+        xjSetSprite(xjResolveSpriteUrl(currentRole.id, currentRole.url), true)
+      }
+    }
   } catch (err) {}
 }
 
@@ -25576,26 +25985,38 @@ function xjPreloadTypingFrames() {
     }
   } catch (err) {}
 }
-function xjEndUserTyping() {
+function xjEndUserTyping(clearCombo) {
   try {
     if (xjUserTypingTimer) { clearTimeout(xjUserTypingTimer); xjUserTypingTimer = null }
     xjUserTypingUntil = 0
-    xjUserTypingCombo = 0
+    if (clearCombo === true) {
+      xjUserTypingComboTimes = []
+      xjUserTypingCombo = 0
+    } else {
+      xjPruneTypingCombo(Date.now())
+    }
     if (typeof root !== 'undefined' && root && root.classList) root.classList.remove('xj-th-press')
     if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
   } catch (err) {}
 }
-function xjTriggerUserTypingStep(playSound) {
+function xjTriggerUserTypingStep(playSound, opts) {
   try {
     if (xjTypingHandsCfg && xjTypingHandsCfg.enabled === false) return false
     xjPreloadTypingFrames()
+    var now = Date.now()
+    var countCombo = !(opts && opts.countCombo === false) && (playSound !== false || (opts && opts.countCombo === true))
     xjUserTypingIdx = (xjUserTypingIdx + 1) % XJ_TYPING_FRAMES.length
-    xjUserTypingCombo = (xjUserTypingCombo || 0) + 1
-    xjUserTypingUntil = Date.now() + XJ_USER_TYPING_HOLD_MS
+    if (countCombo) {
+      xjUserTypingComboTimes.push(now)
+      xjPruneTypingCombo(now)
+    } else {
+      xjPruneTypingCombo(now)
+    }
+    xjUserTypingUntil = now + XJ_USER_TYPING_HOLD_MS
     if (xjUserTypingTimer) { try { clearTimeout(xjUserTypingTimer) } catch (err) {} xjUserTypingTimer = null }
     xjUserTypingTimer = setTimeout(function () {
       xjUserTypingTimer = null
-      if (Date.now() >= xjUserTypingUntil) xjEndUserTyping()
+      if (Date.now() >= xjUserTypingUntil) xjEndUserTyping(false)
     }, XJ_USER_TYPING_HOLD_MS + 20)
     if (playSound !== false) xjThSound()
     if ((!xjTypingHandsCfg || xjTypingHandsCfg.bodyPress !== false) && typeof root !== 'undefined' && root && root.classList) {
@@ -25608,13 +26029,13 @@ function xjTriggerUserTypingStep(playSound) {
 function xjTypingHandsSync() {
   try {
     var c = xjTypingHandsCfg || {}
-    if (c.enabled === false) xjEndUserTyping()
+    if (c.enabled === false) xjEndUserTyping(true)
     else xjPreloadTypingFrames()
   } catch (err) {}
 }
-function xjThEditable() {
+function xjThEditable(targetEl) {
   try {
-    var ae = document.activeElement
+    var ae = targetEl || document.activeElement
     if (!ae) return false
     var tag = String(ae.tagName || '').toLowerCase()
     if (tag === 'textarea') return true
@@ -25634,11 +26055,30 @@ function xjThEditable() {
 function xjThOnKeyDown(e) {
   try {
     if (xjTypingHandsCfg && xjTypingHandsCfg.enabled === false) return
-    if (!xjThEditable()) return
+    if (!xjThEditable(e && e.target)) return
     if (xjComposingNow() || (e && (e.isComposing === true || e.keyCode === 229))) return
     if (e && e.repeat) return
     if (e && (e.ctrlKey || e.metaKey || e.altKey)) return
-    xjTriggerUserTypingStep(true)
+    xjLastKeydownStepAt = Date.now()
+    xjTriggerUserTypingStep(true, { countCombo: true })
+  } catch (err) {}
+}
+function xjThOnInputEvent(e) {
+  try {
+    if (xjTypingHandsCfg && xjTypingHandsCfg.enabled === false) return
+    if (!xjThEditable(e && e.target)) return
+    var evType = String((e && e.type) || '')
+    if (evType === 'compositionupdate' && e && e.data === '') return
+    if (evType === 'beforeinput' || evType === 'input') {
+      var it = String((e && e.inputType) || '')
+      if (it && !/^(?:insertText|insertCompositionText|insertFromComposition|insertLineBreak|insertParagraph|deleteContentBackward|deleteContentForward|deleteByComposition)$/.test(it)) return
+    }
+    var now = Date.now()
+    if (now - xjLastKeydownStepAt < 45) return
+    if (now - xjLastInputStepAt < 45) return
+    xjLastInputStepAt = now
+    var isIme = Boolean(xjComposingNow() || (e && (e.isComposing === true || evType === 'compositionupdate' || String(e.inputType || '').indexOf('Composition') >= 0)))
+    xjTriggerUserTypingStep(!isIme, { countCombo: true })
   } catch (err) {}
 }
 function xjThOnKeyUp() {
@@ -25772,6 +26212,503 @@ function xjEnhanceTick() {
     xjEnhancePilotTick(now)
   } catch (err) { }
 }
+// ---------- 可视化调试面板 ----------
+var XJ_DBG_FRAMES = [
+  ['idle', '待机'], ['think', '思考'], ['typing', '打字'], ['eat', '干饭'],
+  ['wait', '等待'], ['chin', '托腮'], ['swarm', '蜂群'], ['compact', '压缩'],
+  ['retry', '重试'], ['exhausted', '耗尽'], ['grin', '开心'], ['sad', '伤心'],
+  ['xd', '轻戳'], ['dragged', '被拎起'], ['fall', '下落'], ['music_l', '律动左'],
+  ['music_r', '律动右'], ['chill', '摸鱼'], ['sleep', '打盹'], ['pat', '摸头'],
+  ['typing_combo', '连击飙码'],
+]
+var xjDebugHudEl = null
+var xjDebugHudTimer = 0
+var xjDebugHlTimer = 0
+var xjDebugHlEl = null
+var xjDebugBoxOuterEl = null
+var xjDebugBoxInnerEl = null
+var xjDebugHudRefs = null
+function xjDbgFmtTime(ts) {
+  var d = new Date(ts || Date.now())
+  function p(n, len) { var s = String(n); while (s.length < len) s = '0' + s; return s }
+  return p(d.getHours(), 2) + ':' + p(d.getMinutes(), 2) + ':' + p(d.getSeconds(), 2) + '.' + p(d.getMilliseconds(), 3)
+}
+function xjSyncDebugBoxes() {
+  try {
+    if (!root || typeof document === 'undefined' || !document.createElement) return
+    if (!xjDebugShowBoxes) {
+      if (xjDebugBoxOuterEl && xjDebugBoxOuterEl.parentNode) xjDebugBoxOuterEl.parentNode.removeChild(xjDebugBoxOuterEl)
+      if (xjDebugBoxInnerEl && xjDebugBoxInnerEl.parentNode) xjDebugBoxInnerEl.parentNode.removeChild(xjDebugBoxInnerEl)
+      xjDebugBoxOuterEl = null
+      xjDebugBoxInnerEl = null
+      return
+    }
+    if (!xjDebugBoxOuterEl) {
+      xjDebugBoxOuterEl = document.createElement('div')
+      xjDebugBoxOuterEl.className = 'xj-dbg-box-outer'
+      var tag = document.createElement('span')
+      tag.className = 'xj-dbg-box-tag'
+      tag.textContent = '610x610'
+      xjDebugBoxOuterEl.appendChild(tag)
+      root.appendChild(xjDebugBoxOuterEl)
+    }
+    if (!xjDebugBoxInnerEl) {
+      xjDebugBoxInnerEl = document.createElement('div')
+      xjDebugBoxInnerEl.className = 'xj-dbg-box-inner'
+      root.appendChild(xjDebugBoxInnerEl)
+    }
+    var cb = (typeof xjRoleCollisionBox === 'function') ? xjRoleCollisionBox() : null
+    var lPct = (cb && cb.enabled === true) ? Math.max(0, Math.min(30, Number(cb.left) || 0)) : 0
+    var rPct = (cb && cb.enabled === true) ? Math.max(0, Math.min(30, Number(cb.right) || 0)) : 0
+    var tPct = (cb && cb.enabled === true) ? Math.max(0, Math.min(30, Number(cb.top) || 0)) : 0
+    var bPct = (cb && cb.enabled === true) ? Math.max(0, Math.min(30, Number(cb.bottom) || 0)) : 0
+    if (typeof state !== 'undefined' && state && state.flip) { var tmp = lPct; lPct = rPct; rPct = tmp }
+    xjDebugBoxInnerEl.style.left = lPct + '%'
+    xjDebugBoxInnerEl.style.right = rPct + '%'
+    xjDebugBoxInnerEl.style.top = tPct + '%'
+    xjDebugBoxInnerEl.style.bottom = bPct + '%'
+  } catch (err) {}
+}
+function xjHighlightWaitDom() {
+  try {
+    if (xjDebugHlTimer) { clearTimeout(xjDebugHlTimer); xjDebugHlTimer = 0 }
+    if (xjDebugHlEl && xjDebugHlEl.classList) xjDebugHlEl.classList.remove('xj-dbg-hl')
+    xjDebugHlEl = null
+    var el = xjDebugLastWaitHitEl
+    if (!el || !el.classList || !el.isConnected) return false
+    xjDebugHlEl = el
+    try { if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: 'smooth' }) } catch (e) {}
+    el.classList.add('xj-dbg-hl')
+    xjDebugHlTimer = setTimeout(function () {
+      xjDebugHlTimer = 0
+      try { if (xjDebugHlEl && xjDebugHlEl.classList) xjDebugHlEl.classList.remove('xj-dbg-hl') } catch (e) {}
+      xjDebugHlEl = null
+    }, 2000)
+    return true
+  } catch (err) { return false }
+}
+function xjDebugLockFrame(frame) {
+  var next = String(frame || '').trim()
+  if (next && next === xjDebugLockedFrame) next = ''
+  xjDebugLockedFrame = next
+  try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (e) {}
+  try { if (typeof xjExpressionApply === 'function') xjExpressionApply(false) } catch (e) {}
+  try { xjRenderDebugHud() } catch (e) {}
+  return xjDebugLockedFrame
+}
+function xjClearDebugSimTimers() {
+  var prevSim = xjDebugSimActive
+  if (xjDebugSimTimer) { try { clearTimeout(xjDebugSimTimer) } catch (e) {} xjDebugSimTimer = 0 }
+  if (xjDebugSimBeatTimer) { try { clearInterval(xjDebugSimBeatTimer) } catch (e) {} xjDebugSimBeatTimer = 0 }
+  if (prevSim === 'bpm72') {
+    xjRhythmFrame = ''
+  }
+  if (prevSim === 'typing_combo') {
+    xjUserTypingUntil = 0
+    xjUserTypingComboTimes = []
+    xjUserTypingCombo = 0
+  }
+  if (prevSim === 'idle_sleep') {
+    xjLastInteractAt = Date.now()
+    xjDesktopIdleStage = ''
+    try { if (root && root.classList) root.classList.remove('xj-idle-breath') } catch (e) {}
+  }
+  xjDebugSimActive = ''
+  xjDebugSimQuota = null
+  xjDebugSimWait = false
+  if (prevSim === 'exhausted_1pct' || prevSim === 'wait_approval') {
+    try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (e) {}
+  }
+}
+function xjDebugSimulate(kind) {
+  var mode = String(kind || '').trim()
+  if (!mode || mode === 'reset' || mode === xjDebugSimActive) {
+    xjClearDebugSimTimers()
+    xjLastInteractAt = Date.now()
+    xjDesktopIdleStage = ''
+    xjUserTypingComboTimes = []
+    xjUserTypingCombo = 0
+    xjUserTypingUntil = 0
+    try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (e) {}
+    try { if (typeof xjExpressionApply === 'function') xjExpressionApply(false) } catch (e) {}
+    try { xjRenderDebugHud() } catch (e) {}
+    return ''
+  }
+  xjClearDebugSimTimers()
+  xjDebugSimActive = mode
+  if (mode === 'typing_combo') {
+    var now = Date.now()
+    xjUserTypingComboTimes = []
+    for (var i = 0; i < XJ_TYPING_COMBO_THRESHOLD; i++) xjUserTypingComboTimes.push(now - (i * 80))
+    xjPruneTypingCombo(now)
+    xjUserTypingUntil = now + 3000
+    xjDebugSimTimer = setTimeout(function () {
+      xjDebugSimTimer = 0
+      if (xjDebugSimActive === 'typing_combo') xjDebugSimulate('reset')
+    }, 3100)
+    try { if (typeof xjExpressionApply === 'function') xjExpressionApply(false) } catch (e) {}
+  } else if (mode === 'bpm72') {
+    var beatStep = function () {
+      xjRhythmBeatParity = (xjRhythmBeatParity + 1) & 1
+      xjRhythmFrame = xjRhythmBeatParity ? 'music_r' : 'music_l'
+      try { if (typeof xjExpressionApply === 'function') xjExpressionApply(false) } catch (e) {}
+      try {
+        if (body && typeof body.animate === 'function') {
+          body.animate([{ transform: 'scaleY(0.95) scaleX(1.03)' }, { transform: 'scaleY(1) scaleX(1)' }], { duration: 220, easing: 'cubic-bezier(.34,1.56,.64,1)' })
+        }
+      } catch (e) {}
+    }
+    beatStep()
+    xjDebugSimBeatTimer = setInterval(beatStep, 833)
+  } else if (mode === 'exhausted_1pct') {
+    xjDebugSimQuota = { h5: 1, wk: 1 }
+    try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (e) {}
+  } else if (mode === 'wait_approval') {
+    xjDebugSimWait = true
+    try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (e) {}
+  } else if (mode === 'idle_sleep') {
+    xjLastInteractAt = Date.now() - 185000
+    try { if (typeof xjSyncDesktopIdleStage === 'function') xjSyncDesktopIdleStage() } catch (e) {}
+    try { if (typeof xjExpressionApply === 'function') xjExpressionApply(false) } catch (e) {}
+  }
+  try { xjRenderDebugHud() } catch (e) {}
+  return xjDebugSimActive
+}
+function xjDebugCopyPack() {
+  try {
+    var snap = xjBuildDebugSnapshot()
+    var vp = (typeof viewport === 'function') ? viewport() : { w: window.innerWidth || 0, h: window.innerHeight || 0 }
+    var pack = {
+      capturedAt: new Date().toISOString(),
+      viewport: vp,
+      role: snap.role,
+      overlays: {
+        forceHairpin: Boolean(xjDebugForceHairpin),
+        forceCat: Boolean(xjDebugForceCat),
+        showBoxes: Boolean(xjDebugShowBoxes),
+      },
+      snapshot: snap,
+    }
+    var txt = JSON.stringify(pack, null, 2)
+    var done = function () {
+      if (xjDebugHudRefs && xjDebugHudRefs.copyBtn) {
+        xjDebugHudRefs.copyBtn.textContent = '已复制'
+        setTimeout(function () { if (xjDebugHudRefs && xjDebugHudRefs.copyBtn) xjDebugHudRefs.copyBtn.textContent = '复制诊断' }, 1200)
+      }
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(txt).then(done).catch(function () { done() })
+    } else if (typeof document !== 'undefined' && document.createElement) {
+      var ta = document.createElement('textarea')
+      ta.value = txt
+      ta.style.position = 'fixed'
+      ta.style.left = '-9999px'
+      document.body.appendChild(ta)
+      ta.select()
+      try { document.execCommand('copy') } catch (e) {}
+      document.body.removeChild(ta)
+      done()
+    }
+  } catch (err) {}
+}
+function xjBuildDebugHud() {
+  if (xjDebugHudEl || typeof document === 'undefined' || !document.body || !document.createElement) return
+  var hud = document.createElement('div')
+  hud.className = 'xj-debug-hud'
+  hud.setAttribute('data-xj-hit', '1')
+  var hd = document.createElement('div')
+  hd.className = 'xj-dbg-hd'
+  var title = document.createElement('span')
+  title.className = 'xj-dbg-title'
+  title.textContent = '小江调试面板'
+  var hdBtns = document.createElement('div')
+  hdBtns.style.display = 'flex'
+  hdBtns.style.gap = '4px'
+  var copyBtn = document.createElement('button')
+  copyBtn.type = 'button'
+  copyBtn.className = 'xj-dbg-btn'
+  copyBtn.textContent = '复制诊断'
+  copyBtn.onclick = function () { xjDebugCopyPack() }
+  var closeBtn = document.createElement('button')
+  closeBtn.type = 'button'
+  closeBtn.className = 'xj-dbg-btn'
+  closeBtn.textContent = '关闭'
+  closeBtn.onclick = function () { xjSetDebugHudOpen(false, true) }
+  hdBtns.appendChild(copyBtn)
+  hdBtns.appendChild(closeBtn)
+  hd.appendChild(title)
+  hd.appendChild(hdBtns)
+  hud.appendChild(hd)
+  var dragState = null
+  hd.addEventListener('pointerdown', function (e) {
+    if (e.target === copyBtn || e.target === closeBtn) return
+    var rect = hud.getBoundingClientRect()
+    dragState = { sx: e.clientX, sy: e.clientY, ox: rect.left, oy: rect.top }
+    hud.style.left = Math.round(rect.left) + 'px'
+    hud.style.top = Math.round(rect.top) + 'px'
+    try { hd.setPointerCapture(e.pointerId) } catch (err) {}
+  })
+  hd.addEventListener('pointermove', function (e) {
+    if (!dragState) return
+    var nx = Math.max(8, Math.min((window.innerWidth || 1200) - 80, dragState.ox + (e.clientX - dragState.sx)))
+    var ny = Math.max(8, Math.min((window.innerHeight || 800) - 48, dragState.oy + (e.clientY - dragState.sy)))
+    hud.style.left = Math.round(nx) + 'px'
+    hud.style.top = Math.round(ny) + 'px'
+  })
+  hd.addEventListener('pointerup', function () { dragState = null })
+  var bd = document.createElement('div')
+  bd.className = 'xj-dbg-bd'
+  var secA = document.createElement('div')
+  secA.className = 'xj-dbg-sec'
+  secA.innerHTML = '<div class="xj-dbg-st"><span>决策透视</span><span id="xj-dbg-role"></span></div>'
+  var kv = document.createElement('div')
+  kv.className = 'xj-dbg-kv'
+  function addRow(label) {
+    var k = document.createElement('span')
+    k.className = 'xj-dbg-k'
+    k.textContent = label
+    var v = document.createElement('span')
+    v.className = 'xj-dbg-v'
+    kv.appendChild(k)
+    kv.appendChild(v)
+    return v
+  }
+  var vFrame = addRow('当前帧')
+  var vReason = addRow('决策原因')
+  var vQuota = addRow('额度(5h/周)')
+  var vCombo = addRow('打字连击')
+  var kWait = document.createElement('span')
+  kWait.className = 'xj-dbg-k'
+  kWait.textContent = '等待来源'
+  var vWaitWrap = document.createElement('span')
+  vWaitWrap.className = 'xj-dbg-v'
+  var vWaitBtn = document.createElement('button')
+  vWaitBtn.type = 'button'
+  vWaitBtn.className = 'xj-dbg-link'
+  vWaitBtn.onclick = function () { xjHighlightWaitDom() }
+  vWaitWrap.appendChild(vWaitBtn)
+  kv.appendChild(kWait)
+  kv.appendChild(vWaitWrap)
+  secA.appendChild(kv)
+  var lightsWrap = document.createElement('div')
+  lightsWrap.className = 'xj-dbg-lights'
+  var lightLabels = [
+    ['hardEx', '硬耗尽'], ['lowEx', '低额耗尽'], ['compact', '压缩整理'],
+    ['wait', '等待用户'], ['retry', '重试中'], ['fatal', '致命错误'],
+    ['swarm', '蜂群协作'], ['running', '运行中'], ['stream', '正文流式'],
+    ['plan', '规划思考'], ['bg', '后台任务'], ['txFresh', '转录新鲜'],
+  ]
+  var lightEls = {}
+  for (var li = 0; li < lightLabels.length; li++) {
+    var le = document.createElement('div')
+    le.className = 'xj-dbg-light'
+    le.textContent = lightLabels[li][1]
+    lightsWrap.appendChild(le)
+    lightEls[lightLabels[li][0]] = le
+  }
+  secA.appendChild(lightsWrap)
+  bd.appendChild(secA)
+  var secB = document.createElement('div')
+  secB.className = 'xj-dbg-sec'
+  secB.innerHTML = '<div class="xj-dbg-st"><span>控制与模拟</span><span>锁定/叠层/测试</span></div>'
+  var frameGrid = document.createElement('div')
+  frameGrid.className = 'xj-dbg-grid'
+  var unlockBtn = document.createElement('button')
+  unlockBtn.type = 'button'
+  unlockBtn.className = 'xj-dbg-btn'
+  unlockBtn.textContent = '解锁'
+  unlockBtn.onclick = function () { xjDebugLockFrame('') }
+  frameGrid.appendChild(unlockBtn)
+  var frameBtns = {}
+  for (var fi = 0; fi < XJ_DBG_FRAMES.length; fi++) {
+    (function (fkey, fname) {
+      var fb = document.createElement('button')
+      fb.type = 'button'
+      fb.className = 'xj-dbg-btn'
+      fb.textContent = fname
+      fb.title = fkey
+      fb.onclick = function () { xjDebugLockFrame(fkey) }
+      frameGrid.appendChild(fb)
+      frameBtns[fkey] = fb
+    })(XJ_DBG_FRAMES[fi][0], XJ_DBG_FRAMES[fi][1])
+  }
+  secB.appendChild(frameGrid)
+  var ovGrid = document.createElement('div')
+  ovGrid.className = 'xj-dbg-grid'
+  var hpBtn = document.createElement('button')
+  hpBtn.type = 'button'
+  hpBtn.className = 'xj-dbg-btn'
+  hpBtn.textContent = '强显发夹'
+  hpBtn.onclick = function () { xjDebugForceHairpin = !xjDebugForceHairpin; try { xjSyncHairpin() } catch (e) {} xjRenderDebugHud() }
+  var catBtn = document.createElement('button')
+  catBtn.type = 'button'
+  catBtn.className = 'xj-dbg-btn'
+  catBtn.textContent = '强显猫骑江'
+  catBtn.onclick = function () { xjDebugForceCat = !xjDebugForceCat; try { xjSyncSpriteLayout(currentRole && currentRole.url || IMG_URL) } catch (e) {} xjRenderDebugHud() }
+  var boxBtn = document.createElement('button')
+  boxBtn.type = 'button'
+  boxBtn.className = 'xj-dbg-btn'
+  boxBtn.textContent = '碰撞与610框'
+  boxBtn.onclick = function () { xjDebugShowBoxes = !xjDebugShowBoxes; xjSyncDebugBoxes(); xjRenderDebugHud() }
+  ovGrid.appendChild(hpBtn)
+  ovGrid.appendChild(catBtn)
+  ovGrid.appendChild(boxBtn)
+  secB.appendChild(ovGrid)
+  var simGrid = document.createElement('div')
+  simGrid.className = 'xj-dbg-grid'
+  var simDefs = [
+    ['typing_combo', '连击飙码'], ['bpm72', '72 BPM'], ['exhausted_1pct', '1%耗尽'],
+    ['wait_approval', '等待审批'], ['idle_sleep', '静置打盹'], ['reset', '恢复'],
+  ]
+  var simBtns = {}
+  for (var si = 0; si < simDefs.length; si++) {
+    (function (skey, sname) {
+      var sb = document.createElement('button')
+      sb.type = 'button'
+      sb.className = 'xj-dbg-btn'
+      sb.textContent = sname
+      sb.onclick = function () { xjDebugSimulate(skey) }
+      simGrid.appendChild(sb)
+      if (skey !== 'reset') simBtns[skey] = sb
+    })(simDefs[si][0], simDefs[si][1])
+  }
+  secB.appendChild(simGrid)
+  bd.appendChild(secB)
+  var secC = document.createElement('div')
+  secC.className = 'xj-dbg-sec'
+  var secCHd = document.createElement('div')
+  secCHd.className = 'xj-dbg-st'
+  secCHd.textContent = '状态切换时间线 (最近20条)'
+  var logEl = document.createElement('div')
+  logEl.className = 'xj-dbg-log'
+  secC.appendChild(secCHd)
+  secC.appendChild(logEl)
+  bd.appendChild(secC)
+  hud.appendChild(bd)
+  document.body.appendChild(hud)
+  xjDebugHudEl = hud
+  xjDebugHudRefs = {
+    copyBtn: copyBtn,
+    roleEl: secA.querySelector('#xj-dbg-role'),
+    vFrame: vFrame,
+    vReason: vReason,
+    vQuota: vQuota,
+    vCombo: vCombo,
+    vWaitBtn: vWaitBtn,
+    lightEls: lightEls,
+    unlockBtn: unlockBtn,
+    frameBtns: frameBtns,
+    hpBtn: hpBtn,
+    catBtn: catBtn,
+    boxBtn: boxBtn,
+    simBtns: simBtns,
+    logEl: logEl,
+  }
+  xjRenderDebugHud()
+}
+function xjRenderDebugHud() {
+  if (!xjDebugHudEl || !xjDebugHudRefs) return
+  try {
+    var snap = xjBuildDebugSnapshot()
+    var r = xjDebugHudRefs
+    if (r.roleEl) r.roleEl.textContent = snap.role ? (snap.role.name + ' (' + snap.role.id + ')') : '-'
+    r.vFrame.textContent = snap.frame + ' (base=' + snap.base + (snap.override ? (', ov=' + snap.override) : '') + ')'
+    r.vReason.textContent = snap.reason + (snap.lockedFrame ? (' [已锁 ' + snap.lockedFrame + ']') : '')
+    var h5s = (snap.quota && snap.quota.h5 !== null) ? (snap.quota.h5.toFixed(1) + '%') : '-'
+    var wks = (snap.quota && snap.quota.wk !== null) ? (snap.quota.wk.toFixed(1) + '%') : '-'
+    r.vQuota.textContent = h5s + ' / ' + wks
+    r.vCombo.textContent = snap.typingCombo + ' / ' + XJ_TYPING_COMBO_THRESHOLD + ' · ' + (snap.typingComboWindowMs / 1000).toFixed(1) + 's'
+    if (snap.waitSource) {
+      r.vWaitBtn.textContent = snap.waitSource + (xjDebugLastWaitHitEl ? ' (点击高亮)' : '')
+      r.vWaitBtn.disabled = !xjDebugLastWaitHitEl
+    } else {
+      r.vWaitBtn.textContent = '无'
+      r.vWaitBtn.disabled = true
+    }
+    var sg = snap.signals || {}
+    function setLight(key, on, warn) {
+      var el = r.lightEls[key]
+      if (!el) return
+      el.classList.toggle('is-on', Boolean(on && !warn))
+      el.classList.toggle('is-warn', Boolean(on && warn))
+    }
+    setLight('hardEx', sg.isExhausted && !sg.quotaLowExhausted, true)
+    setLight('lowEx', sg.quotaLowExhausted, true)
+    setLight('compact', sg.isCompacting, false)
+    setLight('wait', sg.isWaiting, true)
+    setLight('retry', sg.isRetrying, true)
+    setLight('fatal', sg.isFatalErr, true)
+    setLight('swarm', sg.subCount > 0, false)
+    setLight('running', sg.rawRunning, false)
+    setLight('stream', sg.isStreaming, false)
+    setLight('plan', sg.inPlanMode, false)
+    setLight('bg', sg.hasBg, false)
+    setLight('txFresh', sg.txFresh, false)
+    r.unlockBtn.classList.toggle('is-on', !snap.lockedFrame)
+    for (var fk in r.frameBtns) {
+      if (Object.prototype.hasOwnProperty.call(r.frameBtns, fk)) {
+        r.frameBtns[fk].classList.toggle('is-on', snap.lockedFrame === fk)
+      }
+    }
+    r.hpBtn.classList.toggle('is-on', xjDebugForceHairpin)
+    r.catBtn.classList.toggle('is-on', xjDebugForceCat)
+    r.boxBtn.classList.toggle('is-on', xjDebugShowBoxes)
+    for (var sk in r.simBtns) {
+      if (Object.prototype.hasOwnProperty.call(r.simBtns, sk)) {
+        r.simBtns[sk].classList.toggle('is-on', snap.simActive === sk)
+      }
+    }
+    var lines = []
+    for (var hi = snap.history.length - 1; hi >= 0; hi--) {
+      var h = snap.history[hi]
+      lines.push(xjDbgFmtTime(h.ts) + '  ' + h.from + ' -> ' + h.to + '  ' + h.reason)
+    }
+    r.logEl.textContent = lines.length ? lines.join('\n') : '暂无切换记录'
+    r.logEl.style.whiteSpace = 'pre-wrap'
+  } catch (err) {}
+}
+function xjSetDebugHudOpen(mode, persist) {
+  var next = mode === 'toggle' ? !xjDebugHudOpen : Boolean(mode)
+  if (next === xjDebugHudOpen && persist !== true) {
+    if (next && !xjDebugHudEl) xjBuildDebugHud()
+    return xjDebugHudOpen
+  }
+  xjDebugHudOpen = next
+  if (next) {
+    xjBuildDebugHud()
+    xjSyncDebugBoxes()
+    if (!xjDebugHudTimer && typeof setInterval === 'function') {
+      xjDebugHudTimer = setInterval(function () { xjRenderDebugHud() }, 250)
+    }
+  } else {
+    if (xjDebugHudTimer) { try { clearInterval(xjDebugHudTimer) } catch (e) {} xjDebugHudTimer = 0 }
+    if (xjDebugHudEl && xjDebugHudEl.parentNode) { try { xjDebugHudEl.parentNode.removeChild(xjDebugHudEl) } catch (e) {} }
+    xjDebugHudEl = null
+    xjDebugHudRefs = null
+    xjDebugShowBoxes = false
+    xjSyncDebugBoxes()
+  }
+  if (persist === true && typeof fetch === 'function') {
+    fetch('/xiaojiang/agy-config.json', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ debugMode: next }),
+    }).catch(function () {})
+  }
+  return xjDebugHudOpen
+}
+function xjDebugDisposeHud() {
+  if (xjDebugHudTimer) { try { clearInterval(xjDebugHudTimer) } catch (e) {} xjDebugHudTimer = 0 }
+  if (xjDebugHlTimer) { try { clearTimeout(xjDebugHlTimer) } catch (e) {} xjDebugHlTimer = 0 }
+  if (xjDebugHlEl && xjDebugHlEl.classList) { try { xjDebugHlEl.classList.remove('xj-dbg-hl') } catch (e) {} }
+  xjDebugHlEl = null
+  xjClearDebugSimTimers()
+  if (xjDebugHudEl && xjDebugHudEl.parentNode) { try { xjDebugHudEl.parentNode.removeChild(xjDebugHudEl) } catch (e) {} }
+  xjDebugHudEl = null
+  xjDebugHudRefs = null
+  xjDebugShowBoxes = false
+  xjSyncDebugBoxes()
+}
 function xjEnhanceInit() {
   try {
     xjProbeSidebar()
@@ -25791,10 +26728,22 @@ function xjEnhanceInit() {
 }
 var xjEnhanceSidebarMo = null
 var xjEnhanceResizeHandler = null
-var xjThOnBlur = function () { try { xjEndUserTyping() } catch (err) { } }
+var xjThOnBlur = function () { try { xjEndUserTyping(true) } catch (err) { } }
+var xjDebugHotkey = function (e) {
+  try {
+    if (e && e.ctrlKey && e.shiftKey && e.altKey && !e.metaKey && (String(e.code || '') === 'KeyD' || String(e.key || '').toLowerCase() === 'd')) {
+      if (typeof e.preventDefault === 'function') e.preventDefault()
+      if (typeof xjSetDebugHudOpen === 'function') xjSetDebugHudOpen('toggle', true)
+    }
+  } catch (err) {}
+}
 
 try {
   window.addEventListener('keydown', xjThOnKeyDown, true)
+  window.addEventListener('keydown', xjDebugHotkey, true)
+  window.addEventListener('beforeinput', xjThOnInputEvent, true)
+  window.addEventListener('input', xjThOnInputEvent, true)
+  window.addEventListener('compositionupdate', xjThOnInputEvent, true)
   window.addEventListener('keyup', xjThOnKeyUp, true)
   window.addEventListener('blur', xjThOnBlur)
 } catch (err) { }
@@ -25849,10 +26798,13 @@ function xjOnStateMotion(prevFrame, nextFrame) {
   try {
     if (nextFrame !== 'idle' && nextFrame !== 'chill' && nextFrame !== 'sleep') xjMarkInteraction()
     if (!body) return
+    var sinkTarget = (typeof stateWrap !== 'undefined' && stateWrap) ? stateWrap : body
     if (nextFrame === 'exhausted') {
-      body.classList.add('xj-state-sink')
+      sinkTarget.classList.add('xj-state-sink')
+      if (sinkTarget !== body) body.classList.remove('xj-state-sink')
     } else {
-      body.classList.remove('xj-state-sink')
+      sinkTarget.classList.remove('xj-state-sink')
+      if (sinkTarget !== body) body.classList.remove('xj-state-sink')
     }
     if ((nextFrame === 'grin' || nextFrame === 'happy') && typeof body.animate === 'function') {
       body.animate([
@@ -25978,7 +26930,7 @@ window.__xiaojiangRhythmPress = function (beat) {
         xjRhythmFrame = ''
         if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
       }
-      xjTriggerUserTypingStep(false)
+      xjTriggerUserTypingStep(false, { countCombo: false })
     } else {
       var parity = (beat && typeof beat.beat === 'number' && isFinite(beat.beat)) ? (beat.beat & 1) : ((xjRhythmBeatParity + 1) & 1)
       xjRhythmBeatParity = parity
@@ -26053,10 +27005,19 @@ window.__xiaojiangApplyRhythmConfig = function (cfg) {
     }
     window.__xjRhythmCfg = next
     window.__xjRhythmHandsOnly = Boolean(next.typingHandsOnly)
-    if (!next.audioBeat) window.__xjRhythmMusic = false
+    if (!next.audioBeat || next.typingHandsOnly) {
+      if (!next.audioBeat) window.__xjRhythmMusic = false
+      if (typeof xjRhythmFrameTimer !== 'undefined' && xjRhythmFrameTimer) { clearTimeout(xjRhythmFrameTimer); xjRhythmFrameTimer = 0 }
+      if (typeof xjRhythmFrame !== 'undefined' && xjRhythmFrame) {
+        xjRhythmFrame = ''
+        if (typeof xjExpressionTick === 'function') xjExpressionTick()
+        else if (typeof xjExpressionApply === 'function') xjExpressionApply(false)
+      }
+    }
     var ctrl = next.audioBeat ? xjEnsureRhythmController() : xjRhythmCtrl
     if (ctrl) ctrl.applyConfig(next)
     if (typeof window.__xjSyncDesktopMenuUI === 'function') window.__xjSyncDesktopMenuUI()
+    if (typeof xjSyncMenuPills === 'function') xjSyncMenuPills()
     return true
   } catch (err) { return false }
 }
@@ -26162,8 +27123,13 @@ window.__xjDisposeHooks.push(function () {
   try { if (xjSidebarRo) { xjSidebarRo.disconnect(); xjSidebarRo = null } } catch (e) {}
   try { if (xjEnhanceResizeHandler) { window.removeEventListener('resize', xjEnhanceResizeHandler); xjEnhanceResizeHandler = null } } catch (e) {}
   try { window.removeEventListener('keydown', xjThOnKeyDown, true) } catch (e) {}
+  try { window.removeEventListener('keydown', xjDebugHotkey, true) } catch (e) {}
+  try { window.removeEventListener('beforeinput', xjThOnInputEvent, true) } catch (e) {}
+  try { window.removeEventListener('input', xjThOnInputEvent, true) } catch (e) {}
+  try { window.removeEventListener('compositionupdate', xjThOnInputEvent, true) } catch (e) {}
   try { window.removeEventListener('keyup', xjThOnKeyUp, true) } catch (e) {}
   try { window.removeEventListener('blur', xjThOnBlur) } catch (e) {}
+  try { if (typeof xjDebugDisposeHud === 'function') xjDebugDisposeHud() } catch (e) {}
   try {
     if (root && root.querySelectorAll) {
       var notes = root.querySelectorAll('.xj-note-particle')

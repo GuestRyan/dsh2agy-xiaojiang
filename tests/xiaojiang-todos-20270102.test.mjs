@@ -318,7 +318,7 @@ test('UI-P1-01: 实时额度 <= 1% 自动切入 exhausted，不抢占 wait，恢
   assert.equal(sb.ctx.xjExpressionFrame(), 'exhausted')
 })
 
-test('OPS-P2-12: window.__xiaojiangDebug() 只读快照、完整信号字段与 15 条历史上限', () => {
+test('OPS-P2-12: window.__xiaojiangDebug() 只读快照、完整信号字段与 20 条历史上限', () => {
   const sb = createExpressionSandbox({ quota: { h5: 42.5, wk: 61.2 } })
   sb.setTextNodes([makeTextNode('Compacting…', { tag: 'p', className: 'msg-tip' })])
   sb.ctx.xjExpressionTick()
@@ -340,16 +340,16 @@ test('OPS-P2-12: window.__xiaojiangDebug() 只读快照、完整信号字段与 
   assert.equal(snap.signals.isCompacting, true)
   assert.equal(snap.signals.domCompactingHit.text, 'Compacting…')
 
-  // 连续制造 >18 次状态跃迁，history 上限 15 条且字段完整
+  // 连续制造 >20 次状态跃迁，history 上限 20 条且字段完整
   sb.setTextNodes([])
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 25; i++) {
     sb.advance(100)
     if (i % 2 === 0) sb.setLiveState({ hasThinking: true })
     else sb.setLiveState({ hasRetryError: true })
     sb.ctx.xjExpressionTick()
   }
   const dbg = sb.win.__xiaojiangDebug()
-  assert.equal(dbg.history.length, 15)
+  assert.equal(dbg.history.length, 20)
   for (const h of dbg.history) {
     assert.equal(typeof h.ts, 'number')
     assert.equal(typeof h.from, 'string')
@@ -362,6 +362,6 @@ test('OPS-P2-12: window.__xiaojiangDebug() 只读快照、完整信号字段与 
   dbg.history.push({ ts: 0, from: 'x', to: 'y', reason: 'fake' })
   dbg.signals.isExhausted = true
   const dbg2 = sb.win.__xiaojiangDebug()
-  assert.equal(dbg2.history.length, 15)
+  assert.equal(dbg2.history.length, 20)
   assert.equal(dbg2.signals.isExhausted, false)
 })

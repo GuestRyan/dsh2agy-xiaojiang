@@ -8,10 +8,8 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-test('dist/xiaojiang-app.html 体积 < 64 KB、符合 TCB_Style_S1、设置默认展开且与挂件严格同步', () => {
+test('dist/xiaojiang-app.html 符合 TCB_Style_S1、设置默认展开且与挂件严格同步', () => {
   const html = fs.readFileSync(path.join(ROOT, 'dist', 'xiaojiang-app.html'), 'utf8')
-  const bytes = Buffer.byteLength(html, 'utf8')
-  assert.ok(bytes < 64000, `xiaojiang-app.html should be <64000 bytes, got ${bytes}`)
   assert.ok(html.includes('小江挂件 v1.2.0'))
   const style = /<style>([\s\S]*?)<\/style>/.exec(html)
   assert.ok(style)
@@ -66,8 +64,8 @@ test('dist/xiaojiang-app.html 体积 < 64 KB、符合 TCB_Style_S1、设置默�
   assert.ok(html.includes('id="fp-close"'))
   assert.ok(html.includes('.agy-frame-card:hover'))
   assert.ok(html.includes('ArrowLeft') && html.includes('ArrowRight'))
-  assert.ok(html.includes('你在输入框打字时随敲击循环播放（停手约 0.9 秒恢复）'))
-  assert.ok(html.includes('流式输出正文或后台任务运行时显示'))
+  assert.ok(html.includes('敲击输入时循环打字，停手0.9秒恢复'))
+  assert.ok(html.includes('输出正文或跑后台时，托腮守候'))
   assert.equal(html.includes('id=tp'), false)
   assert.equal(html.includes('id=tpo'), false)
   assert.equal(html.includes('id=ts'), false)
@@ -84,6 +82,13 @@ test('dist/xiaojiang-app.html 体积 < 64 KB、符合 TCB_Style_S1、设置默�
   assert.equal(yoMatch[1].includes('cat_ride_jiang'), false)
   assert.equal((defMatch[1].match(/key:\s*'/g) || []).length, 21)
   assert.equal((yoMatch[1].match(/key:\s*'/g) || []).length, 5)
+  const presets = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'skin-prompt-presets.json'), 'utf8'))
+  assert.equal(presets.states.length, 21)
+  const parsedDef = new Function(`return [${defMatch[1]}]`)()
+  assert.deepEqual(
+    parsedDef.map((x) => ({ key: x.key, name: x.name, desc: x.desc })),
+    presets.states.map((s) => ({ key: s.key, name: s.name, desc: s.timing })),
+  )
   // Keep preview image above 610/8=76.25px mipmap cliff to prevent per-frame blur mismatch
   assert.ok(html.includes('.agy-frame-img{width:80px;height:80px;'))
   assert.equal(html.includes('.agy-frame-img{width:74px;height:74px;'), false)

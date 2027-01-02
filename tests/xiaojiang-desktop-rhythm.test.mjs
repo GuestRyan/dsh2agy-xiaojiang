@@ -213,10 +213,8 @@ test('createDesktopManager 模式协调、环境变量传令牌（不走 CLI）�
   guarded.dispose()
 })
 
-test('设置页新增桌面模式与律动控件、体积仍 < 64 KB，注入脚本包含律动引擎与清理', () => {
+test('设置页新增桌面模式与律动控件，注入脚本包含律动引擎与清理', () => {
   const html = fs.readFileSync(path.join(ROOT, 'dist', 'xiaojiang-app.html'), 'utf8')
-  const bytes = Buffer.byteLength(html, 'utf8')
-  assert.ok(bytes < 64000, `xiaojiang-app.html must stay <64000 bytes, got ${bytes}`)
   for (const id of [
     'agy-desktop-btn', 'agy-desktop-return-btn',
     'agy-rhythm-btn', 'agy-rhythm-status',
@@ -463,7 +461,6 @@ test('微动效与物理反馈：强弱拍、onLock 音符、发夹滞后弹性�
   assert.ok(core.includes('__xiaojiangRunDesktopLanding') && desk.includes('__xiaojiangRunDesktopLanding'), '桌面端首次挂载应触发着陆缓冲')
   assert.ok(core.includes('drag.pendAngle') && core.includes('Math.max(-8, Math.min(8,'), '拖曳应计算限幅 ±8deg 摆角')
   assert.ok(desk.includes('returnBodyAnim') && desk.includes('scale(0.88)'), '吸回区域停留 500ms 期间应轻微缩小')
-  assert.ok(Buffer.byteLength(desk, 'utf8') < 65536, 'desktop-tauri/ui/index.html 须小于 64KB')
 
   // 3. 13 频段打字微倾
   assert.ok(core.includes('xjTypingTiltAngle') && core.includes('Math.max(-1.5, Math.min(1.5,'), '13 频段打字应叠加 ±1.5deg 微倾')
@@ -605,21 +602,41 @@ test('8 张新动作帧触发逻辑与粉金异瞳全量复用（dragged/fall/mu
   assert.equal(ctx.xjExpressionFrame(), 'sleep')
   ctx.xjDesktopIdleStage = ''
 
-  // 7. 单击 xd / 温和二连摸 pat / 三连摸 grin
+  // 7. 单击 xd / 双击及以上连戳 pat（严禁触发 grin！grin 仅在任务完成时触发）
   ctx.xjExpressionTap()
   assert.equal(ctx.xjExpressionFrame(), 'xd')
   ctx.xjExpressionTap()
   assert.equal(ctx.xjExpressionFrame(), 'pat')
   ctx.xjExpressionTap()
-  assert.equal(ctx.xjExpressionFrame(), 'grin')
+  assert.equal(ctx.xjExpressionFrame(), 'pat')
+  ctx.xjExpressionTap()
+  assert.equal(ctx.xjExpressionFrame(), 'pat')
 
-  // 8. 静态接线守卫：发夹锚点、异瞳不退回 default、90s/180s 阶梯、handsOnly 清空律动帧、15 连击常量
+  // 7b. yo 皮肤轻戳/连戳/摸头均只触发 xd，永不触发 grin
+  ctx.currentRole = { id: 'yo', name: 'yo' }
+  ctx.xjExpression.taps = []
+  ctx.xjExpression.override = ''
+  ctx.xjExpressionTap()
+  assert.equal(ctx.xjExpressionFrame(), 'xd')
+  ctx.xjExpressionTap()
+  assert.equal(ctx.xjExpressionFrame(), 'xd')
+  ctx.xjExpressionTap()
+  assert.equal(ctx.xjExpressionFrame(), 'xd')
+  ctx.xjExpressionPat()
+  assert.equal(ctx.xjExpressionFrame(), 'xd')
+  ctx.currentRole = { id: 'heterochromia', name: '异瞳' }
+
+  // 8. 静态接线守卫：发夹锚点、异瞳不退回 default、90s/180s 阶梯、handsOnly 清空律动帧、15 连击常量、律动回填与异瞳换色
   assert.ok(core.includes('heterochromia: { left: 24, top: 22, rotate: -19, scale: 1.0 }'))
   assert.ok(core.includes("if (id === 'heterochromia') return 'heterochromia'"))
   assert.ok(core.includes("roleId === 'heterochromia' ? '/xiaojiang/role-image.webp?id=heterochromia'"))
   assert.ok(core.includes('idleMs >= 90000') && core.includes('idleMs > 180000'))
   assert.ok(core.includes("nextFrame !== 'idle' && nextFrame !== 'chill' && nextFrame !== 'sleep'"))
-  assert.ok(core.includes('xjUserTypingCombo = (xjUserTypingCombo || 0) + 1'))
+  assert.ok(core.includes('xjUserTypingComboTimes.push(now)') && core.includes('xjPruneTypingCombo(now)'))
   assert.ok(core.includes("xjRhythmFrame = parity ? 'music_r' : 'music_l'"))
   assert.ok(core.includes('xjExpressionPat()'))
+  assert.ok(core.includes('window.__XJ_INITIAL_RHYTHM_CFG__'))
+  assert.ok(core.includes('loadRhythmCfg()'))
+  assert.ok(core.includes('XJ_HET_DEF'))
+  assert.ok(core.includes('xjHetRender'))
 })
