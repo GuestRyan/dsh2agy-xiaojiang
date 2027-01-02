@@ -229,7 +229,9 @@ test('quota 冷却边界、词元格式化、Orchestrator 活动模型与无定�
     assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).errorKind, 'fatal')
 
     fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'CHECKPOINT', status: 'DONE', created_at: nowIso }) + '\n', 'utf8')
-    assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).isCompacting, true)
+    const stCheckpoint = readConversationActiveModel({ cid, appDataDir: tmp })
+    assert.equal(stCheckpoint.isCompacting, false)
+    assert.equal(stCheckpoint.hasError, false)
 
     fs.appendFileSync(transcriptFile, JSON.stringify({ type: 'PLANNER_RESPONSE', status: 'CANCELED', created_at: nowIso }) + '\n', 'utf8')
     assert.equal(readConversationActiveModel({ cid, appDataDir: tmp }).isCanceled, true)

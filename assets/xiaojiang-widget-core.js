@@ -2527,6 +2527,7 @@ function xjApplyBalanceSilent(data) {
   try { if (typeof xjSyncClickCooldownUI === 'function') xjSyncClickCooldownUI() } catch (err) {}
   try { if (typeof xjUpdateAgyPill === 'function') xjUpdateAgyPill() } catch (err) {}
   try { if (typeof render === 'function') render() } catch (err) {}
+  try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (err) {}
 }
 function xjTriggerClickQuotaRefresh() {
   try {
@@ -19644,6 +19645,7 @@ function refresh(manual) {
         var currencyChanged = state.currency !== null && nc !== state.currency
         state.antigravityMode = data.mode ? (data.mode === 'antigravity') : true
         state.antigravityQuota = (data.antigravityQuota && data.antigravityQuota.ok) ? data.antigravityQuota : null
+        try { if (typeof xjExpressionTick === 'function') xjExpressionTick() } catch (err) {}
         if (data.tokenUnit === 'en' || data.tokenUnit === 'zh') state.tokenUnit = data.tokenUnit
         if (typeof data.linkedSkinAutoSwitch === 'boolean') state.linkedSkinAutoSwitch = data.linkedSkinAutoSwitch
         else if (data.pilotDispatch && typeof data.pilotDispatch.linkedSkinAutoSwitch === 'boolean') state.linkedSkinAutoSwitch = data.pilotDispatch.linkedSkinAutoSwitch
@@ -20757,13 +20759,41 @@ function xjExpressionActionButtonsVisible() {
   }
   return false
 }
-function xjDomIsCompacting() {
+var XJ_DEBUG_HISTORY_MAX = 15
+var xjDebugHistory = []
+var xjDebugLastSignals = null
+var xjDebugLastReason = 'idle'
+function xjReadQuotaSnapshot() {
+  var qn = (typeof xjAgyQuotaNums === 'function') ? xjAgyQuotaNums() : null
+  var h5 = (qn && qn.h5 !== null && qn.h5 !== undefined && isFinite(Number(qn.h5))) ? Number(qn.h5) : null
+  var wk = (qn && qn.wk !== null && qn.wk !== undefined && isFinite(Number(qn.wk))) ? Number(qn.wk) : null
+  return { h5: h5, wk: wk }
+}
+function xjCloneCompactingHit(hit) {
+  if (!hit || typeof hit !== 'object') return null
+  return {
+    text: String(hit.text || ''),
+    tag: String(hit.tag || ''),
+    className: String(hit.className || ''),
+    rect: hit.rect ? {
+      left: hit.rect.left,
+      top: hit.rect.top,
+      width: hit.rect.width,
+      height: hit.rect.height,
+    } : null,
+  }
+}
+function xjRecordDebugTransition(fromFrame, toFrame, reason) {
+  if (fromFrame === toFrame) return
+  xjDebugHistory.push({ ts: Date.now(), from: fromFrame, to: toFrame, reason: String(reason || 'unknown') })
+  while (xjDebugHistory.length > XJ_DEBUG_HISTORY_MAX) xjDebugHistory.shift()
+}
+function xjFindDomCompactingHit() {
   try {
-    var rootEl =
-      document.querySelector('#conversation, [data-testid*="conversation" i], [class*="conversation" i], main') ||
-      document.body
-    if (!rootEl || !document.createTreeWalker) return false
-    var walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null)
+    var rootEl = (typeof document !== 'undefined') ? document.body : null
+    if (!rootEl || !document.createTreeWalker) return null
+    var filterText = (typeof NodeFilter !== 'undefined' && NodeFilter.SHOW_TEXT) ? NodeFilter.SHOW_TEXT : 4
+    var walker = document.createTreeWalker(rootEl, filterText, null)
     var node
     var hits = []
     while ((node = walker.nextNode())) {
@@ -20775,15 +20805,87 @@ function xjDomIsCompacting() {
         hits.push(node)
       }
     }
+    var vh = (typeof window !== 'undefined' && window && isFinite(Number(window.innerHeight)) && Number(window.innerHeight) > 0) ? Number(window.innerHeight) : 1080
     for (var i = hits.length - 1; i >= 0; i--) {
       var el = hits[i].parentElement
       if (!el) continue
-      if (el.closest && el.closest('.xj-root, .xj-menu, .xj-pop, [contenteditable="true"], textarea, input, aside')) continue
-      var r = el.getBoundingClientRect()
-      if (r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight + 120) return true
+      if (el.isContentEditable === true) continue
+      if (el.closest && el.closest('.xj-root, .xj-menu, .xj-pop, aside, [contenteditable], textarea, input')) continue
+      if (typeof window !== 'undefined' && window && typeof window.getComputedStyle === 'function') {
+        var st = window.getComputedStyle(el)
+        if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) continue
+      }
+      var r = (typeof el.getBoundingClientRect === 'function') ? el.getBoundingClientRect() : null
+      if (r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh + 120) {
+        return {
+          text: String(hits[i].nodeValue || '').trim(),
+          tag: String(el.tagName || '').toLowerCase(),
+          className: String(typeof el.className === 'string' ? el.className : '').slice(0, 80),
+          rect: {
+            left: Math.round(r.left),
+            top: Math.round(r.top),
+            width: Math.round(r.width),
+            height: Math.round(r.height),
+          },
+        }
+      }
     }
   } catch (err) {}
-  return false
+  return null
+}
+function xjDomIsCompacting() {
+  return Boolean(xjFindDomCompactingHit())
+}
+function xjBuildDebugSnapshot() {
+  var q = xjReadQuotaSnapshot()
+  var sig = xjDebugLastSignals
+  var roleObj = (typeof currentRole !== 'undefined' && currentRole)
+    ? { id: currentRole.id, name: currentRole.name || '' }
+    : null
+  var outSignals
+  if (sig) {
+    outSignals = {
+      isExhausted: Boolean(sig.isExhausted),
+      quotaLowExhausted: Boolean(sig.quotaLowExhausted),
+      isCompacting: Boolean(sig.isCompacting),
+      domCompactingHit: xjCloneCompactingHit(sig.domCompactingHit),
+      isWaiting: Boolean(sig.isWaiting),
+      isRetrying: Boolean(sig.isRetrying),
+      isFatalErr: Boolean(sig.isFatalErr),
+      subCount: Number(sig.subCount || 0),
+      rawRunning: Boolean(sig.rawRunning),
+      isStreaming: Boolean(sig.isStreaming),
+      inPlanMode: Boolean(sig.inPlanMode),
+    }
+  } else {
+    var fallbackHit = xjFindDomCompactingHit()
+    var fallbackLow = Boolean((q.h5 !== null && q.h5 <= 1) || (q.wk !== null && q.wk <= 1))
+    outSignals = {
+      isExhausted: fallbackLow,
+      quotaLowExhausted: fallbackLow,
+      isCompacting: Boolean(fallbackHit),
+      domCompactingHit: xjCloneCompactingHit(fallbackHit),
+      isWaiting: false,
+      isRetrying: false,
+      isFatalErr: false,
+      subCount: Number(xjActiveSubagentCount || 0),
+      rawRunning: false,
+      isStreaming: false,
+      inPlanMode: false,
+    }
+  }
+  return {
+    frame: xjExpressionFrame(),
+    base: xjExpression.base,
+    override: xjExpression.override,
+    persistentGrin: Boolean(xjExpression.persistentGrin),
+    role: roleObj,
+    quota: { h5: q.h5, wk: q.wk },
+    signals: outSignals,
+    history: xjDebugHistory.map(function (h) {
+      return { ts: h.ts, from: h.from, to: h.to, reason: h.reason }
+    }),
+  }
 }
 function xjExpressionDetect() {
   if (!xjExpressionActive()) {
@@ -20792,6 +20894,20 @@ function xjExpressionDetect() {
     xjExpression.running = false
     xjLastRunningAt = 0
     xjLastRunningCid = ''
+    xjDebugLastReason = 'inactive'
+    xjDebugLastSignals = {
+      isExhausted: false,
+      quotaLowExhausted: false,
+      isCompacting: false,
+      domCompactingHit: null,
+      isWaiting: false,
+      isRetrying: false,
+      isFatalErr: false,
+      subCount: 0,
+      rawRunning: false,
+      isStreaming: false,
+      inPlanMode: false,
+    }
     return 'idle'
   }
   var isDef = xjExpressionIsDefaultRole()
@@ -20802,16 +20918,27 @@ function xjExpressionDetect() {
     ? Math.max(0, Math.floor(live.subagentCount))
     : (txFresh ? Math.max(0, Math.floor(xjTranscriptSubagentCount || 0)) : 0)
   xjActiveSubagentCount = subCount
-  var isExhausted = Boolean((live && live.quotaExhausted) || (txFresh && xjTranscriptQuotaExhausted))
+  var quotaSnap = xjReadQuotaSnapshot()
+  var quotaLowExhausted = Boolean((quotaSnap.h5 !== null && quotaSnap.h5 <= 1) || (quotaSnap.wk !== null && quotaSnap.wk <= 1))
+  var hardExhausted = Boolean((live && live.quotaExhausted) || (txFresh && xjTranscriptQuotaExhausted))
+  var isExhausted = Boolean(hardExhausted || quotaLowExhausted)
   var isWaiting = Boolean((live && live.waiting) || (txFresh && xjTranscriptActivity === 'waiting') || xjExpressionMatches(AntigravityW_EXPRESSION_WAIT_SELECTORS) || xjExpressionActionButtonsVisible())
   var isRetrying = Boolean((live && live.hasRetryError) || (txFresh && xjTranscriptIsRetrying))
-  var isCompacting = Boolean((live && live.isCompacting) || (txFresh && xjTranscriptIsCompacting) || xjDomIsCompacting())
+  var domCompactingHit = xjFindDomCompactingHit()
+  var isCompacting = Boolean((live && live.isCompacting) || (txFresh && xjTranscriptIsCompacting) || domCompactingHit)
   var isCanceled = Boolean((live && live.isCanceled) || (txFresh && xjTranscriptIsCanceled))
   xjLastTurnCanceled = isCanceled
   var isStreaming = Boolean((live && live.hasResponse && !live.hasActiveTool && !live.hasThinking) || (txFresh && xjTranscriptIsTyping))
   var domStopVisible = xjExpressionMatches(AntigravityW_EXPRESSION_EAT_SELECTORS, { chatOnly: true, skipGenericDialog: true })
   var rawRunning = Boolean(xjIsLiveRunning(live) || (txFresh && xjTranscriptActivity === 'running') || domStopVisible)
   var isFatalErr = Boolean(!rawRunning && !isCompacting && ((live && live.hasTerminalError) || (txFresh && xjTranscriptHasError && !xjTranscriptIsRetrying && !xjTranscriptQuotaExhausted)))
+  var hasSessionPhase = Boolean(cidNow && xjHairpinSessionCid === cidNow && (xjHairpinSessionPhase === 'plan' || xjHairpinSessionPhase === 'work'))
+  var inPlanMode = false
+  if (txFresh && xjTranscriptInPlanMode) {
+    inPlanMode = true
+  } else if (xjHairpinLastIsOrch) {
+    inPlanMode = hasSessionPhase ? (xjHairpinSessionPhase === 'plan') : (xjHairpinLastPhase === 'plan')
+  }
   var shieldRunning = Boolean(
     !rawRunning &&
     !isExhausted &&
@@ -20833,36 +20960,48 @@ function xjExpressionDetect() {
   xjExpression.running = Boolean(isRunning && !isExhausted && !isFatalErr && !isCanceled)
   var hasGenericBg = Boolean(txFresh && (xjTranscriptHasGenericBg || xjTranscriptHasBgWork))
 
+  xjDebugLastSignals = {
+    isExhausted: isExhausted,
+    quotaLowExhausted: quotaLowExhausted,
+    isCompacting: isCompacting,
+    domCompactingHit: xjCloneCompactingHit(domCompactingHit),
+    isWaiting: isWaiting,
+    isRetrying: isRetrying,
+    isFatalErr: isFatalErr,
+    subCount: subCount,
+    rawRunning: rawRunning,
+    isStreaming: isStreaming,
+    inPlanMode: inPlanMode,
+  }
+
   if (isDef) {
-    // 优先级：exhausted > wait > retry > compact > swarm > running(think/chin/eat) > sad(仅终态) > chin(后台) > idle
-    if (isExhausted) return 'exhausted'
-    if (isWaiting) return 'wait'
-    if (isRetrying) return 'retry'
-    if (isCompacting) return 'compact'
-    if (subCount > 0) return 'swarm'
+    // 优先级：hardExhausted > wait > quotaLowExhausted > retry > compact > swarm > running(think/chin/eat) > sad(仅终态) > chin(后台) > idle
+    if (hardExhausted) { xjDebugLastReason = 'hard_exhausted'; return 'exhausted' }
+    if (isWaiting) { xjDebugLastReason = 'wait'; return 'wait' }
+    if (isExhausted) { xjDebugLastReason = 'quota_low_exhausted'; return 'exhausted' }
+    if (isRetrying) { xjDebugLastReason = 'retry'; return 'retry' }
+    if (isCompacting) { xjDebugLastReason = 'compact'; return 'compact' }
+    if (subCount > 0) { xjDebugLastReason = 'swarm'; return 'swarm' }
     if (isRunning) {
-      if (shieldRunning) return xjExpression.lastRunningBase || 'eat'
-      var hasSessionPhase = Boolean(cidNow && xjHairpinSessionCid === cidNow && (xjHairpinSessionPhase === 'plan' || xjHairpinSessionPhase === 'work'))
-      var inPlan = false
-      if (txFresh && xjTranscriptInPlanMode) {
-        inPlan = true
-      } else if (xjHairpinLastIsOrch) {
-        inPlan = hasSessionPhase ? (xjHairpinSessionPhase === 'plan') : (xjHairpinLastPhase === 'plan')
-      }
+      if (shieldRunning) { xjDebugLastReason = 'shield_running'; return xjExpression.lastRunningBase || 'eat' }
       var isLiveThinking = Boolean(live && live.hasThinking && !live.hasActiveTool && !live.hasResponse)
-      var runBase = (inPlan || isLiveThinking) ? 'think' : (isStreaming ? 'chin' : 'eat')
+      var runBase = (inPlanMode || isLiveThinking) ? 'think' : (isStreaming ? 'chin' : 'eat')
       xjExpression.lastRunningBase = runBase
+      xjDebugLastReason = inPlanMode ? 'plan_think' : (isLiveThinking ? 'live_think' : (isStreaming ? 'streaming_chin' : 'running_eat'))
       return runBase
     }
-    if (isFatalErr) return 'sad'
-    if (hasGenericBg) return 'chin'
+    if (isFatalErr) { xjDebugLastReason = 'fatal_error'; return 'sad' }
+    if (hasGenericBg) { xjDebugLastReason = 'background_chin'; return 'chin' }
+    xjDebugLastReason = isCanceled ? 'canceled_idle' : 'idle'
     return 'idle'
   }
-  if (isWaiting) return 'wait'
+  if (isWaiting) { xjDebugLastReason = 'wait'; return 'wait' }
   if (isRunning) {
     xjExpression.lastRunningBase = 'eat'
+    xjDebugLastReason = 'running_eat'
     return 'eat'
   }
+  xjDebugLastReason = isCanceled ? 'canceled_idle' : 'idle'
   return 'idle'
 }
 function xjExpressionTick() {
@@ -20871,6 +21010,7 @@ function xjExpressionTick() {
     try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(0, 'idle') } catch (err) {}
     return
   }
+  var prevFrame = xjExpressionFrame()
   var prev = xjExpression.base
   var prevWasRunning = Boolean(xjExpression.wasRunning || xjExpression.running)
   var next = xjExpressionDetect()
@@ -20896,6 +21036,13 @@ function xjExpressionTick() {
       xjExpressionApply(false)
     }
   }
+  var nextFrame = xjExpressionFrame()
+  if (nextFrame !== prevFrame) {
+    var transReason = (nextFrame === 'grin' && next === 'idle' && xjExpression.persistentGrin)
+      ? 'persistent_grin'
+      : (xjExpression.override ? ('override:' + xjExpression.override) : xjDebugLastReason)
+    xjRecordDebugTransition(prevFrame, nextFrame, transReason)
+  }
   xjExpression.wasRunning = Boolean(xjExpression.running)
   try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(xjActiveSubagentCount, xjExpressionFrame()) } catch (err) {}
   try { if (xjLastPillSubCount !== xjActiveSubagentCount && typeof xjUpdateAgyPill === 'function') xjUpdateAgyPill() } catch (err) {}
@@ -20917,6 +21064,9 @@ function xjExpressionReset() {
   xjLastTurnCanceled = false
   xjLastRunningAt = 0
   xjLastRunningCid = ''
+  xjDebugHistory = []
+  xjDebugLastSignals = null
+  xjDebugLastReason = 'idle'
   try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(0, 'idle') } catch (err) {}
 }
 function xjExpressionState() {
@@ -20938,6 +21088,7 @@ function xjExpressionInit() {
     window.__xiaojiangExpressionSync = function () { return xjExpressionTick() }
     window.__xiaojiangExpressionTap = function () { return xjExpressionTap() }
     window.__xiaojiangExpressionReset = function () { return xjExpressionReset() }
+    window.__xiaojiangDebug = function () { return xjBuildDebugSnapshot() }
     var pendingTick = null
     var scheduleTick = function () {
       if (pendingTick) return
@@ -20964,6 +21115,7 @@ function xjExpressionInit() {
       delete window.__xiaojiangExpressionSync
       delete window.__xiaojiangExpressionTap
       delete window.__xiaojiangExpressionReset
+      delete window.__xiaojiangDebug
     })
   } catch (err) {}
 }
