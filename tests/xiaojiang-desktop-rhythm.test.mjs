@@ -447,3 +447,35 @@ test('慢歌 72 BPM 节拍锁定不误翻倍，且 tempoScale 0.5x/2x 输出缩�
   assert.ok(Math.abs(halfBpm - lockedBpm * 0.5) < 0.5, `0.5x 应输出约 ${(lockedBpm * 0.5).toFixed(1)} BPM，实际 ${halfBpm}`)
   assert.ok(Math.abs(doubleBpm - lockedBpm * 2) < 0.5, `2x 应输出约 ${(lockedBpm * 2).toFixed(1)} BPM，实际 ${doubleBpm}`)
 })
+
+test('微动效与物理反馈：强弱拍、onLock 音符、发夹滞后弹性、拖曳摆角、吸回预览、13 频段微倾、状态与空闲呼吸', () => {
+  const core = fs.readFileSync(path.join(ROOT, 'assets', 'xiaojiang-widget-core.js'), 'utf8')
+  const desk = fs.readFileSync(path.join(ROOT, 'desktop-tauri', 'ui', 'index.html'), 'utf8')
+
+  // 1. 音乐律动 4/4 强弱拍、onLock 音符、发夹滞后弹性
+  assert.ok(core.includes('beat.beat & 3'), '应解析 4/4 小节拍号')
+  assert.ok(core.includes('xjOnRhythmLock'), '应接入 onLock 锁拍回调')
+  assert.ok(core.includes('xjSpawnLockNotes') && core.includes('stroke-width="1.5"'), '锁拍应生成极简 SVG 音符粒子')
+  assert.ok(core.includes('xjTriggerHairpinBounce'), '发夹应叠加 30ms 滞后微弹')
+  assert.ok(core.includes('function xjTriggerCatSway(strength)'), '猫叠层晃动应接收 strength 参数')
+
+  // 2. 独立桌面着陆、拖曳摆角、吸回预览
+  assert.ok(core.includes('__xiaojiangRunDesktopLanding') && desk.includes('__xiaojiangRunDesktopLanding'), '桌面端首次挂载应触发着陆缓冲')
+  assert.ok(core.includes('drag.pendAngle') && core.includes('Math.max(-8, Math.min(8,'), '拖曳应计算限幅 ±8deg 摆角')
+  assert.ok(desk.includes('returnBodyAnim') && desk.includes('scale(0.88)'), '吸回区域停留 500ms 期间应轻微缩小')
+  assert.ok(Buffer.byteLength(desk, 'utf8') < 65536, 'desktop-tauri/ui/index.html 须小于 64KB')
+
+  // 3. 13 频段打字微倾
+  assert.ok(core.includes('xjTypingTiltAngle') && core.includes('Math.max(-1.5, Math.min(1.5,'), '13 频段打字应叠加 ±1.5deg 微倾')
+
+  // 4. 状态切换、气泡轻弹与桌面空闲呼吸
+  assert.ok(core.includes('xjOnStateMotion') && core.includes('xj-state-sink'), 'happy/exhausted 切换应有微动效')
+  assert.ok(core.includes('scale(.92) translateY(4px)'), '.xj-pop 气泡应带原点轻弹出现')
+  assert.ok(core.includes('xjIdleBreath') && core.includes('> 180000'), '桌面端空闲超过 180s 应叠加低频呼吸微动')
+
+  // 5. 动效禁令守卫
+  assert.ok(!/transition\s*:\s*all\b/.test(desk), 'desktop HTML 严禁 transition: all')
+  assert.ok(!/\bease-in\b/.test(desk), 'desktop HTML 严禁 ease-in')
+  assert.ok(!/prefers-reduced-motion/.test(desk), 'desktop HTML 严禁 OS prefers-reduced-motion 门控')
+  assert.ok(core.includes(".xj-root.xj-dragging{cursor:grabbing;transition:none}"), '须保留 .xj-dragging transition:none 守卫')
+})

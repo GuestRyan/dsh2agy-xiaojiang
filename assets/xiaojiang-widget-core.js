@@ -597,7 +597,7 @@ var css = [
   //   图片模式会额外画一层"只做命中、看不见"的形状（fill-opacity 极小），由它决定哪块区域算泡泡：
   //   形状轮廓内可点（翻页），轮廓外的透明角落穿透到下面的页面。放在 `svg *` 之后 ⇒ 顺序上覆盖它。
   '.xj-pop svg image,.xj-pop.xj-pop-open svg image{pointer-events:none}',
-  '.xj-pop .xj-bshape,.xj-pop .xj-b1,.xj-pop .xj-b2{opacity:0;transform:scale(.7);transform-box:fill-box;transform-origin:50% 50%;transition:opacity .2s ease,transform .2s ease}',
+  '.xj-pop .xj-bshape,.xj-pop .xj-b1,.xj-pop .xj-b2{opacity:0;transform:scale(.92) translateY(4px);transform-box:fill-box;transform-origin:50% 85%;transition:opacity .2s ease,transform .22s cubic-bezier(.34,1.56,.64,1)}',
   '.xj-pop.xj-pop-open .xj-bshape,.xj-pop.xj-pop-open .xj-b1,.xj-pop.xj-pop-open .xj-b2{opacity:1;transform:none}',
   '.xj-gif{position:absolute;left:var(--xj-vx,44.25%);top:var(--xj-vy,36%);transform:translate(-50%,-50%);max-width:calc(var(--xj-u) * 560);max-height:calc(var(--xj-u) * 400);display:none;opacity:0;transition:opacity .2s ease;pointer-events:none;-webkit-user-drag:none;user-select:none;object-fit:contain}',
   '.xj-root.xj-left .xj-gif{transform:translate(-50%,-50%) scaleX(-1)}',
@@ -1345,7 +1345,7 @@ var css = [
   '.xj-resimp{flex:0 0 auto;border:1px solid rgba(32,49,112,.4);border-radius:5px;background:rgba(32,49,112,.08);color:#203170;font-size:11px;padding:1px 9px;cursor:pointer}',
   '.xj-resimp:hover{background:rgba(32,49,112,.16)}',
   '.xj-resempty{color:#9fb0d9;font-size:12px;padding:2px 6px}',
-"\n/* ===== v1.2.0 增强样式 ===== */\n.xj-root{opacity:var(--xj-opacity,1);transition:left .16s ease,top .16s ease,transform .3s ease,opacity .25s ease}\n.xj-root.xj-ho:hover,.xj-root.xj-awake{opacity:1}\n.xj-root.xj-dragging{transition:none}\n.xj-cat-overlay.xj-cat-sway{animation:xjCatTwitch .52s ease-out .06s 1}\n@keyframes xjCatTwitch{0%,100%{transform:translate(0,0) rotate(0deg)}28%{transform:translate(-1.2%,-1.8%) rotate(-1.4deg)}62%{transform:translate(0.9%,0.7%) rotate(0.9deg)}}\n@keyframes xjEntryJelly{0%{opacity:.2;transform:scale(1.08,0.9)}40%{opacity:1;transform:scale(1,1.05)}70%{transform:scale(1.03,0.98)}100%{opacity:1;transform:scale(1,1)}}\n@keyframes xjEntryRipple{0%{opacity:.35;transform:scale(0.9)}60%{opacity:1;transform:scale(1.03)}100%{transform:scale(1,1)}}\n@keyframes xjEntryFloat{0%{opacity:0;transform:translateY(14px)}60%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}\n@keyframes xjEntrySpin{0%{opacity:.3;transform:rotate(-16deg) scale(0.9)}60%{opacity:1;transform:rotate(6deg) scale(1.03)}100%{transform:rotate(0deg) scale(1,1)}}\n.xj-body.xj-entry-jelly{animation:xjEntryJelly .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-body.xj-entry-ripple{animation:xjEntryRipple .6s ease-out}\n.xj-body.xj-entry-float{animation:xjEntryFloat .6s cubic-bezier(.22,1,.36,1)}\n.xj-body.xj-entry-spin{animation:xjEntrySpin .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-root.xj-th-press .xj-body{transform:scale(0.988,0.985)}\n.xj-colwrap{display:grid;gap:0;width:100%;align-items:stretch;justify-items:stretch}\n.xj-col{min-width:0;overflow:hidden;padding:calc(var(--xj-u) * 3) calc(var(--xj-u) * 7);border-radius:calc(var(--xj-u) * 14);background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--xj-u) * 2)}\n.xj-coldiv{width:8px;cursor:col-resize;touch-action:none;position:relative;pointer-events:auto}\n.xj-pop:not(.xj-pop-open) .xj-coldiv{pointer-events:none}\n.xj-coldiv::after{content:'';position:absolute;left:3px;top:12%;bottom:12%;width:2px;border-radius:2px;background:rgba(255,255,255,.28)}\n.xj-coldiv:hover::before,.xj-coldiv:active::before{content:'';position:absolute;left:1px;top:22%;bottom:22%;width:6px;border-radius:4px;background:rgba(255,255,255,.45)}\n"
+"\n/* ===== v1.2.0 增强样式 ===== */\n.xj-root{opacity:var(--xj-opacity,1);transition:left .16s ease,top .16s ease,transform .3s ease,opacity .25s ease}\n.xj-root.xj-ho:hover,.xj-root.xj-awake{opacity:1}\n.xj-root.xj-dragging{transition:none}\n.xj-cat-overlay.xj-cat-sway{animation:xjCatTwitch .52s ease-out .06s 1}\n@keyframes xjCatTwitch{0%,100%{transform:translate(0,0) rotate(0deg)}28%{transform:translate(-1.2%,-1.8%) rotate(-1.4deg)}62%{transform:translate(0.9%,0.7%) rotate(0.9deg)}}\n@keyframes xjEntryJelly{0%{opacity:.2;transform:scale(1.08,0.9)}40%{opacity:1;transform:scale(1,1.05)}70%{transform:scale(1.03,0.98)}100%{opacity:1;transform:scale(1,1)}}\n@keyframes xjEntryRipple{0%{opacity:.35;transform:scale(0.9)}60%{opacity:1;transform:scale(1.03)}100%{transform:scale(1,1)}}\n@keyframes xjEntryFloat{0%{opacity:0;transform:translateY(14px)}60%{opacity:1;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}\n@keyframes xjEntrySpin{0%{opacity:.3;transform:rotate(-16deg) scale(0.9)}60%{opacity:1;transform:rotate(6deg) scale(1.03)}100%{transform:rotate(0deg) scale(1,1)}}\n.xj-body.xj-entry-jelly{animation:xjEntryJelly .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-body.xj-entry-ripple{animation:xjEntryRipple .6s ease-out}\n.xj-body.xj-entry-float{animation:xjEntryFloat .6s cubic-bezier(.22,1,.36,1)}\n.xj-body.xj-entry-spin{animation:xjEntrySpin .6s cubic-bezier(.34,1.56,.64,1)}\n.xj-root.xj-th-press .xj-body{transform:scale(0.988,0.985)}\n.xj-body.xj-state-sink{transform:scaleY(0.97)}\n@keyframes xjIdleBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}\n.xj-root.xj-idle-breath .xj-body{animation:xjIdleBreath 4s cubic-bezier(.37,0,.63,1) infinite}\n@keyframes xjNoteFloat{0%{opacity:0;transform:translate3d(0,0,0) scale(0.75)}20%{opacity:1}100%{opacity:0;transform:translate3d(var(--xj-nx,8px),-38px,0) scale(1.05)}}\n.xj-note-particle{position:absolute;top:6%;left:50%;width:18px;height:18px;pointer-events:none;z-index:8;color:#93c5fd;animation:xjNoteFloat 600ms cubic-bezier(.22,1,.36,1) forwards}\n.xj-colwrap{display:grid;gap:0;width:100%;align-items:stretch;justify-items:stretch}\n.xj-col{min-width:0;overflow:hidden;padding:calc(var(--xj-u) * 3) calc(var(--xj-u) * 7);border-radius:calc(var(--xj-u) * 14);background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--xj-u) * 2)}\n.xj-coldiv{width:8px;cursor:col-resize;touch-action:none;position:relative;pointer-events:auto}\n.xj-pop:not(.xj-pop-open) .xj-coldiv{pointer-events:none}\n.xj-coldiv::after{content:'';position:absolute;left:3px;top:12%;bottom:12%;width:2px;border-radius:2px;background:rgba(255,255,255,.28)}\n.xj-coldiv:hover::before,.xj-coldiv:active::before{content:'';position:absolute;left:1px;top:22%;bottom:22%;width:6px;border-radius:4px;background:rgba(255,255,255,.45)}\n"
 ].join('\n')
 
 var styleEl = document.createElement('style')
@@ -21038,6 +21038,9 @@ function xjExpressionTick() {
       ? 'persistent_grin'
       : (xjExpression.override ? ('override:' + xjExpression.override) : xjDebugLastReason)
     xjRecordDebugTransition(prevFrame, nextFrame, transReason)
+    try {
+      if (typeof xjOnStateMotion === 'function') xjOnStateMotion(prevFrame, nextFrame)
+    } catch (err) {}
   }
   xjExpression.wasRunning = Boolean(xjExpression.running)
   try { if (typeof xjSyncSwarmCounter === 'function') xjSyncSwarmCounter(xjActiveSubagentCount, xjExpressionFrame()) } catch (err) {}
@@ -23741,6 +23744,9 @@ window.__xiaojiangDesktopCrossMonitor = function (nx, ny, vw, vh) {
     drag.origLeft = state.left
     drag.origTop = state.top
     drag.crossGuardUntil = Date.now() + 140
+    drag.lastPendX = Number(nx)
+    drag.pendAngle = 0
+    if (body && body.style) body.style.transform = 'rotate(0deg)'
     express()
   } catch (err) {}
 }
@@ -23765,6 +23771,22 @@ function onDocPointerMove(e) {
   // class with a smooth transition instead of reverting instantly.
   state.left = clamp(drag.origLeft + dx, 0, Math.max(0, drag.vp.w - drag.w))
   state.top = clampWidgetTop(drag.origTop + dy, Math.max(0, drag.vp.h - drag.h))
+  try {
+    var nowT = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()
+    var lastX = (typeof drag.lastPendX === 'number') ? drag.lastPendX : e.clientX
+    var lastT = (typeof drag.lastPendT === 'number') ? drag.lastPendT : (nowT - 16)
+    var stepDx = e.clientX - lastX
+    var dtMs = Math.max(8, nowT - lastT)
+    var vx = stepDx / dtMs
+    var targetDeg = Math.max(-8, Math.min(8, vx * 10))
+    drag.pendAngle = (typeof drag.pendAngle === 'number' ? drag.pendAngle : 0) * 0.55 + targetDeg * 0.45
+    drag.lastPendX = e.clientX
+    drag.lastPendT = nowT
+    if (body && body.style && drag.moved && Math.abs(drag.pendAngle) > 0.05) {
+      body.style.transform = 'rotate(' + drag.pendAngle.toFixed(2) + 'deg)'
+    }
+    if (typeof xjMarkInteraction === 'function') xjMarkInteraction()
+  } catch (err) {}
   express()
   if (drag.moved) {
     if (window.__XJ_DESKTOP_MODE__ && typeof window.__XJ_DESKTOP_DRAG_MOVE__ === 'function') {
@@ -24010,6 +24032,21 @@ function endDrag(e, clickAllowed, cancelled) {
   document.removeEventListener('pointercancel', onDocPointerCancel, true)
   pressUp()
   root.classList.remove('xj-dragging')
+  try {
+    if (body && body.style && drag && Math.abs(drag.pendAngle || 0) > 0.1) {
+      var fromDeg = Math.max(-8, Math.min(8, drag.pendAngle || 0))
+      drag.pendAngle = 0
+      body.style.transform = ''
+      if (typeof body.animate === 'function') {
+        body.animate([
+          { transform: 'rotate(' + fromDeg.toFixed(2) + 'deg)' },
+          { transform: 'rotate(' + (-fromDeg * 0.28).toFixed(2) + 'deg)' },
+          { transform: 'rotate(0deg)' }
+        ], { duration: 240, easing: 'cubic-bezier(.34,1.56,.64,1)' })
+      }
+    }
+    if (typeof xjMarkInteraction === 'function') xjMarkInteraction()
+  } catch (err) {}
   
   // clientX/clientY 常常是 0，而 endDrag 又是「按坐标收尾 + saveConfig() 落盘」——
   // 于是位移被算成"一口气拖到了 (0,0)"，归边判定吃进左上角，损坏锚点被写进 localStorage。
@@ -24463,8 +24500,33 @@ function xjCatSwayReset() {
     }
   } catch (e) {}
 }
-function xjTriggerCatSway() {
+var xjHairpinBounceTimer = 0
+function xjTriggerHairpinBounce(strength) {
   try {
+    var hp = (typeof xjHairpinEl !== 'undefined' && xjHairpinEl) ? xjHairpinEl : (root && root.querySelector ? root.querySelector('.xj-hairpin') : null)
+    if (!hp || !hp.classList || !hp.classList.contains('is-visible')) return
+    var s = Math.max(0.25, Math.min(1, Number(strength) || 0.7))
+    var deg = (Math.random() < 0.5 ? -1 : 1) * (3 * s)
+    if (xjHairpinBounceTimer) { clearTimeout(xjHairpinBounceTimer); xjHairpinBounceTimer = 0 }
+    xjHairpinBounceTimer = setTimeout(function () {
+      xjHairpinBounceTimer = 0
+      try {
+        if (typeof hp.animate === 'function') {
+          hp.animate([
+            { transform: 'rotate(0deg)' },
+            { transform: 'rotate(' + deg.toFixed(2) + 'deg)' },
+            { transform: 'rotate(' + (-deg * 0.45).toFixed(2) + 'deg)' },
+            { transform: 'rotate(0deg)' }
+          ], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' })
+        }
+      } catch (e) {}
+    }, 30)
+  } catch (e) {}
+}
+function xjTriggerCatSway(strength) {
+  try {
+    var s = (typeof strength === 'number' && isFinite(strength)) ? Math.max(0.2, Math.min(1, strength)) : 1
+    try { xjTriggerHairpinBounce(s) } catch (e) {}
     if (!root || !root.classList.contains('xj-cat-riding')) return
     var layers = xjCatLayers()
     if (!layers.length) return
@@ -24476,8 +24538,8 @@ function xjTriggerCatSway() {
       var bm = /scaleY\(([-\d.]+)\)/.exec(String((typeof body !== 'undefined' && body && body.style && body.style.transform) || ''))
       if (bm) { var v = parseFloat(bm[1]); if (isFinite(v) && v > 0 && v < 1) sy = v }
     } catch (e) {}
-    var kick = (1 - sy) * 9
-    if (kick < 0.45) kick = 0.45
+    var kick = ((1 - sy) * 9) * (0.45 + 0.55 * s)
+    if (kick < 0.35 * s) kick = 0.35 * s
     xjCatSwayAngle = 0
     xjCatSwayVel = kick
     xjCatSwayStart = now + 60
@@ -25512,11 +25574,98 @@ try {
 } catch (err) { }
 
 // ---------- 桌面模式与音乐律动桥接接口 ----------
+var xjLastInteractAt = Date.now()
+var xjIdleBreathTimer = 0
+var xjTypingTiltAngle = 0
+var xjTypingTiltResetTimer = 0
+function xjMarkInteraction() {
+  xjLastInteractAt = Date.now()
+  try { if (root && root.classList) root.classList.remove('xj-idle-breath') } catch (err) {}
+}
+function xjSpawnLockNotes() {
+  try {
+    if (!root || !document || !document.createElement) return
+    var count = 2
+    for (var i = 0; i < count; i++) {
+      var wrap = document.createElement('div')
+      wrap.className = 'xj-note-particle'
+      wrap.setAttribute('aria-hidden', 'true')
+      wrap.style.left = (i === 0 ? 44 : 58) + '%'
+      wrap.style.setProperty('--xj-nx', (i === 0 ? '-10px' : '12px'))
+      wrap.style.animationDelay = (i * 80) + 'ms'
+      wrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+      root.appendChild(wrap)
+      ;(function (el) {
+        setTimeout(function () { try { if (el.parentNode) el.parentNode.removeChild(el) } catch (e) {} }, 720)
+      })(wrap)
+    }
+  } catch (err) {}
+}
+function xjOnRhythmLock() {
+  try {
+    xjMarkInteraction()
+    if (body && typeof body.animate === 'function') {
+      body.animate([
+        { transform: 'translateY(0) scale(1,1)' },
+        { transform: 'translateY(-10px) scale(0.96,1.06)' },
+        { transform: 'translateY(0) scale(1.03,0.97)' },
+        { transform: 'translateY(0) scale(1,1)' }
+      ], { duration: 260, easing: 'cubic-bezier(.34,1.56,.64,1)' })
+    }
+    xjSpawnLockNotes()
+  } catch (err) {}
+}
+function xjOnStateMotion(prevFrame, nextFrame) {
+  try {
+    if (nextFrame !== 'idle') xjMarkInteraction()
+    if (!body) return
+    if (nextFrame === 'exhausted') {
+      body.classList.add('xj-state-sink')
+    } else {
+      body.classList.remove('xj-state-sink')
+    }
+    if ((nextFrame === 'grin' || nextFrame === 'happy') && typeof body.animate === 'function') {
+      body.animate([
+        { transform: 'translateY(0) scaleY(1)' },
+        { transform: 'translateY(-6px) scaleY(1.06)' },
+        { transform: 'translateY(0) scaleY(1)' }
+      ], { duration: 180, easing: 'cubic-bezier(.34,1.56,.64,1)' })
+    }
+  } catch (err) {}
+}
+function xjStartIdleBreathWatcher() {
+  if (xjIdleBreathTimer || !window.__XJ_DESKTOP_MODE__) return
+  xjIdleBreathTimer = setInterval(function () {
+    try {
+      if (!root || !root.classList) return
+      var idleNow = (Date.now() - xjLastInteractAt) > 180000
+        && (!xjExpression || !xjExpression.running)
+        && !xjRhythmPressActive
+        && xjUserTypingUntil <= Date.now()
+        && !(typeof drag !== 'undefined' && drag && drag.active)
+      root.classList.toggle('xj-idle-breath', Boolean(idleNow))
+    } catch (err) {}
+  }, 5000)
+}
+window.__xiaojiangRunDesktopLanding = function () {
+  try {
+    xjMarkInteraction()
+    if (body && typeof body.animate === 'function') {
+      body.animate([
+        { transform: 'translateY(-12px) scale(0.94)', opacity: 0.7 },
+        { transform: 'translateY(2px) scale(1.02,0.98)', opacity: 1 },
+        { transform: 'translateY(0) scale(1,1)', opacity: 1 }
+      ], { duration: 240, easing: 'cubic-bezier(.34,1.56,.64,1)' })
+    }
+    xjStartIdleBreathWatcher()
+  } catch (err) {}
+}
 function xjEnsureRhythmController() {
   if (xjRhythmCtrl) return xjRhythmCtrl
   if (typeof window.createXiaojiangRhythmController !== 'function') return null
   xjRhythmCtrl = window.createXiaojiangRhythmController({
     initial: window.__xjRhythmCfg || { audioBeat: false, typingHandsOnly: false, leadMs: 0, tempoScale: 1 },
+    onLock: function () { xjOnRhythmLock() },
     onPress: function (beat) { return window.__xiaojiangRhythmPress(beat) },
     onRelease: function (cancel) { return window.__xiaojiangRhythmRelease(cancel) },
     onStatus: function (info) {
@@ -25547,7 +25696,25 @@ window.__xiaojiangDesktopHands = function (bands) {
       if (n > 0) anyDown = true
       if (n > prev) rose = true
     }
-    if (rose) xjTriggerUserTypingStep(true)
+    var leftSum = 0, rightSum = 0
+    for (var bi = 0; bi < 13; bi++) {
+      var bv = Math.max(0, Number(bands[bi]) || 0)
+      if (bi <= 5) leftSum += bv
+      else if (bi >= 7) rightSum += bv
+    }
+    var totalSide = leftSum + rightSum
+    if (totalSide > 0 && body && body.style) {
+      var bias = (rightSum - leftSum) / totalSide
+      xjTypingTiltAngle = Math.max(-1.5, Math.min(1.5, bias * 1.5))
+      body.style.transform = 'rotate(' + xjTypingTiltAngle.toFixed(2) + 'deg)'
+      if (xjTypingTiltResetTimer) clearTimeout(xjTypingTiltResetTimer)
+      xjTypingTiltResetTimer = setTimeout(function () {
+        xjTypingTiltResetTimer = 0
+        xjTypingTiltAngle = 0
+        try { if (body && body.style && !xjRhythmPressActive) body.style.transform = '' } catch (e) {}
+      }, 220)
+    }
+    if (rose) { xjMarkInteraction(); xjTriggerUserTypingStep(true) }
     else if (!anyDown && typeof root !== 'undefined' && root && root.classList) root.classList.remove('xj-th-press')
     return true
   } catch (err) { return false }
@@ -25557,15 +25724,24 @@ window.__xiaojiangRhythmPress = function (beat) {
     if (!root || !body || (typeof drag !== 'undefined' && drag && drag.active)) return false
     xjRhythmPressActive = true
     var handsOnly = Boolean(window.__xjRhythmHandsOnly)
+    xjMarkInteraction()
+    var beatIdx = (beat && typeof beat.beat === 'number' && isFinite(beat.beat)) ? (beat.beat & 3) : 0
+    var beatStrength = (beat && typeof beat.strength === 'number' && isFinite(beat.strength)) ? Math.max(0.25, Math.min(1, beat.strength)) : 1
+    var depthMul = beatIdx === 0 ? 1.0 : (beatIdx === 2 ? 0.9 : 0.58)
+    var tiltDeg = (beatIdx === 1) ? (-2.5 * beatStrength) : ((beatIdx === 3) ? (2.5 * beatStrength) : 0)
     if (handsOnly) {
       xjTriggerUserTypingStep(false)
     } else {
       if (!xjQbouncePressDown()) {
         xjQbStop()
         body.style.transition = ''
-        body.style.transform = xjPressDownTransform()
+        var sy = 1 - (0.095 * depthMul * beatStrength)
+        var sx = 1 + (0.055 * depthMul * beatStrength)
+        body.style.transform = 'scaleY(' + sy.toFixed(3) + ') scaleX(' + sx.toFixed(3) + ')' + (tiltDeg ? (' rotate(' + tiltDeg.toFixed(2) + 'deg)') : '')
+      } else if (tiltDeg) {
+        body.style.transform = String(body.style.transform || '') + ' rotate(' + tiltDeg.toFixed(2) + 'deg)'
       }
-      try { xjTriggerCatSway() } catch (err) {}
+      try { xjTriggerCatSway(beatStrength) } catch (err) {}
       if (root && (!xjTypingHandsCfg || xjTypingHandsCfg.bodyPress !== false)) root.classList.add('xj-th-press')
     }
     return true
@@ -25630,6 +25806,9 @@ window.__xiaojiangDesktopHit = function (x, y) {
 window.__xjDisposeHooks = window.__xjDisposeHooks || []
 window.__xjDisposeHooks.push(function () {
   try { if (xjRhythmCtrl) { xjRhythmCtrl.dispose(); xjRhythmCtrl = null } } catch (e) {}
+  try { if (xjIdleBreathTimer) { clearInterval(xjIdleBreathTimer); xjIdleBreathTimer = 0 } } catch (e) {}
+  try { if (xjHairpinBounceTimer) { clearTimeout(xjHairpinBounceTimer); xjHairpinBounceTimer = 0 } } catch (e) {}
+  try { if (xjTypingTiltResetTimer) { clearTimeout(xjTypingTiltResetTimer); xjTypingTiltResetTimer = 0 } } catch (e) {}
 })
 
 xjEnhanceInit()

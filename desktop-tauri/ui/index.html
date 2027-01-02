@@ -290,6 +290,7 @@
     let returnNear = false;
     let returnHoldTimer = 0;
     let returnBarAnim = null;
+    let returnBodyAnim = null;
     let returningHome = false;
 
     function renderReturnZone() {
@@ -309,6 +310,8 @@
       returnNear = false;
       if (returnHoldTimer) { clearTimeout(returnHoldTimer); returnHoldTimer = 0; }
       if (returnBarAnim) { try { returnBarAnim.cancel(); } catch {} returnBarAnim = null; }
+      if (returnBodyAnim) { try { returnBodyAnim.cancel(); } catch {} returnBodyAnim = null; }
+      try { const bEl = document.querySelector('.xj-body'); if (bEl && bEl.style) bEl.style.transform = ''; } catch {}
       if (returnBar) returnBar.style.transform = 'scaleX(0)';
       if (returnZone) returnZone.classList.remove('near');
       if (returnLabel) returnLabel.textContent = '拖入此区域停留 0.5 秒回到 Antigravity 窗口';
@@ -398,6 +401,10 @@
           if (returnBar && returnBar.animate) {
             returnBarAnim = returnBar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 500, fill: 'forwards' });
           }
+          const bodyEl = document.querySelector('.xj-body');
+          if (bodyEl && bodyEl.animate) {
+            returnBodyAnim = bodyEl.animate([{ transform: 'scale(1) translateY(0) rotate(0deg)' }, { transform: 'scale(0.88) translateY(4px) rotate(3deg)' }], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+          }
         } catch {}
         returnHoldTimer = setTimeout(() => {
           if (returnNear && !returningHome) triggerReturnHome();
@@ -446,6 +453,9 @@
     await loadScriptFromHost('/xiaojiang/widget-core.js');
 
     if (initialSnap) await applyDesktopSnapshot(initialSnap);
+    if (typeof window.__xiaojiangRunDesktopLanding === 'function') {
+      try { window.__xiaojiangRunDesktopLanding(); } catch {}
+    }
 
     try {
       const seenLocal = localStorage.getItem('xj_desktop_guide_seen_v1') === '1';
