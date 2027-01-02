@@ -23540,6 +23540,8 @@ function onDocPointerDown(e) {
   if (!window.__XJ_DESKTOP_MODE__) xjStartDesktopLongPress(e, rect, vp)
 }
 function xjPostDesktopAction(payload) {
+  var wantDesktop = payload && payload.action === 'enter'
+  var hasExpected = payload && (payload.action === 'enter' || payload.action === 'return')
   function attempt() {
     return fetch('/xiaojiang/desktop-action.json', {
       method: 'POST',
@@ -23550,11 +23552,24 @@ function xjPostDesktopAction(payload) {
       return true
     })
   }
+  function alreadyApplied() {
+    if (!hasExpected) return Promise.resolve(false)
+    return fetch('/xiaojiang/state-wait.json?since=0&timeoutMs=50', { cache: 'no-store' })
+      .then(function (r) { return r && r.ok ? r.json() : null })
+      .then(function (s) { return Boolean(s && s.settings && Boolean(s.settings.desktopMode) === wantDesktop) })
+      .catch(function () { return false })
+  }
   return attempt().catch(function () {
-    return new Promise(function (resolve) { setTimeout(resolve, 260) }).then(attempt)
+    return alreadyApplied().then(function (ok) {
+      if (ok) return true
+      return new Promise(function (resolve) { setTimeout(resolve, 260) }).then(attempt)
+    })
   }).catch(function () {
-    try { if (typeof xjToast === 'function') xjToast('切换独立桌面失败，请稍后重试', 'err', 2600) } catch (err) {}
-    return false
+    return alreadyApplied().then(function (ok) {
+      if (ok) return true
+      try { if (!document.hidden && typeof xjToast === 'function') xjToast('切换独立桌面失败，请稍后重试', 'err', 2600) } catch (err) {}
+      return false
+    })
   })
 }
 window.__XJ_FORCE_DRAG_END__ = function () {

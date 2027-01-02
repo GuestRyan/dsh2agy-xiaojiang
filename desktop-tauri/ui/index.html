@@ -460,6 +460,11 @@
       if (p && typeof window.__xiaojiangDesktopCrossMonitor === 'function') {
         try { window.__xiaojiangDesktopCrossMonitor(p.x, p.y, p.width, p.height); } catch {}
       }
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          invoke('uncloak_window').catch(() => {});
+        });
+      });
       refreshHostAnchor(true);
     });
 

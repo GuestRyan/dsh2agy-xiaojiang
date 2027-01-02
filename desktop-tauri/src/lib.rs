@@ -299,6 +299,21 @@ fn get_host_anchor(window: tauri::WebviewWindow) -> Option<LogicalAnchor> {
     })
 }
 
+#[cfg(windows)]
+fn set_win_cloaked(window: &tauri::WebviewWindow, cloaked: bool) {
+    if let Ok(hwnd) = window.hwnd() {
+        monitor::set_window_cloaked(hwnd.0 as isize, cloaked);
+    }
+}
+
+#[cfg(not(windows))]
+fn set_win_cloaked(_window: &tauri::WebviewWindow, _cloaked: bool) {}
+
+#[tauri::command]
+fn uncloak_window(window: tauri::WebviewWindow) {
+    set_win_cloaked(&window, false);
+}
+
 #[tauri::command]
 fn request_exit(app: tauri::AppHandle, state: State<'_, DesktopState>) {
     state.stop.store(true, Ordering::Relaxed);
@@ -351,6 +366,7 @@ fn run_desktop(cfg: CliConfig) {
             place_bottom_right,
             restore_monitor_for_point,
             get_host_anchor,
+            uncloak_window,
             request_exit,
         ])
         .setup(move |app| {
@@ -411,6 +427,9 @@ fn run_desktop(cfg: CliConfig) {
                                     if let Some(target_m) = monitors.iter().find(|m| {
                                         cx >= m.left && cx < m.right && cy >= m.top && cy < m.bottom
                                     }) {
+                                        // Cloak via DWMWA_CLOAK before cross-monitor move so the old DOM position
+                                        // never flashes for 1 frame on the new monitor before JS rebases coordinates.
+                                        set_win_cloaked(&win, true);
                                         if apply_monitor_workarea(&win, target_m).is_ok() {
                                             let safe_new_scale = if target_m.scale_factor > 0.1 {
                                                 target_m.scale_factor
@@ -431,12 +450,20 @@ fn run_desktop(cfg: CliConfig) {
                                                     scale_factor: safe_new_scale,
                                                 },
                                             );
+                                            let h_uncloak = h_cursor.clone();
+                                            thread::spawn(move || {
+                                                thread::sleep(Duration::from_millis(120));
+                                                if let Some(w) = h_uncloak.get_webview_window("main") {
+                                                    set_win_cloaked(&w, false);
+                                                }
+                                            });
                                             last_x = cx;
                                             last_y = cy;
                                             last_inside = true;
                                             thread::sleep(Duration::from_millis(16));
                                             continue;
                                         }
+                                        set_win_cloaked(&win, false);
                                         thread::sleep(Duration::from_millis(16));
                                         continue;
                                     }

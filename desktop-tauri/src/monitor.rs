@@ -27,7 +27,9 @@ pub struct HostAnchor {
 mod imp {
     use super::*;
     use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, POINT, RECT};
-    use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
+    use windows::Win32::Graphics::Dwm::{
+        DwmGetWindowAttribute, DwmSetWindowAttribute, DWMWA_CLOAK, DWMWA_EXTENDED_FRAME_BOUNDS,
+    };
     use windows::Win32::Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO};
     use windows::Win32::System::Threading::{
         OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_FORMAT,
@@ -104,6 +106,21 @@ mod imp {
 
     pub fn is_left_button_down() -> bool {
         unsafe { (GetAsyncKeyState(VK_LBUTTON.0 as i32) as u16 & 0x8000) != 0 }
+    }
+
+    pub fn set_window_cloaked(hwnd_raw: isize, cloaked: bool) {
+        if hwnd_raw == 0 {
+            return;
+        }
+        let val = BOOL(if cloaked { 1 } else { 0 });
+        unsafe {
+            let _ = DwmSetWindowAttribute(
+                HWND(hwnd_raw as *mut core::ffi::c_void),
+                DWMWA_CLOAK,
+                (&val as *const BOOL) as *const core::ffi::c_void,
+                std::mem::size_of::<BOOL>() as u32,
+            );
+        }
     }
 
     struct AnchorSearch {
@@ -226,9 +243,10 @@ mod imp {
     pub fn is_left_button_down() -> bool {
         false
     }
+    pub fn set_window_cloaked(_hwnd_raw: isize, _cloaked: bool) {}
     pub fn find_host_anchor() -> Option<HostAnchor> {
         None
     }
 }
 
-pub use imp::{cursor_pos, find_host_anchor, is_left_button_down, list_monitors};
+pub use imp::{cursor_pos, find_host_anchor, is_left_button_down, list_monitors, set_window_cloaked};
