@@ -479,3 +479,147 @@ test('微动效与物理反馈：强弱拍、onLock 音符、发夹滞后弹性�
   assert.ok(!/prefers-reduced-motion/.test(desk), 'desktop HTML 严禁 OS prefers-reduced-motion 门控')
   assert.ok(core.includes(".xj-root.xj-dragging{cursor:grabbing;transition:none}"), '须保留 .xj-dragging transition:none 守卫')
 })
+
+test('8 张新默认帧与 24 张粉金异瞳帧像素与透明边回归（尺寸、四角全透明、零绿边、闭眼零误染、贴底对齐）', () => {
+  const pyCheck = `
+from PIL import Image
+import numpy as np, json, os, sys
+base = sys.argv[1]
+new_def = ['default_dragged.webp','default_fall.webp','default_music_l.webp','default_music_r.webp','default_chill.webp','default_pat.webp','default_typing_combo.webp','default_sleep.webp']
+stems = ['','_eat','_grin','_wait','_xd','_think','_chin','_sad','_typing','_typing_1','_typing_2','_typing_3','_retry','_exhausted','_compact','_swarm','_dragged','_fall','_music_l','_music_r','_chill','_pat','_typing_combo','_sleep']
+closed = {'_sleep','_pat','_music_l','_music_r','_xd','_wait'}
+out = {}
+for fn in new_def + ['heterochromia' + s + '.webp' for s in stems]:
+    arr = np.array(Image.open(os.path.join(base, fn)).convert('RGBA'))
+    h, w = arr.shape[:2]
+    r, g, b, a = arr[:,:,0].astype(int), arr[:,:,1].astype(int), arr[:,:,2].astype(int), arr[:,:,3]
+    corners = [int(a[0,0]), int(a[0,w-1]), int(a[h-1,0]), int(a[h-1,w-1])]
+    green_px = int(((a > 10) & (g > np.maximum(r, b) + 25) & (g > 80)).sum())
+    semi_green = int(((a > 10) & (a < 250) & (g > np.maximum(r, b) + 15)).sum())
+    ys, xs = np.where(a > 20)
+    y_max = int(ys.max()) if len(ys) else -1
+    diff_closed = None
+    if fn.startswith('heterochromia'):
+        stem = fn[len('heterochromia'):-5]
+        if stem in closed:
+            darr = np.array(Image.open(os.path.join(base, 'default' + stem + '.webp')).convert('RGBA'))
+            diff_closed = int(((np.abs(arr[:,:,:3].astype(int) - darr[:,:,:3].astype(int)).max(axis=2) > 15) & (a > 20)).sum())
+    out[fn] = {'w': w, 'h': h, 'corners': corners, 'green_px': green_px, 'semi_green': semi_green, 'y_max': y_max, 'diff_closed': diff_closed}
+print(json.dumps(out))
+`
+  const skinDir = path.join(ROOT, 'assets', 'skins')
+  const raw = execFileSync('python', ['-c', pyCheck, skinDir], { encoding: 'utf8', windowsHide: true })
+  const report = JSON.parse(raw.trim())
+  assert.equal(Object.keys(report).length, 32)
+  for (const [fn, info] of Object.entries(report)) {
+    assert.equal(info.w, 610, `${fn} width must be 610`)
+    assert.equal(info.h, 610, `${fn} height must be 610`)
+    assert.deepEqual(info.corners, [0, 0, 0, 0], `${fn} corners must be fully transparent`)
+    assert.ok(info.green_px <= 2, `${fn} has green pixel regression: ${info.green_px}`)
+    assert.ok(info.semi_green <= 10, `${fn} has semi-transparent green fringe: ${info.semi_green}`)
+    if (fn === 'default_dragged.webp' || fn === 'default_fall.webp' || fn === 'default_music_r.webp') {
+      assert.ok(info.y_max >= 606, `${fn} must align to bottom edge, got y_max=${info.y_max}`)
+    }
+    if (info.diff_closed !== null) {
+      assert.equal(info.diff_closed, 0, `closed-eye ${fn} must not recolor vs default, diff=${info.diff_closed}`)
+    }
+  }
+})
+
+test('8 张新动作帧触发逻辑与粉金异瞳全量复用（dragged/fall/music/chill/sleep/pat/typing_combo）', () => {
+  const core = fs.readFileSync(path.join(ROOT, 'assets', 'xiaojiang-widget-core.js'), 'utf8')
+  const exprStart = core.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE BEGIN =====')
+  const exprEnd = core.indexOf('// ===== AntigravityW_EXPRESSION_ENGINE END =====')
+  assert.ok(exprStart > 0 && exprEnd > exprStart)
+  const exprSrc = core.slice(exprStart, exprEnd)
+
+  let fakeNow = 100000
+  const FakeDate = function () { return new Date(fakeNow) }
+  FakeDate.now = () => fakeNow
+  const timers = new Map()
+  let tSeq = 0
+  const ctx = {
+    Date: FakeDate, Object, Boolean, String, Number, Array, RegExp, Math, isFinite,
+    setTimeout: (fn, ms) => { const id = ++tSeq; timers.set(id, { fn, at: fakeNow + ms }); return id },
+    clearTimeout: (id) => { timers.delete(id) },
+    setInterval: () => 1,
+    clearInterval: () => {},
+    window: {},
+    document: { body: null, querySelectorAll: () => [] },
+    currentRole: { id: 'heterochromia', name: '粉金异瞳', url: '/xiaojiang/role-image.webp?id=heterochromia' },
+    IMG_URL: '/xiaojiang/image.webp',
+    xjPilotCatActive: true,
+    xjReadConversationId: () => '',
+    xjSetSprite: () => true,
+    xjResolveSpriteUrl: () => '',
+    xjSyncSwarmCounter: () => {},
+    xjUpdateAgyPill: () => {},
+    xjLastPillSubCount: -1,
+    xjAgyQuotaNums: () => ({ h5: 90, wk: 90, tok: '0toks' }),
+  }
+  ctx.globalThis = ctx
+  vm.runInNewContext(exprSrc, ctx, { filename: 'expr-new-frames.js' })
+
+  // 1. heterochromia 角色全量支持与猫骑江叠层判定
+  assert.equal(ctx.xjExpressionRoleSupported('heterochromia'), true)
+  assert.equal(ctx.xjExpressionIsDefaultRole(), true)
+  assert.equal(ctx.xjIsCatOverlayActive(), true)
+  assert.equal(ctx.xjExpressionFrame(), 'idle')
+
+  // 2. dragged 优先级
+  ctx.xjDraggingFrameActive = true
+  assert.equal(ctx.xjExpressionFrame(), 'dragged')
+  ctx.xjDraggingFrameActive = false
+
+  // 3. fall 闪现 240ms 自动回落
+  ctx.xjExpressionFlash('fall', ctx.AntigravityW_EXPRESSION_FALL_MS)
+  assert.equal(ctx.xjExpressionFrame(), 'fall')
+  fakeNow += 250
+  for (const [id, t] of Array.from(timers.entries())) {
+    if (fakeNow >= t.at) { timers.delete(id); t.fn() }
+  }
+  assert.equal(ctx.xjExpressionFrame(), 'idle')
+
+  // 4. typing_combo >= 15 连击切入，停手清空回落
+  ctx.xjUserTypingUntil = fakeNow + 900
+  ctx.xjUserTypingCombo = 14
+  ctx.xjUserTypingIdx = 1
+  assert.equal(ctx.xjExpressionFrame(), 'typing_1')
+  ctx.xjUserTypingCombo = 15
+  assert.equal(ctx.xjExpressionFrame(), 'typing_combo')
+  ctx.xjUserTypingUntil = 0
+  ctx.xjUserTypingCombo = 0
+  assert.equal(ctx.xjExpressionFrame(), 'idle')
+
+  // 5. music_l / music_r
+  ctx.xjRhythmFrame = 'music_l'
+  assert.equal(ctx.xjExpressionFrame(), 'music_l')
+  ctx.xjRhythmFrame = 'music_r'
+  assert.equal(ctx.xjExpressionFrame(), 'music_r')
+  ctx.xjRhythmFrame = ''
+
+  // 6. chill / sleep 桌面空闲阶梯
+  ctx.xjDesktopIdleStage = 'chill'
+  assert.equal(ctx.xjExpressionFrame(), 'chill')
+  ctx.xjDesktopIdleStage = 'sleep'
+  assert.equal(ctx.xjExpressionFrame(), 'sleep')
+  ctx.xjDesktopIdleStage = ''
+
+  // 7. 单击 xd / 温和二连摸 pat / 三连摸 grin
+  ctx.xjExpressionTap()
+  assert.equal(ctx.xjExpressionFrame(), 'xd')
+  ctx.xjExpressionTap()
+  assert.equal(ctx.xjExpressionFrame(), 'pat')
+  ctx.xjExpressionTap()
+  assert.equal(ctx.xjExpressionFrame(), 'grin')
+
+  // 8. 静态接线守卫：发夹锚点、异瞳不退回 default、90s/180s 阶梯、handsOnly 清空律动帧、15 连击常量
+  assert.ok(core.includes('heterochromia: { left: 24, top: 22, rotate: -19, scale: 1.0 }'))
+  assert.ok(core.includes("if (id === 'heterochromia') return 'heterochromia'"))
+  assert.ok(core.includes("roleId === 'heterochromia' ? '/xiaojiang/role-image.webp?id=heterochromia'"))
+  assert.ok(core.includes('idleMs >= 90000') && core.includes('idleMs > 180000'))
+  assert.ok(core.includes("nextFrame !== 'idle' && nextFrame !== 'chill' && nextFrame !== 'sleep'"))
+  assert.ok(core.includes('xjUserTypingCombo = (xjUserTypingCombo || 0) + 1'))
+  assert.ok(core.includes("xjRhythmFrame = parity ? 'music_r' : 'music_l'"))
+  assert.ok(core.includes('xjExpressionPat()'))
+})

@@ -12,12 +12,12 @@ import { createSnapshotCoordinator } from '../lib/snapshot-coordinator.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-test('25 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧冗余文件已移除', () => {
+test('57 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧冗余文件已移除', () => {
   const skinDir = path.join(ROOT, 'assets', 'skins')
   const files = fs.readdirSync(skinDir).sort()
   const webps = files.filter((f) => f.endsWith('.webp'))
   const pngs = files.filter((f) => f.endsWith('.png'))
-  assert.equal(webps.length, 25)
+  assert.equal(webps.length, 57)
   assert.equal(pngs.length, 0)
   for (const f of [
     'gemini_cat_overlay.webp',
@@ -34,11 +34,43 @@ test('25 张内置皮肤均为 WebP、音效库统一 00–04 双段 MP3 且旧�
     'default_exhausted.webp',
     'default_compact.webp',
     'default_swarm.webp',
+    'default_dragged.webp',
+    'default_fall.webp',
+    'default_music_l.webp',
+    'default_music_r.webp',
+    'default_chill.webp',
+    'default_pat.webp',
+    'default_typing_combo.webp',
+    'default_sleep.webp',
+    'heterochromia.webp',
+    'heterochromia_eat.webp',
+    'heterochromia_grin.webp',
+    'heterochromia_wait.webp',
+    'heterochromia_xd.webp',
+    'heterochromia_think.webp',
+    'heterochromia_chin.webp',
+    'heterochromia_sad.webp',
+    'heterochromia_typing.webp',
+    'heterochromia_typing_1.webp',
+    'heterochromia_typing_2.webp',
+    'heterochromia_typing_3.webp',
+    'heterochromia_retry.webp',
+    'heterochromia_exhausted.webp',
+    'heterochromia_compact.webp',
+    'heterochromia_swarm.webp',
+    'heterochromia_dragged.webp',
+    'heterochromia_fall.webp',
+    'heterochromia_music_l.webp',
+    'heterochromia_music_r.webp',
+    'heterochromia_chill.webp',
+    'heterochromia_pat.webp',
+    'heterochromia_typing_combo.webp',
+    'heterochromia_sleep.webp',
   ]) {
     assert.ok(webps.includes(f), `missing skin webp: ${f}`)
   }
   const totalBytes = webps.reduce((sum, f) => sum + fs.statSync(path.join(skinDir, f)).size, 0)
-  assert.ok(totalBytes < 3.0 * 1024 * 1024, `WebP total too large: ${totalBytes}`)
+  assert.ok(totalBytes < 6.0 * 1024 * 1024, `WebP total too large: ${totalBytes}`)
 
   const mediaFiles = fs.readdirSync(path.join(ROOT, 'assets', 'media')).sort()
   assert.deepEqual(mediaFiles, [
@@ -334,13 +366,20 @@ test('xiaojiang-host 提供 /xiaojiang/* 全路由、00–04 音效库、设置�
     assert.equal(fallbackPress.status, 200)
     assert.equal(fallbackPress.headers['content-type'], 'audio/mpeg')
 
-    // All 20 bundled WebP assets served cleanly (default 13 frames, yo 5 frames, cat_ride_jiang + cat-overlay)
-    for (const frame of ['', 'eat', 'grin', 'wait', 'xd', 'think', 'chin', 'sad', 'typing', 'retry', 'exhausted', 'compact', 'swarm']) {
+    // All 57 bundled WebP assets served cleanly (default 21+3 frames, heterochromia 24 frames, yo 5 frames, cat_ride_jiang + cat-overlay)
+    const allFrames = ['', 'eat', 'grin', 'wait', 'xd', 'think', 'chin', 'sad', 'typing', 'typing_1', 'typing_2', 'typing_3', 'retry', 'exhausted', 'compact', 'swarm', 'dragged', 'fall', 'music_l', 'music_r', 'chill', 'pat', 'typing_combo', 'sleep']
+    for (const frame of allFrames) {
       const qs = frame ? `?id=default&frame=${frame}` : '?id=default'
       const fr = await host.invokeRoute({ method: 'GET', url: `/xiaojiang/role-image.webp${qs}` })
       assert.equal(fr.status, 200, `role default frame=${frame || 'idle'}`)
       assert.equal(fr.headers['content-type'], 'image/webp')
+      const hqs = frame ? `?id=heterochromia&frame=${frame}` : '?id=heterochromia'
+      const hfr = await host.invokeRoute({ method: 'GET', url: `/xiaojiang/role-image.webp${hqs}` })
+      assert.equal(hfr.status, 200, `role heterochromia frame=${frame || 'idle'}`)
+      assert.equal(hfr.headers['content-type'], 'image/webp')
     }
+    const delHet = await host.invokeRoute({ method: 'DELETE', url: '/xiaojiang/roles?id=heterochromia' })
+    assert.ok(delHet.status === 400 || delHet.status === 404, `bundled heterochromia must not be deletable, got ${delHet.status}`)
     const catOv = await host.invokeRoute({ method: 'GET', url: '/xiaojiang/cat-overlay.webp' })
     assert.equal(catOv.status, 200)
     assert.equal(catOv.headers['content-type'], 'image/webp')

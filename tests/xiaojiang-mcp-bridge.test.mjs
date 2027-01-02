@@ -46,9 +46,10 @@ test('dist/xiaojiang-app.html 体积 < 64 KB、符合 TCB_Style_S1、设置默�
   for (const cls of ['agy-pct-green', 'agy-pct-blue', 'agy-pct-yellow', 'agy-pct-red', 'agy-pct-crit', 'agy-v5h', 'agy-vwk', 'agy-vtok']) {
     assert.ok(html.includes(cls), `missing synced quota pill class: ${cls}`)
   }
-  for (const frame of ['idle', 'think', 'typing', 'eat', 'wait', 'chin', 'swarm', 'compact', 'retry', 'exhausted', 'grin', 'sad', 'xd', 'cat_ride_jiang']) {
+  for (const frame of ['idle', 'think', 'typing', 'eat', 'wait', 'chin', 'swarm', 'compact', 'retry', 'exhausted', 'grin', 'sad', 'xd', 'dragged', 'fall', 'music_l', 'music_r', 'chill', 'sleep', 'pat', 'typing_combo', 'cat_ride_jiang']) {
     assert.ok(html.includes(`key: '${frame}'`), `missing frame showcase spec: ${frame}`)
   }
+  assert.ok(html.includes('data-preview-skin="heterochromia"'), 'missing heterochromia preview skin tab')
   assert.ok(html.includes('startStateWaitLoop'))
   assert.ok(html.includes('state-wait.json'))
   assert.ok(html.includes('syncBalanceFast'))
@@ -81,7 +82,7 @@ test('dist/xiaojiang-app.html 体积 < 64 KB、符合 TCB_Style_S1、设置默�
   assert.ok(defMatch && yoMatch)
   assert.equal(defMatch[1].includes('cat_ride_jiang'), false)
   assert.equal(yoMatch[1].includes('cat_ride_jiang'), false)
-  assert.equal((defMatch[1].match(/key:\s*'/g) || []).length, 13)
+  assert.equal((defMatch[1].match(/key:\s*'/g) || []).length, 21)
   assert.equal((yoMatch[1].match(/key:\s*'/g) || []).length, 5)
   // Keep preview image above 610/8=76.25px mipmap cliff to prevent per-frame blur mismatch
   assert.ok(html.includes('.agy-frame-img{width:80px;height:80px;'))
